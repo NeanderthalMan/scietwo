@@ -1,0 +1,13 @@
+# Copy and pass with --config. Every field is optional.
+runs_dir: ~/scietwo-runs
+budgets:
+  n_seed: 6
+  run_budget_usd: 50
+models:
+  default: claude-opus-5-5
+  effort: high
+  # The paper ran a cheap model for every non-coding role. Uncomment to do the same:
+  # roles:
+  #   limitation_verifier: claude-sonnet-5-5
+  #   novelty_checker: claude-sonnet-5-5
+coder_bare: false

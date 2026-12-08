@@ -1,0 +1,18 @@
+# A deliberately tiny problem for smoke-testing the loop without real compute.
+name: Toy nonlinear regression
+statement: >
+  Predict y from four features on a synthetic dataset with nonlinear structure,
+  minimising test RMSE, using only the Python standard library.
+sota: >
+  Ridge regression on the raw features (train.py). It is linear, so it cannot
+  represent the sin, square and interaction terms in the target.
+baseline_dir: toy-regression
+subset_cmd: python train.py --subset
+full_cmd: python train.py
+results_file: results.json
+metrics:
+  - {name: rmse, goal: min, primary: true}
+  - {name: r2, goal: max}
+rules:
+  - Do not change the data generator, the seed, or the train/test split.
+  - Standard library only; no numpy or sklearn.

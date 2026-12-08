@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+# Runs live outside the repo (default ~/scietwo-runs); never commit one by accident.
+runs/

@@ -1,0 +1,87 @@
+# scietwo design
+
+A local rebuild of **ScientistTwo** (Nam, Yoon, Pan, Wang, Meng, Ranganathan, Pfister;
+Google Cloud AI Research. *ScientistTwo: Pioneering the Human Knowledge Frontier with
+Autonomous AI*, arXiv:2609.19644, 17 Sep 2026). The paper released no code, so
+everything here is rebuilt from its text: Section 3 (method), Listing 1, Table 1, Appendix A.2.
+
+## What the paper does
+
+Given a problem G plus a runnable state-of-the-art (SOTA) baseline, a fixed pipeline of agents produces a better method, its
+code and a paper. Every stage is the same loop (Listing 1):
+
+```
+candidate -> critic -> accept | refine(candidate, feedback) | reject      (capped rounds)
+```
+
+| § | Stage | Candidate | Critic asks | Refine |
+|---|---|---|---|---|
+| 3.1 | Limitations | set of SOTA weaknesses | enough to guide a novel improvement? | add missing ones |
+| 3.1 | Seed ideas | ideas, scored for novelty | is it novel? | add more novel ideas |
+| 3.2 | Subset test | idea → code → subset results | better than reproduced baseline? Bad / Good / Engineer | engineering loop |
+| 3.2 | Full set | Good idea on whole benchmark | better than the original SOTA? | engineering loop |
+| 3.3 | Evolution | 1 evolved + 1 unevaluated seed per round | (each goes through 3.2) | evolve from all traces, failures included |
+| 3.3 | Selector | best of the Good ideas | n/a | n/a |
+| 3.4 | Ablation | N_p component ablations | is the gain attributable to the mechanism? | refine; keep only if strictly better |
+| 3.5 | Draft + review | manuscript | review score ≥ 8? | rebuttal *experiments*, then revise |
+| 3.6 | Meta-review | manuscript + reviews | meets the venue bar? | refine the idea, redo 3.4–3.5 |
+
+Budgets used in the paper (A.2): 16 limitation rounds; 2 ideas per round (1 seed + 1
+evolved); 4 rounds max, stop at 4 Good ideas; engineering ≤ 2 rounds; ablation refine ≤ 1;
+review ≤ 2 rounds, stop at 8; meta refine ≤ 1. Novelty uses 2 search-retrieved papers.
+Models: Gemini 3.6 Flash for every agent except the coding-heavy ones (idea experiments,
+ablations, rebuttal, draft enhancer), which ran Claude Code with Opus 4.8.
+
+Paper results worth keeping in mind:
+- 86/107 problems improved; **mean gain 25.2% but median 7.7%**. A few large wins pull up the mean.
+- About **2.5 days and $3,765 per problem**, mostly spent in idea refinement and the review loops.
+- Removing the integrity refinement agents brought back 19 hallucinated citations and 11/50
+  method-code mismatches (Table 7). Those agents carry the system.
+- The ablation critic rejected a 5-of-6-metric win because the gain came from EMA + label smoothing,
+  not the proposed mechanism (App. B). Attribution is the part that separates this from AutoSOTA's
+  config tweaks.
+- Review scores are mostly from ScholarPeer, **the same reviewer used inside the loop**.
+  Only the held-out Stanford reviewer and the 9-person human study tell you anything.
+
+## How scietwo differs, and why
+
+| Paper | scietwo | Why |
+|---|---|---|
+| Cloud VMs, ~$3.8k/run | Your machine; hard `run_budget_usd` and per-call `--max-budget-usd` | personal use; spend must be bounded |
+| Gemini Flash + Claude Code | Claude everywhere; model per role in config | one provider; roles can be lowered to Sonnet/Haiku to cut cost |
+| Target: an ICLR-style paper | Target: a verified improvement + write-up | the improvement is what matters for our own problems |
+| Fully autonomous | Optional human gates as `bd human` beads (stw-f06.8) | cheap ideas first, approve before spending on the full set |
+| ScholarPeer in loop and in eval | The in-loop reviewer and the reporting reviewer must differ | avoid grading the loop with its own judge |
+| Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any repo with the worktree guard, which would deny the coder's edits |
+
+## Code map
+
+| File | Role |
+|---|---|
+| `scietwo/stage.py` | Listing 1, plus `keep_last_on_exhaust` (limitations keep the set when the cap hits) |
+| `scietwo/config.py` | `Budgets` (paper defaults), `Models` (model per role), `Config` |
+| `scietwo/problem.py` | the human's input: statement, SOTA, baseline dir, subset/full commands, metrics, rules |
+| `scietwo/state.py` | run directory, `events.jsonl` (append-only), artifacts, spend total |
+| `scietwo/llm.py` | structured-output calls for non-coding agents; spend logging; refusal fallback |
+| `scietwo/coder.py` | headless `claude -p` in a workspace copy, budget-capped; reads the results file |
+| `scietwo/stages/seeds.py` | §3.1 limitation extractor/verifier, idea generator, novelty checker |
+
+### The results contract
+
+A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
+`results_file` in the working directory. Every critic compares runs through that file, never
+through the agent's own claims. That is also what the score-verification audit re-checks.
+
+### Safety of the coding agent
+
+The coder runs `claude -p` with `--permission-mode acceptEdits` and `Bash` allowed, inside a
+copy of the baseline. That is not a sandbox: an experiment can touch anything your user can.
+For untrusted baselines, run scietwo inside a container or VM. `coder_bare: true` skips your
+global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
+
+## Roadmap (beads, `stw-` workspace)
+
+`stw-f06` epic. Done in M0 core: `stw-f06.1`. Then in dependency order:
+`.2` idea evaluation (ACoder) → `.3` evolution + selector → `.4` ablation → `.5` draft + review
++ rebuttal → `.6` meta-review, with `.7` integrity audit after `.5`. Independent:
+`.8` human gates, `.9` web-search novelty, `.10` spend ledger + hard stop.
