@@ -28,7 +28,10 @@ uv run scietwo show  ~/scietwo-runs/<run>                 # artifacts and spend
 
 A problem file names the baseline directory, a fast `subset_cmd`, a `full_cmd`, the metrics
 and the rules. Both commands must write `{metric: value}` JSON to `results_file`. See
-[examples/toy-regression.yaml](examples/toy-regression.yaml). Budgets and the model for each
+[examples/toy-regression.yaml](examples/toy-regression.yaml) (a plumbing smoke test) and
+[examples/tsp-heuristic.yaml](examples/tsp-heuristic.yaml): a nearest-neighbour TSP baseline
+under a 1 s limit per instance, whose fixes are textbook, so you can tell by eye whether the
+limitations and novelty scores make sense. Budgets and the model for each
 agent role are set in a config file: [examples/config.example.yaml](examples/config.example.yaml).
 
 Runs are written to `~/scietwo-runs/`, outside the repo.
