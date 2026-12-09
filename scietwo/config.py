@@ -7,6 +7,7 @@ wherever the paper states one; the rest are marked as our choice.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -62,6 +63,11 @@ class Config(BaseModel):
     runs_dir: Path = Path("~/scietwo-runs").expanduser()
     budgets: Budgets = Field(default_factory=Budgets)
     models: Models = Field(default_factory=Models)
+    # How the non-coding agents call Claude. claude-code: headless `claude -p` on Claude
+    # Code's login (a claude.ai subscription works). api: the Messages API, which needs
+    # Console credits (ant auth login or ANTHROPIC_API_KEY) but adds adaptive thinking
+    # and the server-side refusal fallback.
+    llm_backend: Literal["claude-code", "api"] = "claude-code"
     coder_bare: bool = False  # `claude --bare` needs ANTHROPIC_API_KEY; off = use your normal login
     coder_allowed_tools: list[str] = Field(
         default_factory=lambda: ["Read", "Edit", "Write", "Glob", "Grep", "Bash"]

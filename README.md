@@ -13,10 +13,13 @@ stages are tracked as beads (`stw-f06.*`). See [docs/DESIGN.md](docs/DESIGN.md).
 
 ```sh
 uv sync
-ant auth login   # or set ANTHROPIC_API_KEY
 ```
 
-The coding agent shells out to `claude -p`, so Claude Code must be installed and logged in.
+Every agent runs through headless Claude Code (`claude -p`) by default, so all you need is
+Claude Code installed and logged in. A claude.ai subscription works, and its usage limits
+apply. To call the Messages API instead (Console credits, adaptive thinking, server-side
+refusal fallback), set `llm_backend: api` in the config or pass `--backend api`, and sign in
+with `ant auth login` (or set `ANTHROPIC_API_KEY`).
 
 ## Use
 

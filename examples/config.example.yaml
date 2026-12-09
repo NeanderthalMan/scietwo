@@ -11,3 +11,5 @@ models:
   #   limitation_verifier: claude-sonnet-5-5
   #   novelty_checker: claude-sonnet-5-5
 coder_bare: false
+# How agents call Claude: claude-code (subscription, default) or api (Console credits).
+llm_backend: claude-code

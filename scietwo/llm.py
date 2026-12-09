@@ -7,12 +7,14 @@ pipeline branches on fields, never on prose.
 from __future__ import annotations
 
 import copy
+import json
+import subprocess
 from typing import Any, Protocol, TypeVar
 
 import anthropic
 from pydantic import BaseModel
 
-from .config import Models
+from .config import Config, Models
 from .state import Run
 
 T = TypeVar("T", bound=BaseModel)
@@ -106,3 +108,83 @@ class ClaudeLLM:
             cost_usd=round(cost, 6),
             request_id=getattr(resp, "_request_id", None),
         )
+
+
+class ClaudeCodeLLM:
+    """The same structured calls, made through headless Claude Code (`claude -p`).
+
+    It bills whatever Claude Code is logged in with, so a claude.ai subscription works
+    and no Console credits are needed. Each call is stripped down to the role itself:
+    no tools, no MCP servers, no settings or hooks (so no global CLAUDE.md), our system
+    prompt in place of Claude Code's, and no saved session. That keeps a call at about
+    a thousand tokens of overhead instead of tens of thousands.
+
+    `cost_usd` in the ledger is Claude Code's API-equivalent estimate. On a subscription
+    nothing is charged per call, but the estimate still counts against run_budget_usd
+    as a cap on usage. Adaptive thinking and the server-side refusal fallback are not
+    exposed by `claude -p`; `--effort` is.
+    """
+
+    def __init__(self, models: Models, run: Run | None = None, runner=subprocess.run,
+                 claude_bin: str = "claude", timeout_s: int = 900):
+        self.models = models
+        self.run = run
+        self.runner = runner
+        self.claude_bin = claude_bin
+        self.timeout_s = timeout_s
+
+    def command(self, role: str, system: str, schema: type[BaseModel]) -> list[str]:
+        return [
+            self.claude_bin, "-p",
+            "--output-format", "json",
+            "--json-schema", json.dumps(strict_schema(schema)),
+            "--model", self.models.for_role(role),
+            "--effort", self.models.effort,
+            "--system-prompt", system,
+            "--tools", "",
+            "--strict-mcp-config",
+            "--setting-sources", "",
+            "--no-session-persistence",
+        ]
+
+    def structured(self, role: str, system: str, prompt: str, schema: type[T]) -> T:
+        cmd = self.command(role, system, schema)
+        cwd = str(self.run.root) if self.run else None
+        proc = self.runner(cmd, cwd=cwd, input=prompt, capture_output=True, text=True,
+                           timeout=self.timeout_s)
+        try:
+            out = json.loads(proc.stdout)
+        except (json.JSONDecodeError, TypeError):
+            raise RuntimeError(
+                f"{role}: claude -p gave no JSON (exit {proc.returncode}): "
+                f"{(proc.stderr or proc.stdout or '')[-500:]}"
+            ) from None
+        self._record(role, out)
+        if out.get("stop_reason") == "refusal":
+            raise AgentRefused(f"{role}: model declined")
+        if out.get("is_error") or out.get("structured_output") is None:
+            raise RuntimeError(f"{role}: claude -p failed: {str(out.get('result'))[:500]}")
+        return schema.model_validate(out["structured_output"])
+
+    def _record(self, role: str, out: dict[str, Any]) -> None:
+        if not self.run:
+            return
+        u = out.get("usage") or {}
+        self.run.log(
+            "spend.llm",
+            role=role,
+            model=self.models.for_role(role),
+            backend="claude-code",
+            input_tokens=u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
+            + u.get("cache_read_input_tokens", 0),
+            output_tokens=u.get("output_tokens", 0),
+            cost_usd=round(float(out.get("total_cost_usd") or 0.0), 6),
+            session_id=out.get("session_id"),
+        )
+
+
+def make_llm(cfg: Config, run: Run | None = None) -> LLM:
+    """The LLM for the config's backend: `claude-code` (subscription) or `api` (Console)."""
+    if cfg.llm_backend == "api":
+        return ClaudeLLM(cfg.models, run=run)
+    return ClaudeCodeLLM(cfg.models, run=run)

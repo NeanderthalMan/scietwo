@@ -49,6 +49,7 @@ Paper results worth keeping in mind:
 |---|---|---|
 | Cloud VMs, ~$3.8k/run | Your machine; hard `run_budget_usd` and per-call `--max-budget-usd` | personal use; spend must be bounded |
 | Gemini Flash + Claude Code | Claude everywhere; model per role in config | one provider; roles can be lowered to Sonnet/Haiku to cut cost |
+| API calls per agent | Default `llm_backend: claude-code`: every agent is a lean `claude -p --json-schema` call (no tools, MCP, settings or saved session) | runs on a claude.ai subscription with no Console credits; `api` remains for adaptive thinking and the refusal fallback |
 | Target: an ICLR-style paper | Target: a verified improvement + write-up | the improvement is what matters for our own problems |
 | Fully autonomous | Optional human gates as `bd human` beads (stw-f06.8) | cheap ideas first, approve before spending on the full set |
 | ScholarPeer in loop and in eval | The in-loop reviewer and the reporting reviewer must differ | avoid grading the loop with its own judge |
@@ -62,7 +63,7 @@ Paper results worth keeping in mind:
 | `scietwo/config.py` | `Budgets` (paper defaults), `Models` (model per role), `Config` |
 | `scietwo/problem.py` | the human's input: statement, SOTA, baseline dir, subset/full commands, metrics, rules |
 | `scietwo/state.py` | run directory, `events.jsonl` (append-only), artifacts, spend total |
-| `scietwo/llm.py` | structured-output calls for non-coding agents; spend logging; refusal fallback |
+| `scietwo/llm.py` | structured-output calls for non-coding agents: `ClaudeCodeLLM` (`claude -p`, default) or `ClaudeLLM` (Messages API, refusal fallback); spend logging |
 | `scietwo/coder.py` | headless `claude -p` in a workspace copy, budget-capped; reads the results file |
 | `scietwo/stages/seeds.py` | §3.1 limitation extractor/verifier, idea generator, novelty checker |
 

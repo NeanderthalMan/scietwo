@@ -100,6 +100,46 @@ def test_coder_builds_capped_headless_command_and_reads_results(run, problem):
     assert run.spend_usd() == 0.42
 
 
+def test_claude_code_llm_makes_a_lean_structured_call(run):
+    from scietwo.llm import ClaudeCodeLLM
+    seen = {}
+
+    def fake_runner(cmd, cwd, input, **kw):
+        seen.update(cmd=cmd, cwd=cwd, input=input)
+        out = {"is_error": False, "stop_reason": "tool_use", "structured_output": {"name": "n", "items": [{"x": 1}]},
+               "total_cost_usd": 0.01, "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1000,
+                                                 "output_tokens": 30}, "session_id": "s"}
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(out), "")
+
+    llm = ClaudeCodeLLM(run.config().models, run=run, runner=fake_runner)
+    res = llm.structured("novelty_checker", "SYS", "the prompt", Outer)
+    cmd = seen["cmd"]
+    assert res == Outer(name="n", items=[Inner(x=1)])
+    assert seen["input"] == "the prompt" and seen["cwd"] == str(run.root)  # prompt on stdin, not argv
+    assert cmd[cmd.index("--system-prompt") + 1] == "SYS"
+    assert cmd[cmd.index("--tools") + 1] == "" and cmd[cmd.index("--setting-sources") + 1] == ""
+    assert "--strict-mcp-config" in cmd and "--no-session-persistence" in cmd
+    assert json.loads(cmd[cmd.index("--json-schema") + 1])["additionalProperties"] is False
+    (ev,) = run.events("spend.llm")
+    assert ev["backend"] == "claude-code" and ev["input_tokens"] == 1002 and run.spend_usd() == 0.01
+
+
+def test_claude_code_llm_raises_on_error_result(run):
+    import pytest
+    from scietwo.llm import ClaudeCodeLLM
+    out = {"is_error": True, "result": "usage limit reached", "total_cost_usd": 0}
+    runner = lambda cmd, cwd, input, **kw: subprocess.CompletedProcess(cmd, 1, json.dumps(out), "")
+    with pytest.raises(RuntimeError, match="usage limit"):
+        ClaudeCodeLLM(run.config().models, run=run, runner=runner).structured("r", "s", "p", Outer)
+
+
+def test_backend_defaults_to_subscription():
+    from scietwo.llm import ClaudeCodeLLM, ClaudeLLM, make_llm
+    assert isinstance(make_llm(Config()), ClaudeCodeLLM)
+    # Constructing the API client sends no request, so this stays offline.
+    assert isinstance(make_llm(Config(llm_backend="api")), ClaudeLLM)
+
+
 def test_coder_survives_non_json_output(run, problem):
     ws = fresh_workspace(run, problem.baseline_dir, "idea-2")
     runner = lambda cmd, cwd, **kw: subprocess.CompletedProcess(cmd, 1, "boom", "err")

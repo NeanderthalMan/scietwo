@@ -28,11 +28,14 @@ def cmd_new(args: argparse.Namespace) -> int:
 
 
 def cmd_seeds(args: argparse.Namespace) -> int:
-    from .llm import ClaudeLLM
+    from .llm import make_llm
     from .stages.seeds import run_seed_stage
 
     run = Run(args.run_dir)
-    llm = ClaudeLLM(run.config().models, run=run)
+    cfg = run.config()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    llm = make_llm(cfg, run=run)
     seeds = run_seed_stage(llm, run)
     for i, s in enumerate(seeds, 1):
         print(f"{i:2}. [{s.novelty.score:4.1f}] {s.idea.title}")
@@ -59,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     n.set_defaults(func=cmd_new)
     s = sub.add_parser("seeds", help="find limitations and seed ideas")
     s.add_argument("run_dir", type=Path)
+    s.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                   help="override the run config's llm_backend")
     s.set_defaults(func=cmd_seeds)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
