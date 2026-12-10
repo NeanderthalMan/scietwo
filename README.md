@@ -173,3 +173,7 @@ The method is from *ScientistTwo: Pioneering the Human Knowledge Frontier with A
 AI* by Nam, Yoon, Pan, Wang, Meng, Ranganathan and Pfister (Google Cloud AI Research,
 arXiv:2609.19644, 2026). scietwo is an independent rebuild and is not affiliated with the
 authors.
+
+## Licence
+
+[MIT](LICENSE).

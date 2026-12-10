@@ -3,6 +3,8 @@ name = "scietwo"
 version = "0.1.0"
 description = "A local, budget-capped rebuild of the ScientistTwo autonomous research loop (arXiv 2609.19644) on Claude"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=0.80",
