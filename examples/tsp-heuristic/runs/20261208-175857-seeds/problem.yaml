@@ -1,0 +1,42 @@
+name: Euclidean TSP heuristic under a time limit
+statement: 'Given n cities in the unit square (n = 200 to 1000, uniform or clustered),
+  return a short closed tour within 1 second of CPU time per instance, using only
+  the Python standard library. Score is tour length / sqrt(n), averaged over a fixed
+  seeded benchmark.
+
+  '
+sota: 'Greedy nearest-neighbour construction from city 0 (solver.py). It builds one
+  tour in O(n^2), does no improvement, and ignores the time budget: it uses a few
+  milliseconds of the second it is given. Subset mean_ratio is 0.941; full-set mean_ratio
+  is 0.704 (uniform 0.944, clustered 0.464).
+
+  '
+baseline_dir: examples/tsp-heuristic
+subset_cmd: python bench.py --subset
+full_cmd: python bench.py
+results_file: results.json
+metrics:
+- name: mean_ratio
+  goal: min
+  primary: true
+- name: uniform_ratio
+  goal: min
+  primary: false
+- name: clustered_ratio
+  goal: min
+  primary: false
+- name: failures
+  goal: min
+  primary: false
+rules:
+- Change only solver.py (and new modules it imports). Never edit bench.py, its instances,
+  seeds or scoring.
+- solve(points, time_limit_s) must return a permutation of range(n) within time_limit_s;
+  bench.py penalises any instance that is invalid, raises, or overruns by more than
+  10%.
+- Python standard library only. No numpy, no external solvers (Concorde, LKH, OR-Tools),
+  no subprocesses.
+- No precomputed tours or anything keyed to the benchmark's seeds; the method must
+  work on unseen instances.
+- failures must stay 0.
+context_files: []

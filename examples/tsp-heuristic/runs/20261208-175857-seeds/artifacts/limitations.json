@@ -1,0 +1,39 @@
+{
+  "limitations": [
+    {
+      "title": "No local improvement after construction",
+      "description": "The tour is returned exactly as nearest-neighbour builds it. There is no 2-opt, Or-opt or Lin\u2013Kernighan-style move to remove edge crossings or move badly placed cities. Nearest-neighbour tours have many crossings and a few very long edges that a simple local search fixes reliably.",
+      "evidence": "On random uniform instances, nearest-neighbour tours usually come out about 20\u201325% above optimal, while 2-opt plus Or-opt gets to about 5%. The uniform ratio of 0.944 fits this: for n=200\u20131000, boundary effects put the optimal tour at roughly 0.74\u20130.76\u00b7sqrt(n) (asymptotically about 0.7124\u00b7sqrt(n\u00b7A)), so the current tours are about 25% too long. That gap is what local search would close."
+    },
+    {
+      "title": "Uses almost none of the 1-second budget",
+      "description": "The solver stops after a few milliseconds, so more than 99% of the allowed CPU time goes unused. It has no anytime loop (improve until the deadline, then return the best tour) and never escapes local optima with perturbation and restart methods such as Or-3opt kicks or double-bridge iterated local search.",
+      "evidence": "The problem statement says it uses a few milliseconds of its second. Pure-Python 2-opt with neighbour lists finishes in well under 1 s for n=1000, which leaves time for iterated local search. Each extra kick-and-repair cycle typically cuts the remaining gap by a further 1\u20133 points."
+    },
+    {
+      "title": "Single deterministic start from city 0",
+      "description": "Tour quality depends on an arbitrary start city, and only one tour is built. Neither multi-start construction nor a better constructor (greedy edge matching, space-filling curve, nearest/farthest insertion) is tried.",
+      "evidence": "Nearest-neighbour tour length varies by several percent depending on the start city. Greedy-edge construction is usually about 14\u201320% above optimal versus about 25% for nearest-neighbour, and it gives local search a better starting point."
+    },
+    {
+      "title": "Brute-force O(n\u00b2) scans with no spatial index or candidate lists",
+      "description": "Each step scans every unvisited city. Nothing like a grid/bucket structure or a k-nearest-neighbour candidate list is built, but these are what make local search fast enough in pure Python. Without them, a straightforward 2-opt costs O(n\u00b2) per pass, and at n=1000 a pure-Python O(n\u00b2) improvement loop may not converge within 1 s.",
+      "evidence": "At n=1000, a full 2-opt pass checks about 5\u00d710^5 edge pairs. In CPython that is roughly 0.3\u20131 s per pass, so a naive improvement step would hit the deadline. A uniform grid gives k\u22488\u201310 nearest neighbours per city in about O(n) time and makes 2-opt and Or-opt passes close to linear."
+    },
+    {
+      "title": "Long inter-cluster jumps and a long closing edge on clustered instances",
+      "description": "Nearest-neighbour clears out the local cluster and then jumps to the closest remaining city, which can be far away. It leaves isolated cities behind and ends with a closing edge back to city 0 that can cross the whole square. On clustered layouts this means several long inter-cluster edges where an optimal tour enters and leaves each cluster about once.",
+      "evidence": "Stranded cities and a long final edge are a well-known pattern in nearest-neighbour tours, and they get worse when cities are unevenly spread. The clustered ratio (0.464) is low only because clustered optimal tours are short: score is not normalised by each instance's optimal length. So the actual gap to optimal on clustered instances is hidden and probably larger than on uniform ones. Or-opt and 2-opt moves restricted to neighbour lists, or cluster-aware construction, target this directly."
+    },
+    {
+      "title": "No deadline scaffold to keep failures at 0 once real work is added",
+      "description": "Because the solver finishes almost immediately, it never checks the clock. It has no deadline monitoring, no safety margin for timer resolution or garbage-collection pauses, and no guarantee that a valid best-so-far tour is always available to return. Any method that uses the budget needs this to avoid the more-than-10%-overrun penalty, especially at n=1000 on a slow machine.",
+      "evidence": "bench.py penalises any instance that overruns by more than 10%, and the rules require failures to stay 0. Pure-Python run times vary between machines, so a fixed iteration count tuned locally could overrun elsewhere. A safe method checks time.perf_counter() inside its inner loops."
+    },
+    {
+      "title": "Subset and full-set scores disagree, and the metric mixes two distributions",
+      "description": "The subset mean_ratio (0.941) is close to the uniform-only figure, while the full-set mean (0.704) is pulled down by clustered instances. This suggests the subset is mostly uniform instances and tells you little about clustered performance. mean_ratio also averages two distributions on very different scales, so a fixed percentage improvement on uniform instances moves the primary metric about twice as much as the same improvement on clustered ones.",
+      "evidence": "The subset gives 0.941 and the full set 0.704 (uniform 0.944, clustered 0.464). An improvement that only helps clustered instances could show almost no gain on the subset. New methods should be judged on uniform_ratio and clustered_ratio separately as well as the full-set mean_ratio."
+    }
+  ]
+}

@@ -5,6 +5,8 @@ __pycache__/
 dist/
 # Runs live outside the repo (default ~/scietwo-runs); never commit one by accident.
 runs/
+# ...except finished runs published as examples.
+!examples/*/runs/
 
 # Session worktrees (the .claude/worktrees workflow); never commit them.
 .claude/worktrees/
