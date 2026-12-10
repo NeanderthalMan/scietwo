@@ -47,13 +47,13 @@ Paper results worth keeping in mind:
 
 | Paper | scietwo | Why |
 |---|---|---|
-| Cloud VMs, ~$3.8k/run | Your machine; hard `run_budget_usd` and per-call `--max-budget-usd` | personal use; spend must be bounded |
+| Cloud VMs, ~$3.8k/run | Your machine; a per-call `--max-budget-usd` on the coding agent, and a `run_budget_usd` that `scietwo show` reports spend against (a hard stop at that figure is on the roadmap, not built) | personal use; spend must be bounded |
 | Gemini Flash + Claude Code | Claude everywhere; model per role in config | one provider; roles can be lowered to Sonnet/Haiku to cut cost |
 | API calls per agent | Default `llm_backend: claude-code`: every agent is a lean `claude -p --json-schema` call (no tools, MCP, settings or saved session) | runs on a claude.ai subscription with no Console credits; `api` remains for adaptive thinking and the refusal fallback |
 | Target: an ICLR-style paper | Target: a verified improvement + write-up | the improvement is what matters for our own problems |
-| Fully autonomous | Optional human gates as `bd human` beads (stw-f06.8) | cheap ideas first, approve before spending on the full set |
+| Fully autonomous | Optional human approval gates before expensive stages (planned) | cheap ideas first, approve before spending on the full set |
 | ScholarPeer in loop and in eval | The in-loop reviewer and the reporting reviewer must differ | avoid grading the loop with its own judge |
-| Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any repo with the worktree guard, which would deny the coder's edits |
+| Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any git checkout, so the coder edits a plain directory that no repo hook or edit guard can block |
 
 ## Code map
 
@@ -80,9 +80,17 @@ copy of the baseline. That is not a sandbox: an experiment can touch anything yo
 For untrusted baselines, run scietwo inside a container or VM. `coder_bare: true` skips your
 global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 
-## Roadmap (beads, `stw-` workspace)
+## Roadmap
 
-`stw-f06` epic. Done in M0 core: `stw-f06.1`. Then in dependency order:
-`.2` idea evaluation (ACoder) → `.3` evolution + selector → `.4` ablation → `.5` draft + review
-+ rebuttal → `.6` meta-review, with `.7` integrity audit after `.5`. Independent:
-`.8` human gates, `.9` web-search novelty, `.10` spend ledger + hard stop.
+Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers) and
+the §3.1 seeds stage. Then, in dependency order:
+
+1. idea evaluation with the coding agent (§3.2);
+2. evolution and selector (§3.3);
+3. ablation (§3.4);
+4. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
+   and checks rule compliance, citations and method-code consistency;
+5. meta-review (§3.6).
+
+Independent of that order: human approval gates, web-search novelty checking, and a spend
+ledger with a hard stop at `run_budget_usd`.

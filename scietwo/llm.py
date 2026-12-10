@@ -34,6 +34,18 @@ class AgentRefused(RuntimeError):
     pass
 
 
+class BackendError(RuntimeError):
+    """The backend could not be reached or used at all: no `claude` on PATH, a Claude
+    Code too old for the flags below, a timeout. The message is written for the user."""
+
+
+# Claude Code versions for the `claude -p` flags ClaudeCodeLLM passes. MIN is the earliest
+# release whose changelog shows every one of them present (--no-session-persistence is
+# the last to appear there), so it is a safe floor, not a proven first version.
+CLAUDE_CODE_MIN = "2.1.323"
+CLAUDE_CODE_TESTED = "2.1.341"
+
+
 class LLM(Protocol):
     def structured(self, role: str, system: str, prompt: str, schema: type[T]) -> T: ...
 
@@ -120,16 +132,16 @@ class ClaudeCodeLLM:
     a thousand tokens of overhead instead of tens of thousands.
 
     `cost_usd` in the ledger is Claude Code's API-equivalent estimate. On a subscription
-    nothing is charged per call, but the estimate still counts against run_budget_usd
-    as a cap on usage. Adaptive thinking and the server-side refusal fallback are not
-    exposed by `claude -p`; `--effort` is.
+    nothing is charged per call; the estimate is what `scietwo show` totals against
+    run_budget_usd. Nothing stops a run at that figure yet. Adaptive thinking and the
+    server-side refusal fallback are not exposed by `claude -p`; `--effort` is.
     """
 
-    def __init__(self, models: Models, run: Run | None = None, runner=subprocess.run,
+    def __init__(self, models: Models, run: Run | None = None, runner=None,
                  claude_bin: str = "claude", timeout_s: int = 900):
         self.models = models
         self.run = run
-        self.runner = runner
+        self.runner = runner  # None = subprocess.run, looked up at call time
         self.claude_bin = claude_bin
         self.timeout_s = timeout_s
 
@@ -150,11 +162,26 @@ class ClaudeCodeLLM:
     def structured(self, role: str, system: str, prompt: str, schema: type[T]) -> T:
         cmd = self.command(role, system, schema)
         cwd = str(self.run.root) if self.run else None
-        proc = self.runner(cmd, cwd=cwd, input=prompt, capture_output=True, text=True,
-                           timeout=self.timeout_s)
+        try:
+            proc = (self.runner or subprocess.run)(cmd, cwd=cwd, input=prompt, capture_output=True, text=True,
+                                                   timeout=self.timeout_s)
+        except FileNotFoundError:
+            raise BackendError(
+                f"`{self.claude_bin}` was not found on PATH. Install Claude Code "
+                "(https://claude.com/claude-code) and log in, or use --backend api."
+            ) from None
+        except subprocess.TimeoutExpired:
+            raise BackendError(f"{role}: claude -p gave no answer within {self.timeout_s}s") from None
         try:
             out = json.loads(proc.stdout)
         except (json.JSONDecodeError, TypeError):
+            if "unknown option" in (proc.stderr or ""):
+                raise BackendError(
+                    f"this Claude Code does not support a flag scietwo needs "
+                    f"({proc.stderr.strip().splitlines()[-1]}). scietwo needs Claude Code "
+                    f"{CLAUDE_CODE_MIN} or later (tested with {CLAUDE_CODE_TESTED}); "
+                    "update with `claude update`."
+                ) from None
             raise RuntimeError(
                 f"{role}: claude -p gave no JSON (exit {proc.returncode}): "
                 f"{(proc.stderr or proc.stdout or '')[-500:]}"

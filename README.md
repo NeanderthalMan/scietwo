@@ -82,7 +82,8 @@ yet, such as an experimental-physics question, by giving placeholder `subset_cmd
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
-[Claude Code](https://claude.com/claude-code), installed and logged in.
+[Claude Code](https://claude.com/claude-code) 2.1.323 or later, installed and logged in
+(tested with 2.1.341; check with `claude --version`, update with `claude update`).
 
 ```sh
 git clone https://github.com/NeanderthalMan/scietwo && cd scietwo
@@ -105,6 +106,10 @@ uv run scietwo new   examples/tsp-heuristic.yaml   # creates a run, prints its d
 uv run scietwo seeds ~/scietwo-runs/<run>          # limitations + ranked seed ideas
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
+
+`seeds` saves after every idea. If it stops part-way (a usage limit, a timeout), run the
+same command again: it keeps the limitations and the ideas already saved and generates
+only the rest. `seeds --fresh` discards them and starts over.
 
 `new --config my-config.yaml` sets the budgets and the model for each agent role.
 [examples/config.example.yaml](examples/config.example.yaml) lists every option. The default
@@ -130,7 +135,8 @@ agent's own claims about its results.
 Examples:
 
 - [examples/tsp-heuristic.yaml](examples/tsp-heuristic.yaml): nearest-neighbour TSP under a
-  1-second limit per instance, with a tamper-proof benchmark. The good fixes are textbook,
+  1-second limit per instance. Its harness validates, times and measures every tour itself,
+  so a score never rests on the solver's word. The good fixes are textbook,
   so you can judge by eye whether the limitations and novelty scores make sense.
 - [examples/toy-regression.yaml](examples/toy-regression.yaml): a plumbing smoke test.
 
