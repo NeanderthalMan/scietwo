@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Callable
 
@@ -23,6 +24,20 @@ class FakeLLM:
         obj = s(prompt) if callable(s) else s.pop(0)
         assert isinstance(obj, schema), f"{role}: scripted {type(obj).__name__}, wanted {schema.__name__}"
         return obj
+
+
+@pytest.fixture(autouse=True)
+def no_real_claude(monkeypatch):
+    """No test may start `claude`. A backend built without a fake runner fails here
+    instead of quietly making real, billed model calls."""
+    real = subprocess.run
+
+    def guarded(cmd, *a, **kw):
+        if isinstance(cmd, (list, tuple)) and cmd and Path(str(cmd[0])).name == "claude":
+            raise AssertionError(f"test tried to run the real claude: {list(cmd)[:3]}")
+        return real(cmd, *a, **kw)
+
+    monkeypatch.setattr(subprocess, "run", guarded)
 
 
 @pytest.fixture

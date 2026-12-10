@@ -1,10 +1,10 @@
 """The coding agent: headless Claude Code (`claude -p`) in an isolated workspace.
 
 The paper used Claude Code for exactly these roles (idea experiments, ablations,
-rebuttal experiments, draft enhancement). Each call gets a hard dollar cap via
+rebuttal experiments, draft enhancement). Each call gets a dollar cap via
 --max-budget-usd and works in a copy of the baseline under the run directory,
-which lives outside this repo on purpose: a workspace inside a repo that uses
-the .claude/worktrees guard would have every edit denied.
+which lives outside this repo on purpose: the agent then edits a plain directory,
+not files inside a git checkout whose hooks or edit guards could block it.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ class ClaudeCodeAgent:
         model: str | None = None,
         bare: bool = False,
         permission_mode: str = "acceptEdits",
-        runner: Runner = subprocess.run,
+        runner: Runner | None = None,  # None = subprocess.run, looked up at call time
         claude_bin: str = "claude",
     ):
         self.allowed_tools = allowed_tools
@@ -72,7 +72,7 @@ class ClaudeCodeAgent:
         role: str = "coder",
         run: Run | None = None,
     ) -> CoderResult:
-        proc = self.runner(
+        proc = (self.runner or subprocess.run)(
             self.command(task, budget_usd),
             cwd=workdir, capture_output=True, text=True, timeout=timeout_s,
         )

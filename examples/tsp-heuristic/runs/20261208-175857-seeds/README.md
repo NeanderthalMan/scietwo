@@ -1,6 +1,6 @@
 # Seeds run: Euclidean TSP heuristic under a time limit
 
-Output of `scietwo seeds examples/tsp-heuristic.yaml`, run on 2026-12-08 with `claude-opus-5-5` (effort high) through the Claude Code backend.
+Output of `scietwo new examples/tsp-heuristic.yaml` followed by `scietwo seeds <run>` on the run directory it printed, run on 2026-12-08 with `claude-opus-5-5` (effort high) through the Claude Code backend.
 It made 18 model calls. No code was written or benchmarked: seeds is the ideas stage only.
 
 | File | What it holds |

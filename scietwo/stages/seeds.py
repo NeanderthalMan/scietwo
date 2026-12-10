@@ -108,9 +108,19 @@ def find_limitations(llm: LLM, problem: Problem, budgets: Budgets, run: Run | No
     return result.value
 
 
-def seed_ideas(llm: LLM, problem: Problem, limits: LimitationSet, budgets: Budgets, run: Run | None = None) -> list[SeedIdea]:
+def _by_novelty(seeds: list[SeedIdea]) -> list[SeedIdea]:
+    return sorted(seeds, key=lambda s: s.novelty.score, reverse=True)
+
+
+def seed_ideas(llm: LLM, problem: Problem, limits: LimitationSet, budgets: Budgets, run: Run | None = None,
+               done: list[SeedIdea] | None = None) -> list[SeedIdea]:
+    """Generate ideas until there are N_seed, starting from any `done` in an earlier attempt.
+
+    The artifact is rewritten after every idea, so a failure part-way (a usage limit, a
+    timeout) costs at most the idea in flight.
+    """
     brief = problem.brief()
-    seeds: list[SeedIdea] = []
+    seeds: list[SeedIdea] = list(done or [])
     while len(seeds) < budgets.n_seed:
         taken = "\n".join(f"- {s.idea.title}: {s.idea.hypothesis}" for s in seeds) or "- (none yet)"
         idea = llm.structured(
@@ -125,14 +135,25 @@ def seed_ideas(llm: LLM, problem: Problem, limits: LimitationSet, budgets: Budge
         seeds.append(SeedIdea(idea=idea, novelty=nov))
         if run:
             run.log("seeds.idea", title=idea.title, novelty=nov.score)
-    seeds.sort(key=lambda s: s.novelty.score, reverse=True)
-    return seeds
+            run.save("seed_ideas", _by_novelty(seeds))
+    return _by_novelty(seeds)
 
 
-def run_seed_stage(llm: LLM, run: Run) -> list[SeedIdea]:
+def run_seed_stage(llm: LLM, run: Run, fresh: bool = False) -> list[SeedIdea]:
+    """Limitations, then seed ideas. Picks up where an interrupted attempt stopped:
+    saved limitations are reused and only the missing ideas are generated. `fresh`
+    discards both and starts again."""
     problem, budgets = run.problem(), run.config().budgets
-    limits = find_limitations(llm, problem, budgets, run)
-    run.save("limitations", limits)
-    seeds = seed_ideas(llm, problem, limits, budgets, run)
+    if run.has("limitations") and not fresh:
+        limits = LimitationSet.model_validate(run.load("limitations"))
+        done = [SeedIdea.model_validate(s) for s in run.load("seed_ideas")] if run.has("seed_ideas") else []
+        run.log("seeds.resumed", limitations=len(limits.limitations), ideas=len(done))
+    else:
+        # Drop old ideas first: they answer limitations that are about to be replaced.
+        (run.artifacts / "seed_ideas.json").unlink(missing_ok=True)
+        limits = find_limitations(llm, problem, budgets, run)
+        run.save("limitations", limits)
+        done = []
+    seeds = seed_ideas(llm, problem, limits, budgets, run, done=done)
     run.save("seed_ideas", seeds)
     return seeds
