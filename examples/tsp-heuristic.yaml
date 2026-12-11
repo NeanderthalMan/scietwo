@@ -16,6 +16,7 @@ baseline_dir: tsp-heuristic
 subset_cmd: python bench.py --subset
 full_cmd: python bench.py
 results_file: results.json
+protected_files: [bench.py]
 metrics:
   - {name: mean_ratio, goal: min, primary: true}
   - {name: uniform_ratio, goal: min}

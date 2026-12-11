@@ -53,6 +53,11 @@ Paper results worth keeping in mind:
 | Target: an ICLR-style paper | Target: a verified improvement + write-up | the improvement is what matters for our own problems |
 | Fully autonomous | Optional human approval gates before expensive stages (planned) | cheap ideas first, approve before spending on the full set |
 | ScholarPeer in loop and in eval | The in-loop reviewer and the reporting reviewer must differ | avoid grading the loop with its own judge |
+| A Baseline Coder agent reproduces the SOTA on the subset | scietwo runs `subset_cmd` on a copy of the baseline; the coding agent is called only if that fails | a baseline that already runs needs no agent, and no spend |
+| Critics read the experiment results | After each coding call scietwo deletes the results file and runs the command itself; critics see only that measurement, with the agent's summary marked unverified | the results contract below |
+| Full-set critic compares with the published SOTA | It compares with the baseline measured by `full_cmd` on this machine, once, when the first idea gets that far | both numbers come from the same harness and hardware |
+| The critic alone decides Good | Good also needs a strictly better primary metric; otherwise the verdict is overruled to Engineer | a number is cheaper to trust than a judgement |
+| (not stated) | `protected_files` are restored from the baseline before each measurement | an agent that edits the harness should not get a score from it |
 | Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any git checkout, so the coder edits a plain directory that no repo hook or edit guard can block |
 
 ## Code map
@@ -66,12 +71,32 @@ Paper results worth keeping in mind:
 | `scietwo/llm.py` | structured-output calls for non-coding agents: `ClaudeCodeLLM` (`claude -p`, default) or `ClaudeLLM` (Messages API, refusal fallback); spend logging |
 | `scietwo/coder.py` | headless `claude -p` in a workspace copy, budget-capped; reads the results file |
 | `scietwo/stages/seeds.py` | §3.1 limitation extractor/verifier, idea generator, novelty checker |
+| `scietwo/stages/evaluate.py` | §3.2 baseline reproduction, `measure`, subset and full critics with the engineering loop, traces |
+
+### Traces
+
+§3.2 leaves one trace per idea, the paper's (h, E, C, d, r). The mapping to
+`evaluate.Trace` is our reading of that tuple:
+
+| Paper | Field | Holds |
+|---|---|---|
+| h | `idea` | the idea as proposed, plus `origin` (seed or evolved) |
+| E | `experiments` | every attempt: phase, engineering round, the measurement, the verdict and why |
+| C | `workspace` | the directory with the idea's code |
+| d | `decision` | `good` only if it won on the full benchmark, else `bad`; `reached` says how far it got |
+| r | `reasoning` | the last verdict's reasoning |
+
+Each phase is one `stage()` call with `engineer_rounds + 1` rounds: a verdict on the first
+attempt and one after each engineering round. An idea still at Engineer after the last
+round is discarded. §3.3 will read failed traces as well as good ones.
 
 ### The results contract
 
 A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
 `results_file` in the working directory. Every critic compares runs through that file, never
-through the agent's own claims. That is also what the score-verification audit re-checks.
+through the agent's own claims. `evaluate.measure` is the only place a score comes from: it
+restores `protected_files`, deletes any existing results file, runs the command and reads
+what it wrote. That is also what the score-verification audit will re-check.
 
 ### Safety of the coding agent
 
@@ -82,15 +107,14 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 
 ## Roadmap
 
-Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers) and
-the §3.1 seeds stage. Then, in dependency order:
+Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
+§3.1 seeds stage and §3.2 idea evaluation. Then, in dependency order:
 
-1. idea evaluation with the coding agent (§3.2);
-2. evolution and selector (§3.3);
-3. ablation (§3.4);
-4. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
+1. evolution and selector (§3.3);
+2. ablation (§3.4);
+3. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
    and checks rule compliance, citations and method-code consistency;
-5. meta-review (§3.6).
+4. meta-review (§3.6).
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
 ledger with a hard stop at `run_budget_usd`.

@@ -10,6 +10,8 @@ it maps every stage to its section of the paper and lists where we deliberately 
 - Budget defaults in `config.Budgets` cite Appendix A.2. Mark any value the paper does not
   state as "ours".
 - Critics compare numbers from the problem's results file, never the coding agent's own claims.
+  A score comes only from `stages.evaluate.measure`, which runs the benchmark command itself;
+  later stages that need a number must call it rather than read `CoderResult.results`.
 - Runs go to `~/scietwo-runs/`, outside the repo. Do not move them into the repo: the coding
   agent must edit a plain directory, not a git checkout whose hooks or edit guards (the
   maintainer's worktree guard, for one) would block it.

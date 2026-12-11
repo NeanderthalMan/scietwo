@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from .config import Config
 from .state import Run
 
 Runner = Callable[..., subprocess.CompletedProcess]
@@ -29,6 +30,7 @@ class CoderResult:
     results: dict[str, Any] | None  # parsed results file, if the run produced one
     session_id: str | None
     stderr: str = ""
+    subtype: str = ""  # Claude Code's result subtype, e.g. success or error_max_budget_usd
 
 
 class ClaudeCodeAgent:
@@ -72,28 +74,49 @@ class ClaudeCodeAgent:
         role: str = "coder",
         run: Run | None = None,
     ) -> CoderResult:
-        proc = (self.runner or subprocess.run)(
-            self.command(task, budget_usd),
-            cwd=workdir, capture_output=True, text=True, timeout=timeout_s,
-        )
+        from .llm import BackendError  # here, not at the top: llm does not need the coder
+
+        try:
+            proc = (self.runner or subprocess.run)(
+                self.command(task, budget_usd),
+                cwd=workdir, capture_output=True, text=True, timeout=timeout_s,
+            )
+        except FileNotFoundError:
+            raise BackendError(
+                f"`{self.claude_bin}` was not found on PATH. The coding agent needs Claude Code "
+                "(https://claude.com/claude-code), installed and logged in."
+            ) from None
+        except subprocess.TimeoutExpired:
+            # The workspace may still hold usable code, so this is a failed call, not a crash.
+            proc = subprocess.CompletedProcess(
+                [], 1, json.dumps({"is_error": True, "result": f"coding agent timed out after {timeout_s}s"}), "")
         try:
             data = json.loads(proc.stdout)
         except json.JSONDecodeError:
             data = {"is_error": True, "result": proc.stdout[-2000:]}
         results_path = Path(workdir) / results_file
-        results = json.loads(results_path.read_text()) if results_path.exists() else None
+        try:
+            results = json.loads(results_path.read_text()) if results_path.exists() else None
+        except (json.JSONDecodeError, OSError):
+            results = None  # a half-written file is the agent's claim at best; see evaluate.measure
         res = CoderResult(
             ok=proc.returncode == 0 and not data.get("is_error", False),
-            summary=data.get("result", ""),
+            # A failed call has no `result`; Claude Code lists what went wrong under `errors`.
+            summary=data.get("result") or "; ".join(str(e) for e in data.get("errors") or []),
             cost_usd=float(data.get("total_cost_usd", 0.0) or 0.0),
             results=results,
             session_id=data.get("session_id"),
-            stderr=proc.stderr[-2000:],
+            stderr=(proc.stderr or "")[-2000:],
+            subtype=str(data.get("subtype") or ""),
         )
         if run:
             run.log("spend.coder", role=role, workdir=str(workdir), cost_usd=res.cost_usd,
-                    ok=res.ok, session_id=res.session_id)
+                    ok=res.ok, subtype=res.subtype, session_id=res.session_id)
         return res
+
+
+def make_coder(cfg: Config) -> ClaudeCodeAgent:
+    return ClaudeCodeAgent(cfg.coder_allowed_tools, model=cfg.models.coder, bare=cfg.coder_bare)
 
 
 def fresh_workspace(run: Run, src: Path, name: str) -> Path:

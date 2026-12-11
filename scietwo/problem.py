@@ -33,6 +33,9 @@ class Problem(BaseModel):
     metrics: list[Metric]
     rules: list[str] = Field(default_factory=list)  # what a solution may not do
     context_files: list[str] = Field(default_factory=list)  # papers/notes, relative to baseline_dir
+    # Ours: benchmark harness files, relative to baseline_dir. Before every measurement they
+    # are put back byte-for-byte from the baseline, so a score never comes from an edited harness.
+    protected_files: list[str] = Field(default_factory=list)
 
     @property
     def primary_metric(self) -> Metric:
@@ -41,10 +44,24 @@ class Problem(BaseModel):
                 return m
         return self.metrics[0]
 
+    def value(self, results: dict | None) -> float | None:
+        """The primary metric in a results file, or None if it is absent or not a number."""
+        v = (results or {}).get(self.primary_metric.name)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+    def better(self, new: dict | None, ref: dict | None) -> bool:
+        """True only if `new` strictly beats `ref` on the primary metric."""
+        a, b = self.value(new), self.value(ref)
+        if a is None or b is None:
+            return False
+        return a > b if self.primary_metric.goal == "max" else a < b
+
     def brief(self) -> str:
         """The problem as one block of text for agent prompts."""
         metrics = ", ".join(f"{m.name} ({'higher' if m.goal == 'max' else 'lower'} is better)" for m in self.metrics)
         rules = "\n".join(f"- {r}" for r in self.rules) or "- (none stated)"
+        if self.protected_files:
+            rules += f"\n- Never edit the benchmark harness: {', '.join(self.protected_files)}."
         return (
             f"# Problem: {self.name}\n\n{self.statement}\n\n"
             f"## Current state of the art\n{self.sota}\n\n"
