@@ -2,7 +2,11 @@
 runs_dir: ~/scietwo-runs
 budgets:
   n_seed: 6
-  run_budget_usd: 50
+  run_budget_usd: 50        # reported by `scietwo show`; nothing stops a run at it yet
+  coder_call_budget_usd: 8  # hard cap on each coding-agent call
+  engineer_rounds: 2        # fixes an idea may get per phase before it is discarded
+  subset_timeout_s: 1800    # wall-clock limit on one subset_cmd run
+  full_timeout_s: 21600     # wall-clock limit on one full_cmd run
 models:
   default: claude-opus-5-5
   effort: high

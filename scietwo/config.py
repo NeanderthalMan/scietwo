@@ -23,6 +23,8 @@ class Budgets(BaseModel):
 
     # --- Section 3.2 / 3.3: evaluating and evolving ideas ---
     engineer_rounds: int = 2  # paper: engineering refinement "at most two rounds"
+    subset_timeout_s: int = 30 * 60  # ours: wall-clock limit on one subset_cmd run
+    full_timeout_s: int = 6 * 3600  # ours: wall-clock limit on one full_cmd run
     evolve_rounds: int = 4  # paper: K, "up to four rounds"
     success_target: int = 4  # paper: S, stop "once four successful ideas are obtained"
     seeds_per_round: int = 1  # paper: each round = one seed idea ...

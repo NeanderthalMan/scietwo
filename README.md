@@ -18,15 +18,16 @@ scietwo deliberately differs.
 
 ## Status: what works today
 
-**Only the first stage works: limitations and seed ideas.** scietwo does not yet write or
-run any code against your benchmark. The later stages are designed (see [Roadmap](#roadmap))
-but not built.
+**Two stages work: seed ideas, and testing an idea against your benchmark.** scietwo can
+propose ideas, have a coding agent implement one, and measure it on the subset and then the
+full benchmark. It does not yet evolve ideas, ablate them or write anything up. Those stages
+are designed (see [Roadmap](#roadmap)) but not built.
 
 | Stage (paper §) | State |
 |---|---|
 | Limitations of the baseline (3.1) | ✅ works |
 | Seed ideas with a novelty critic (3.1) | ✅ works (novelty is judged from the model's own knowledge; no web search yet) |
-| Subset → full-set testing with a coding agent (3.2) | 🚧 the coding-agent wrapper exists; the stage does not |
+| Subset → full-set testing with a coding agent (3.2) | ✅ works, one idea at a time (`scietwo evaluate`) |
 | Evolution and selection (3.3) | ⏳ planned |
 | Ablation (3.4) | ⏳ planned |
 | Draft, review, rebuttal (3.5) and meta-review (3.6) | ⏳ planned |
@@ -66,8 +67,8 @@ limitations and proposed 8 ideas in 18 model calls on `claude-opus-5-5`.
   with the right citations (Johnson & McGeoch, LKH, GPX, Guided Local Search…). That is the
   critic working: those fixes are textbook. A score means something only relative to how
   well mapped the field is.
-- **Ideas are hypotheses, not results.** Until stage 3.2 exists, nothing has been coded or
-  measured. Treat the output as a researched brainstorm with a sceptic attached.
+- **Ideas are hypotheses, not results.** `seeds` codes and measures nothing. Treat its output
+  as a researched brainstorm with a sceptic attached, and use `scietwo evaluate` to test one.
 - **Novelty is judged from what the model already knows.** It can miss recent or obscure
   work, so check the closest-prior-work citations before relying on a high score.
 - **No tools.** Each call is one structured answer from Claude. It does not browse, read
@@ -77,7 +78,44 @@ limitations and proposed 8 ideas in 18 model calls on `claude-opus-5-5`.
 
 `seeds` never runs the benchmark commands. You can use it on a problem with nothing to run
 yet, such as an experimental-physics question, by giving placeholder `subset_cmd` and
-`full_cmd` values. The later stages will need real commands.
+`full_cmd` values. `evaluate` needs real commands.
+
+## What to expect from `scietwo evaluate`
+
+`evaluate` takes the most novel seed idea that has not been tested yet and puts it through
+the paper's §3.2:
+
+1. **Baseline.** The baseline is copied into the run and `subset_cmd` is run on it. That
+   number is what every idea is compared with. The coding agent is called only if the
+   command does not run as given.
+2. **Subset.** A coding agent (headless Claude Code) implements the idea in a copy of the
+   baseline. scietwo then runs `subset_cmd` itself and a critic answers **good**, **bad** or
+   **engineer**. Engineer means the idea has not had a fair test (a crash, a bug, a limit
+   overrun): the agent gets the critic's notes and tries again, up to 2 times.
+3. **Full set.** A good idea is run on `full_cmd` and judged the same way, against the
+   baseline measured on `full_cmd`. A bad idea never reaches this step.
+
+Each idea ends as **good** (it beat the baseline on the full benchmark) or **bad**, with a
+trace saved to `artifacts/traces.json`: the idea, every measurement and verdict, the reason,
+and the directory holding its code (`<run>/work/idea-<title>/`).
+
+Three checks keep a score honest:
+
+- **Only scietwo's own measurement counts.** After every coding call it deletes the results
+  file and runs the benchmark command again. The critic is shown those numbers, and the
+  agent's own summary only as an unverified account.
+- **The harness is put back.** Files listed in `protected_files` are restored from the
+  baseline before each measurement, and the critic is told if the agent had changed one.
+- **Good needs a measured win.** A critic that says good when the primary metric is not
+  strictly better than the baseline's is overruled.
+
+These do not make a result tamper-proof. An agent can still break a rule in a file that is
+not protected, and nothing yet re-checks rule compliance after the fact; that audit is on
+the roadmap.
+
+**Cost.** One idea makes between 1 and 5 coding-agent calls, each capped at
+`coder_call_budget_usd` (default $8), plus a few critic calls. `evaluate` tests one idea per
+invocation unless you pass `--count`.
 
 ## Setup
 
@@ -104,12 +142,17 @@ fallback but bills Console credits:
 ```sh
 uv run scietwo new   examples/tsp-heuristic.yaml   # creates a run, prints its directory
 uv run scietwo seeds ~/scietwo-runs/<run>          # limitations + ranked seed ideas
+uv run scietwo evaluate ~/scietwo-runs/<run>       # code and measure the next untested idea
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
 `seeds` saves after every idea. If it stops part-way (a usage limit, a timeout), run the
 same command again: it keeps the limitations and the ideas already saved and generates
 only the rest. `seeds --fresh` discards them and starts over.
+
+`evaluate` saves a trace after every idea, so running it again moves on to the next one.
+`--count 3` tests three ideas in a row; `--idea 5` tests the fifth idea in the `seeds` list.
+An idea that was interrupted part-way starts again in a new workspace.
 
 `new --config my-config.yaml` sets the budgets and the model for each agent role.
 [examples/config.example.yaml](examples/config.example.yaml) lists every option. The default
@@ -128,9 +171,12 @@ A problem file is YAML with these fields:
 | `metrics` | name and `goal` (`min`/`max`) for each metric. Mark one `primary: true`; otherwise the first is primary. |
 | `rules` | what an idea may and may not change. Every agent sees these. |
 | `context_files` | optional papers or notes for the agents, relative to `baseline_dir` |
+| `protected_files` | optional benchmark harness files, relative to `baseline_dir`. `evaluate` restores them from the baseline before every measurement. |
 
 The results file is the contract: critics compare runs only through it, never through an
-agent's own claims about its results.
+agent's own claims about its results. `evaluate` runs both commands with a shell in the
+workspace, so start scietwo from an environment where they work (`uv run` puts this
+project's `python` on the path).
 
 Examples:
 
@@ -145,22 +191,22 @@ Examples:
 - **Spend.** `events.jsonl` logs every model call with its token counts. `scietwo show`
   reports the total against `run_budget_usd`. On the Claude Code backend the figure is Claude
   Code's estimate, since a subscription is not charged per call. The coding agent's calls are
-  capped individually (`coder_call_budget_usd`). A hard stop on the whole run is on the
-  roadmap.
-- **The coding agent is not sandboxed.** The later stages run Claude Code with edit and Bash
-  access inside a copy of the baseline. A copy is not a sandbox, so run untrusted baselines
-  in a container or VM. `seeds` runs no code.
+  capped individually (`coder_call_budget_usd`). Nothing stops a run at `run_budget_usd`
+  yet, so `evaluate --count` with a large number can pass it. A hard stop is on the roadmap.
+- **The coding agent is not sandboxed.** `evaluate` runs Claude Code with edit and Bash
+  access inside a copy of the baseline, and runs the benchmark commands and whatever code the
+  agent wrote. A copy is not a sandbox, so run untrusted baselines in a container or VM.
+  `seeds` runs no code.
 
 ## Roadmap
 
 In dependency order:
 
-1. idea evaluation with a coding agent (§3.2);
-2. evolution and selector (§3.3);
-3. ablation (§3.4);
-4. draft, review and rebuttal (§3.5), then an integrity audit of citations and method-code
-   consistency;
-5. meta-review (§3.6).
+1. evolution and selector (§3.3);
+2. ablation (§3.4);
+3. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
+   rule compliance, citations and method-code consistency;
+4. meta-review (§3.6).
 
 These can be built in any order: web-search novelty checking, optional human approval gates
 before expensive stages, and a spend ledger with a hard stop.
