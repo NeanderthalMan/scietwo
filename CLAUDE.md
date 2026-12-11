@@ -5,7 +5,8 @@ it maps every stage to its section of the paper and lists where we deliberately 
 
 - The maintainer tracks work in a private beads workspace (prefix `stw-`; epics `stw-f06`
   for the stages, `stw-cb9` for public-readiness polish). Outside contributors: use GitHub issues.
-- Every stage is `scietwo.stage.stage()` (Listing 1). New stages go in `scietwo/stages/`, use
+- Every stage is `scietwo.stage.stage()` (Listing 1), except the §3.3 round loop, which has no
+  critic of its own. New stages go in `scietwo/stages/`, use
   pydantic schemas for every agent answer, and log through `Run.log` — never print-only.
 - Budget defaults in `config.Budgets` cite Appendix A.2. Mark any value the paper does not
   state as "ours".

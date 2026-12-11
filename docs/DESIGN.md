@@ -58,6 +58,8 @@ Paper results worth keeping in mind:
 | Full-set critic compares with the published SOTA | It compares with the baseline measured by `full_cmd` on this machine, once, when the first idea gets that far | both numbers come from the same harness and hardware |
 | The critic alone decides Good | Good also needs a strictly better primary metric; otherwise the verdict is overruled to Engineer | a number is cheaper to trust than a judgement |
 | (not stated) | `protected_files` are restored from the baseline before each measurement | an agent that edits the harness should not get a score from it |
+| Each round tests one seed and one evolved idea (order not stated) | The seed goes first | the evolver then always has that round's result to read |
+| A Selector picks the best Good idea | A ranking on the primary metric measured by `full_cmd`; no agent | the numbers are already comparable, so a judgement adds nothing but risk |
 | Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any git checkout, so the coder edits a plain directory that no repo hook or edit guard can block |
 
 ## Code map
@@ -72,6 +74,7 @@ Paper results worth keeping in mind:
 | `scietwo/coder.py` | headless `claude -p` in a workspace copy, budget-capped; reads the results file |
 | `scietwo/stages/seeds.py` | §3.1 limitation extractor/verifier, idea generator, novelty checker |
 | `scietwo/stages/evaluate.py` | §3.2 baseline reproduction, `measure`, subset and full critics with the engineering loop, traces |
+| `scietwo/stages/evolve.py` | §3.3 the round loop, the Idea Evolver, the selector |
 
 ### Traces
 
@@ -88,7 +91,16 @@ Paper results worth keeping in mind:
 
 Each phase is one `stage()` call with `engineer_rounds + 1` rounds: a verdict on the first
 attempt and one after each engineering round. An idea still at Engineer after the last
-round is discarded. §3.3 will read failed traces as well as good ones.
+round is discarded.
+
+### Evolution
+
+`evolve.run_evolution` is the one stage that is not a `stage()` call: §3.3 has no critic of
+its own, since every idea it produces is judged by §3.2. It is a loop over rounds whose
+position (`artifacts/evolution.json`) is saved after every step, including an evolved idea
+that has been proposed but not yet tested. The evolver's prompt is built by
+`evolve.trace_text` from every trace, good and bad. An evolved idea's trace records its
+`parents`, the tried ideas the evolver said it builds on.
 
 ### The results contract
 
@@ -108,13 +120,13 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 ## Roadmap
 
 Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
-§3.1 seeds stage and §3.2 idea evaluation. Then, in dependency order:
+§3.1 seeds stage, §3.2 idea evaluation and §3.3 evolution with its selector. Then, in
+dependency order:
 
-1. evolution and selector (§3.3);
-2. ablation (§3.4);
-3. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
+1. ablation (§3.4);
+2. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
    and checks rule compliance, citations and method-code consistency;
-4. meta-review (§3.6).
+3. meta-review (§3.6).
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
 ledger with a hard stop at `run_budget_usd`.

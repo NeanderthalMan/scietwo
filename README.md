@@ -18,17 +18,18 @@ scietwo deliberately differs.
 
 ## Status: what works today
 
-**Two stages work: seed ideas, and testing an idea against your benchmark.** scietwo can
-propose ideas, have a coding agent implement one, and measure it on the subset and then the
-full benchmark. It does not yet evolve ideas, ablate them or write anything up. Those stages
-are designed (see [Roadmap](#roadmap)) but not built.
+**Three stages work: seed ideas, testing an idea against your benchmark, and evolving new
+ideas from the results.** scietwo can propose ideas, have a coding agent implement and
+measure them, propose further ideas from what worked and what failed, and name the best one.
+It does not yet ablate the winner or write anything up. Those stages are designed (see
+[Roadmap](#roadmap)) but not built.
 
 | Stage (paper §) | State |
 |---|---|
 | Limitations of the baseline (3.1) | ✅ works |
 | Seed ideas with a novelty critic (3.1) | ✅ works (novelty is judged from the model's own knowledge; no web search yet) |
 | Subset → full-set testing with a coding agent (3.2) | ✅ works, one idea at a time (`scietwo evaluate`) |
-| Evolution and selection (3.3) | ⏳ planned |
+| Evolution and selection (3.3) | ✅ works (`scietwo evolve`) |
 | Ablation (3.4) | ⏳ planned |
 | Draft, review, rebuttal (3.5) and meta-review (3.6) | ⏳ planned |
 
@@ -117,6 +118,31 @@ the roadmap.
 `coder_call_budget_usd` (default $8), plus a few critic calls. `evaluate` tests one idea per
 invocation unless you pass `--count`.
 
+## What to expect from `scietwo evolve`
+
+`evolve` runs the paper's §3.3 loop on top of `evaluate`. Each round tests two ideas:
+
+1. the next untested seed idea;
+2. one **evolved** idea. An evolver reads every attempt so far, with its measured numbers
+   and the critic's reasoning, and proposes a new idea that builds on what worked or fixes
+   what a failure showed. Failed attempts are read too.
+
+It stops after 4 rounds, or as soon as 4 ideas are good (`evolve_rounds` and
+`success_target` in the config). It then ranks the good ideas by the primary metric measured
+on the full benchmark and saves the winner to `artifacts/selection.json`.
+
+- Ideas you already tested with `evaluate` count towards the 4 good ideas and are read by
+  the evolver.
+- `--rounds 1` works on one round and pauses, so you can look before spending more.
+- The loop saves its place after every step. If it stops part-way, run it again: it
+  continues with the same evolved idea rather than asking for a new one.
+- Evolved ideas are not scored for novelty.
+- If no idea beats the baseline on the full benchmark, the selection has no winner and
+  says so.
+
+**Cost.** A round is two ideas, so 2 to 10 coding-agent calls at up to
+`coder_call_budget_usd` each. A full default run is up to 8 ideas.
+
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
@@ -143,6 +169,7 @@ fallback but bills Console credits:
 uv run scietwo new   examples/tsp-heuristic.yaml   # creates a run, prints its directory
 uv run scietwo seeds ~/scietwo-runs/<run>          # limitations + ranked seed ideas
 uv run scietwo evaluate ~/scietwo-runs/<run>       # code and measure the next untested idea
+uv run scietwo evolve ~/scietwo-runs/<run>         # rounds of seed + evolved idea, then the best
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
@@ -192,7 +219,8 @@ Examples:
   reports the total against `run_budget_usd`. On the Claude Code backend the figure is Claude
   Code's estimate, since a subscription is not charged per call. The coding agent's calls are
   capped individually (`coder_call_budget_usd`). Nothing stops a run at `run_budget_usd`
-  yet, so `evaluate --count` with a large number can pass it. A hard stop is on the roadmap.
+  yet, so `evolve`, or `evaluate --count` with a large number, can pass it. A hard stop is
+  on the roadmap.
 - **The coding agent is not sandboxed.** `evaluate` runs Claude Code with edit and Bash
   access inside a copy of the baseline, and runs the benchmark commands and whatever code the
   agent wrote. A copy is not a sandbox, so run untrusted baselines in a container or VM.
@@ -202,11 +230,10 @@ Examples:
 
 In dependency order:
 
-1. evolution and selector (§3.3);
-2. ablation (§3.4);
-3. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
+1. ablation (§3.4);
+2. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
    rule compliance, citations and method-code consistency;
-4. meta-review (§3.6).
+3. meta-review (§3.6).
 
 These can be built in any order: web-search novelty checking, optional human approval gates
 before expensive stages, and a spend ledger with a hard stop.
