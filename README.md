@@ -147,6 +147,10 @@ Examples:
   directions toward an unambiguous LENR excess-heat result. Its baseline is published
   experiments, not code, so `subset_cmd` and `full_cmd` deliberately fail and only `seeds`
   applies. The rules make every idea name the measurement that would expose an artefact.
+- [examples/lenr-sim.yaml](examples/lenr-sim.yaml): the LENR problem made runnable. A
+  simulated two-cell calorimetry lab hides a real effect or none, under the artefacts MFMP's
+  measurements are criticised for. The experimenter runs in its own process and sees only
+  instrument readings. The baseline (MFMP practice) claims an effect in half the null scenarios.
 - [examples/toy-regression.yaml](examples/toy-regression.yaml): a plumbing smoke test.
 
 ## Safety and cost

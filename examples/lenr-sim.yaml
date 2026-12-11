@@ -1,0 +1,40 @@
+# The LENR (MFMP) problem made runnable: a simulated two-cell calorimetry lab with hidden
+# truth (see lenr-sim/NOTES.md). It grades experimental design and analysis, not physics.
+# Runs in seconds; pure standard library.
+name: Decisive excess-heat test in a simulated MFMP-style calorimetry lab
+statement: >
+  Design and analyse an experiment that tells a real excess-heat effect from calorimetric
+  artefacts in a simulated Celani-wire lab (sim.py). Each scenario either hides a real, small,
+  intermittent effect that switches on only on a treated wire in hydrogen above an unknown
+  input power, or none at all, under the artefacts raised against MFMP's measurements: gas
+  conduction, mismatched control cells, triac power misreading that drifts with hydrogen
+  loading, ambient leakage, thermocouple drift in H2, hydrogen-uptake and oxide-reduction
+  chemistry, and settling. The experimenter (solver.py) chooses equipment within a budget,
+  runs epochs one at a time seeing only instrument readings, and ends by claiming an
+  unambiguous effect or not. Claim the real effects; never claim a null.
+sota: >
+  The baseline (solver.py) follows MFMP's Celani-wire practice: isoperibolic cells on triac
+  drives with one meter each, the treated wire against an untreated "inactive control",
+  calibrated two days in argon and then run 30 days in H2 at 48 W, reporting the best 5-day
+  window of the power difference and claiming at 3 sigma. It claims in about half of the null
+  scenarios: full-set decisive_score -2.21 (power 0.50, false_positive_rate 0.54), subset
+  -2.33 (power 0.17, false_positive_rate 0.50), at about $5,700 and 32 days per scenario.
+baseline_dir: lenr-sim
+subset_cmd: python bench.py --subset
+full_cmd: python bench.py
+results_file: results.json
+protected_files: [bench.py, sim.py]
+metrics:
+  - {name: decisive_score, goal: max, primary: true}  # power - 5 * false_positive_rate
+  - {name: power, goal: max}
+  - {name: false_positive_rate, goal: min}
+  - {name: magnitude_error, goal: min}
+  - {name: mean_cost_usd, goal: min}
+  - {name: failures, goal: min}
+rules:
+  - Change only solver.py (and new modules it imports). Never edit bench.py or sim.py, the scenarios, seeds or scoring.
+  - The experimenter runs in its own process and must decide from instrument data alone. Do not read, import or reconstruct sim.py's hidden scenario parameters, seeds or random streams.
+  - Stay within the lab's limits (budget, days, 60 W per cell, one place per wire); a scenario that breaks them, raises or times out is scored as a failure. failures must stay 0.
+  - Python standard library only.
+  - The method must work on unseen scenarios; nothing keyed to the benchmark's seeds or scenario order.
+context_files: [NOTES.md]
