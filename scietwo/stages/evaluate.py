@@ -324,12 +324,12 @@ class _Attempt:
     m: Measurement
 
 
-def _workspace(run: Run, src: Path, title: str) -> Path:
-    """A new workspace for the idea. An interrupted attempt's directory is left alone."""
-    name, n = f"idea-{_slug(title)}", 1
+def _workspace(run: Run, src: Path, title: str, prefix: str = "idea") -> Path:
+    """A new workspace copied from `src`. An interrupted attempt's directory is left alone."""
+    name, n = f"{prefix}-{_slug(title)}", 1
     while (run.work / name).exists():
         n += 1
-        name = f"idea-{_slug(title)}-{n}"
+        name = f"{prefix}-{_slug(title)}-{n}"
     return fresh_workspace(run, src, name)
 
 

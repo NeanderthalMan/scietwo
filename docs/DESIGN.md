@@ -60,6 +60,8 @@ Paper results worth keeping in mind:
 | (not stated) | `protected_files` are restored from the baseline before each measurement | an agent that edits the harness should not get a score from it |
 | Each round tests one seed and one evolved idea (order not stated) | The seed goes first | the evolver then always has that round's result to read |
 | A Selector picks the best Good idea | A ranking on the primary metric measured by `full_cmd`; no agent | the numbers are already comparable, so a judgement adds nothing but risk |
+| Ablations (benchmark slice not stated) | On the full benchmark, after re-running the method once | the full set is what the method won on; the re-run shows the critic how large chance differences are |
+| Refine from ablation, keep only if strictly better | Kept only if it beats both the method's selection number and its re-run | a noisy benchmark should not promote a refinement on luck |
 | Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any git checkout, so the coder edits a plain directory that no repo hook or edit guard can block |
 
 ## Code map
@@ -75,6 +77,7 @@ Paper results worth keeping in mind:
 | `scietwo/stages/seeds.py` | §3.1 limitation extractor/verifier, idea generator, novelty checker |
 | `scietwo/stages/evaluate.py` | §3.2 baseline reproduction, `measure`, subset and full critics with the engineering loop, traces |
 | `scietwo/stages/evolve.py` | §3.3 the round loop, the Idea Evolver, the selector |
+| `scietwo/stages/ablate.py` | §3.4 ablation planner, coder and critic, the one refinement, `code_diff` |
 
 ### Traces
 
@@ -102,6 +105,15 @@ that has been proposed but not yet tested. The evolver's prompt is built by
 `evolve.trace_text` from every trace, good and bad. An evolved idea's trace records its
 `parents`, the tried ideas the evolver said it builds on.
 
+### Ablation
+
+`ablate.run_ablation` is one `stage()` call with `ablation_refine + 1` rounds. The critic is
+the whole of one round (re-run the method, plan, code and measure each ablation, judge), and
+`refine` is the Idea Refiner plus one coding call. The report is saved after every step, and
+both functions replay from it, so a re-run skips finished work; that replay logs the stage's
+earlier rounds again in `events.jsonl`. A refinement that is not strictly better ends the
+stage with the original method, judged not attributable.
+
 ### The results contract
 
 A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
@@ -120,13 +132,12 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 ## Roadmap
 
 Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
-§3.1 seeds stage, §3.2 idea evaluation and §3.3 evolution with its selector. Then, in
-dependency order:
+§3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector and §3.4 ablation.
+Then, in dependency order:
 
-1. ablation (§3.4);
-2. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
+1. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
    and checks rule compliance, citations and method-code consistency;
-3. meta-review (§3.6).
+2. meta-review (§3.6).
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
 ledger with a hard stop at `run_budget_usd`.
