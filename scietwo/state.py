@@ -4,7 +4,7 @@ Layout of <runs_dir>/<run_id>/:
     problem.yaml      the problem as given
     config.yaml       the config the run started with
     events.jsonl      every stage round, verdict and spend record, in order
-    artifacts/*.json  stage outputs (limitations, seed_ideas, baseline, traces, ...)
+    artifacts/*.json  stage outputs (limitations, seed_ideas, baseline, traces, evolution, selection, ...)
     work/             coding-agent workspaces (copies of the baseline)
 """
 

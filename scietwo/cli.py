@@ -3,6 +3,7 @@
     scietwo new <problem.yaml> [--config cfg.yaml]   create a run directory
     scietwo seeds <run_dir> [--fresh]                limitations + seed ideas (Section 3.1)
     scietwo evaluate <run_dir> [--count N | --idea I]   code and measure ideas (Section 3.2)
+    scietwo evolve <run_dir> [--rounds N]            seed + evolved idea per round, then select (3.3)
     scietwo show <run_dir>                           stages done, artifacts, spend
 
 Mistakes a user can make (a wrong path, a problem file with a field missing, no `claude`
@@ -135,6 +136,40 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_selection(sel) -> None:
+    print(f"{sel.evaluated} idea(s) evaluated, {len(sel.ranking)} good. Stopped: {sel.stopped}.")
+    for i, r in enumerate(sel.ranking, 1):
+        print(f"{i:2}. {sel.metric} {r.value} [{r.origin}] {r.title}")
+    if sel.best:
+        print(f"\nbest: {sel.best.title}")
+        print(f"      full {sel.metric}: {sel.best.value} (baseline {sel.baseline})")
+        print(f"      code: {sel.best.workspace}")
+    else:
+        print("\nbest: none. No idea has beaten the baseline on the full benchmark.")
+
+
+def cmd_evolve(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import coder, llm
+    from .stages.evolve import run_evolution
+
+    run = _open_run(args.run_dir)
+    cfg = run.config()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    try:
+        sel = run_evolution(llm.make_llm(cfg, run=run), coder.make_coder(cfg), run, max_rounds=args.rounds)
+    except (llm.BackendError, llm.AgentRefused, anthropic.AnthropicError, RuntimeError) as e:
+        raise UserError(
+            f"evolve stopped: {str(e).rstrip('.')}. Finished ideas are saved; "
+            "run the same command again to continue."
+        ) from e
+    _print_selection(sel)
+    print(f"\nspend so far: ${run.spend_usd():.2f}")
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     run = _open_run(args.run_dir)
     print(f"run:       {run.root}")
@@ -144,6 +179,9 @@ def cmd_show(args: argparse.Namespace) -> int:
     if run.has("traces"):
         decisions = [t["decision"] for t in run.load("traces")]
         print(f"evaluated: {len(decisions)} idea(s), {decisions.count('good')} good")
+    if run.has("selection"):
+        best = run.load("selection")["best"]
+        print(f"best:      {best['title'] + ' (' + str(best['value']) + ')' if best else '(none)'}")
     print(f"spend:     ${run.spend_usd():.2f} of ${run.config().budgets.run_budget_usd:.2f}")
     return 0
 
@@ -173,6 +211,13 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--backend", choices=["claude-code", "api"], default=None,
                    help="override the run config's llm_backend (critics only; the coder is always Claude Code)")
     e.set_defaults(func=cmd_evaluate)
+    v = sub.add_parser("evolve", help="rounds of one seed and one evolved idea, then pick the best")
+    v.add_argument("run_dir", type=Path)
+    v.add_argument("--rounds", type=int, default=None,
+                   help="work on at most this many rounds now (default: until the run's limits are reached)")
+    v.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                   help="override the run config's llm_backend (the coder is always Claude Code)")
+    v.set_defaults(func=cmd_evolve)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
     sh.set_defaults(func=cmd_show)

@@ -97,6 +97,7 @@ class Baseline(BaseModel):
 class Trace(BaseModel):
     idea: Idea  # h
     origin: Literal["seed", "evolved"] = "seed"
+    parents: list[str] = Field(default_factory=list)  # for an evolved idea: the tried ideas it builds on
     experiments: list[Experiment]  # E
     workspace: str  # C: the directory holding the idea's code
     decision: Literal["good", "bad"]  # d: good only if it won on the full benchmark
@@ -392,7 +393,7 @@ def _judge(llm: LLM, coder: Coder, run: Run, problem: Problem, budgets: Budgets,
 
 
 def evaluate_idea(llm: LLM, coder: Coder, run: Run, idea: Idea, base: Baseline,
-                  origin: Literal["seed", "evolved"] = "seed") -> Trace:
+                  origin: Literal["seed", "evolved"] = "seed", parents: list[str] | None = None) -> Trace:
     problem, budgets = run.problem(), run.config().budgets
     ws = _workspace(run, Path(base.workspace), idea.title)
     run.log("evaluate.idea.start", title=idea.title, origin=origin, workspace=str(ws))
@@ -418,7 +419,7 @@ def evaluate_idea(llm: LLM, coder: Coder, run: Run, idea: Idea, base: Baseline,
     if final.decision == Decision.ENGINEER:
         reasoning += f" Discarded: no engineering rounds left (limit {budgets.engineer_rounds})."
     trace = Trace(
-        idea=idea, origin=origin, experiments=experiments, workspace=str(ws),
+        idea=idea, origin=origin, parents=parents or [], experiments=experiments, workspace=str(ws),
         decision="good" if good else "bad", reasoning=reasoning, reached=reached,
         subset_results=last("subset"), full_results=last("full"),
         baseline_subset=base.subset.results, baseline_full=base.full.results if base.full else None,
@@ -431,6 +432,14 @@ def evaluate_idea(llm: LLM, coder: Coder, run: Run, idea: Idea, base: Baseline,
 # ---------- stage ----------
 def load_traces(run: Run) -> list[Trace]:
     return [Trace.model_validate(t) for t in run.load("traces")] if run.has("traces") else []
+
+
+def evaluate_and_save(llm: LLM, coder: Coder, run: Run, idea: Idea,
+                      origin: Literal["seed", "evolved"] = "seed", parents: list[str] | None = None) -> Trace:
+    """Section 3.2 for one idea, with its trace appended to the run's `traces` artifact."""
+    trace = evaluate_idea(llm, coder, run, idea, reproduce_baseline(coder, run), origin, parents)
+    run.save("traces", [*load_traces(run), trace])
+    return trace
 
 
 def run_evaluation(llm: LLM, coder: Coder, run: Run, count: int = 1, pick: int | None = None) -> list[Trace]:
@@ -451,14 +460,4 @@ def run_evaluation(llm: LLM, coder: Coder, run: Run, count: int = 1, pick: int |
         todo = [seeds[pick - 1]]
     else:
         todo = [s for s in seeds if s.idea.title not in done][:count]
-    new: list[Trace] = []
-    if not todo:
-        return new
-    base = reproduce_baseline(coder, run)
-    for s in todo:
-        trace = evaluate_idea(llm, coder, run, s.idea, base)
-        traces.append(trace)
-        new.append(trace)
-        run.save("traces", traces)
-        base = Baseline.model_validate(run.load("baseline"))  # the full-set number may be new
-    return new
+    return [evaluate_and_save(llm, coder, run, s.idea) for s in todo]
