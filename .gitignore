@@ -11,3 +11,6 @@ runs/
 # Session worktrees (the .claude/worktrees workflow); never commit them.
 .claude/worktrees/
 .claude/worktrees-retired/
+
+# Benchmark output from running an example harness in place.
+examples/*/results.json
