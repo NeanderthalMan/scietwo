@@ -18,11 +18,11 @@ scietwo deliberately differs.
 
 ## Status: what works today
 
-**Three stages work: seed ideas, testing an idea against your benchmark, and evolving new
-ideas from the results.** scietwo can propose ideas, have a coding agent implement and
-measure them, propose further ideas from what worked and what failed, and name the best one.
-It does not yet ablate the winner or write anything up. Those stages are designed (see
-[Roadmap](#roadmap)) but not built.
+**Four stages work: seed ideas, testing an idea against your benchmark, evolving new ideas
+from the results, and ablating the winner.** scietwo can propose ideas, have a coding agent
+implement and measure them, propose further ideas from what worked and what failed, name
+the best one, and check that its gain comes from its idea. It does not yet write anything
+up. Those stages are designed (see [Roadmap](#roadmap)) but not built.
 
 | Stage (paper §) | State |
 |---|---|
@@ -30,7 +30,7 @@ It does not yet ablate the winner or write anything up. Those stages are designe
 | Seed ideas with a novelty critic (3.1) | ✅ works (novelty is judged from the model's own knowledge; no web search yet) |
 | Subset → full-set testing with a coding agent (3.2) | ✅ works, one idea at a time (`scietwo evaluate`) |
 | Evolution and selection (3.3) | ✅ works (`scietwo evolve`) |
-| Ablation (3.4) | ⏳ planned |
+| Ablation (3.4) | ✅ works (`scietwo ablate`) |
 | Draft, review, rebuttal (3.5) and meta-review (3.6) | ⏳ planned |
 
 ## What to expect from `scietwo seeds`
@@ -148,6 +148,33 @@ on the full benchmark and saves the winner to `artifacts/selection.json`.
 **Cost.** A round is two ideas, so 2 to 10 coding-agent calls at up to
 `coder_call_budget_usd` each. A full default run is up to 8 ideas.
 
+## What to expect from `scietwo ablate`
+
+`ablate` takes the method `evolve` selected and asks whether its gain comes from the idea
+or from generic parts any competent implementation would add (more local search, using the
+whole time budget, a standard trick). It follows the paper's §3.4:
+
+1. The method is re-run once on the full benchmark. The gap between its two runs shows how
+   much a number moves by chance.
+2. A planner names the idea's core mechanism and plans 5 ablations (`ablation_plans`), each
+   removing or replacing one part. It reads a diff of the code, not only the idea's text.
+   At least one ablation removes the core mechanism and keeps the generic parts.
+3. The coding agent makes each ablation in its own copy of the method, and scietwo
+   measures every copy on the full benchmark.
+4. A critic decides whether the gain is **attributable** to the mechanism.
+
+If it is not, the idea is refined once (`ablation_refine`): a refiner rewrites it so its own
+mechanism should carry the gain, and the coding agent implements that. The refinement is
+kept only if it beats both of the method's measurements, and a kept refinement is ablated
+in turn.
+
+The report goes to `artifacts/ablation.json`. A result of "not attributable" does not undo
+the measured win: the method still beats the baseline, but the write-up cannot credit the
+idea for it.
+
+**Cost.** One coding-agent call and one full-benchmark run per ablation, so about 5 calls
+per round and up to 11 with a refinement. Every step is saved, so if it stops, run it again.
+
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
@@ -175,6 +202,7 @@ uv run scietwo new   examples/tsp-heuristic.yaml   # creates a run, prints its d
 uv run scietwo seeds ~/scietwo-runs/<run>          # limitations + ranked seed ideas
 uv run scietwo evaluate ~/scietwo-runs/<run>       # code and measure the next untested idea
 uv run scietwo evolve ~/scietwo-runs/<run>         # rounds of seed + evolved idea, then the best
+uv run scietwo ablate ~/scietwo-runs/<run>         # does the best method's gain come from its idea?
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
@@ -243,10 +271,9 @@ Examples:
 
 In dependency order:
 
-1. ablation (§3.4);
-2. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
+1. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
    rule compliance, citations and method-code consistency;
-3. meta-review (§3.6).
+2. meta-review (§3.6).
 
 These can be built in any order: web-search novelty checking, optional human approval gates
 before expensive stages, and a spend ledger with a hard stop.

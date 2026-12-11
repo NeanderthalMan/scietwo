@@ -4,6 +4,7 @@
     scietwo seeds <run_dir> [--fresh]                limitations + seed ideas (Section 3.1)
     scietwo evaluate <run_dir> [--count N | --idea I]   code and measure ideas (Section 3.2)
     scietwo evolve <run_dir> [--rounds N]            seed + evolved idea per round, then select (3.3)
+    scietwo ablate <run_dir>                         ablations of the best method (3.4)
     scietwo show <run_dir>                           stages done, artifacts, spend
 
 Mistakes a user can make (a wrong path, a problem file with a field missing, no `claude`
@@ -170,6 +171,46 @@ def cmd_evolve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ablate(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import coder, llm
+    from .stages.ablate import run_ablation
+
+    run = _open_run(args.run_dir)
+    cfg, problem = run.config(), run.problem()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    try:
+        report = run_ablation(llm.make_llm(cfg, run=run), coder.make_coder(cfg), run)
+    except (llm.BackendError, llm.AgentRefused, anthropic.AnthropicError, RuntimeError) as e:
+        raise UserError(
+            f"ablate stopped: {str(e).rstrip('.')}. Finished ablations are saved; "
+            "run the same command again to continue."
+        ) from e
+    metric = problem.primary_metric.name
+    for r in report.rounds:
+        ref = problem.value(r.reference.results) if r.reference else None
+        print(f"round {r.n}: {r.method.title}")
+        print(f"    {metric}: {problem.value(r.method.full_results)} as selected, {ref} re-run")
+        for a in r.ablations:
+            m = a.measurement
+            shown = problem.value(m.results) if m and m.ok else "failed"
+            print(f"    - {a.plan.name:28} {shown}")
+        if r.critique:
+            verdict = "attributable" if r.critique.attributable else "NOT attributable"
+            why = " ".join(r.critique.reasoning.split())
+            print(f"    critic: {verdict}. {why[:400]}{'…' if len(why) > 400 else ''}")
+    for f in report.refinements:
+        got = problem.value(f.measurement.results) if f.measurement else None
+        print(f"refined: {f.idea.title}: {metric} {got}, {'kept' if f.kept else 'not kept'}")
+    print(f"\nresult: {report.verdict}")
+    if report.final:
+        print(f"method: {report.final.title}\ncode:   {report.final.workspace}")
+    print(f"\nspend so far: ${run.spend_usd():.2f}")
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     run = _open_run(args.run_dir)
     print(f"run:       {run.root}")
@@ -182,6 +223,9 @@ def cmd_show(args: argparse.Namespace) -> int:
     if run.has("selection"):
         best = run.load("selection")["best"]
         print(f"best:      {best['title'] + ' (' + str(best['value']) + ')' if best else '(none)'}")
+    if run.has("ablation"):
+        rep = run.load("ablation")
+        print(f"ablation:  {rep['verdict'] if rep['done'] else 'in progress'}")
     print(f"spend:     ${run.spend_usd():.2f} of ${run.config().budgets.run_budget_usd:.2f}")
     return 0
 
@@ -218,6 +262,11 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--backend", choices=["claude-code", "api"], default=None,
                    help="override the run config's llm_backend (the coder is always Claude Code)")
     v.set_defaults(func=cmd_evolve)
+    a = sub.add_parser("ablate", help="check that the best method's gain comes from its idea")
+    a.add_argument("run_dir", type=Path)
+    a.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                   help="override the run config's llm_backend (the coder is always Claude Code)")
+    a.set_defaults(func=cmd_ablate)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
     sh.set_defaults(func=cmd_show)
