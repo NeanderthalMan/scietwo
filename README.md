@@ -59,6 +59,11 @@ Output goes to a run directory under `~/scietwo-runs/`:
 [examples/tsp-heuristic/runs/20261208-175857-seeds/](examples/tsp-heuristic/runs/20261208-175857-seeds/)
 is a complete seeds run on the TSP toy problem, with a readable summary. It found 7
 limitations and proposed 8 ideas in 18 model calls on `claude-opus-5-5`.
+[examples/lenr-mfmp/runs/20261208-224007-seeds/](examples/lenr-mfmp/runs/20261208-224007-seeds/)
+is the same stage on an open science problem with no code at all: a path toward a decisive
+low-energy nuclear reactions (LENR) result in the Martin Fleischmann Memorial Project's
+experiments. It found 15 limitations and 8 research directions (novelty 3.5–6), written up in
+[LENR-research-directions-MFMP.pdf](examples/lenr-mfmp/LENR-research-directions-MFMP.pdf).
 
 **How to read the results:**
 
@@ -138,6 +143,10 @@ Examples:
   1-second limit per instance. Its harness validates, times and measures every tour itself,
   so a score never rests on the solver's word. The good fixes are textbook,
   so you can judge by eye whether the limitations and novelty scores make sense.
+- [examples/lenr-mfmp.yaml](examples/lenr-mfmp.yaml): a **seeds-only** problem, research
+  directions toward an unambiguous LENR excess-heat result. Its baseline is published
+  experiments, not code, so `subset_cmd` and `full_cmd` deliberately fail and only `seeds`
+  applies. The rules make every idea name the measurement that would expose an artefact.
 - [examples/toy-regression.yaml](examples/toy-regression.yaml): a plumbing smoke test.
 
 ## Safety and cost

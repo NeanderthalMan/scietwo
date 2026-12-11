@@ -1,0 +1,79 @@
+{
+  "limitations": [
+    {
+      "title": "Celani-wire excess is too small to separate from calorimetric error",
+      "description": "The best-supported MFMP line (constantan/ISOTAN wire in H2) reports roughly 5-12% excess on a ~48 W input, a few watts at most. That is about the size of the systematic uncertainty of a two-cell comparison built on isoperibolic temperatures, so excess_heat_sigma stays near 1-3 at best. A new method has to cut the absolute power uncertainty (sub-100 mW flow or Seebeck-envelope calorimetry) or raise the signal itself.",
+      "evidence": "The problem statement itself calls the effect 'small relative to calorimetric uncertainty and sensitive to how the cells are compared'. No run has been reported at a significance that survives a change in comparison method."
+    },
+    {
+      "title": "The 'inactive control' is not truly matched, and gas properties change between cells",
+      "description": "The active and control cells differ in wire material or treatment, wire resistance history, and exact geometry. As the active wire absorbs or desorbs hydrogen, the gas pressure and composition change, and so does convective and conductive heat loss (H2 conducts heat about 7x better than Ar or He). An apparent heat difference can therefore come from a change in heat-transfer coefficient, not from heat being generated. No swap protocol is used (exchanging wires between cells, or running identical wires in both cells) and no blinding.",
+      "evidence": "The excess depends on how the cells are compared. Cell-to-cell calibration done in one gas state is applied to runs in another. No reported A/B/A swap of the active wire between calorimeters."
+    },
+    {
+      "title": "Input-power measurement is fragile with changing-resistance wires and triac/PWM drives",
+      "description": "The wire cells drive a load whose resistance shifts with hydrogen loading and temperature. The Glowstick and Dog Bone reactors used phase-angle (triac) controlled heaters, where measuring true RMS power and the phase between voltage and current is a known source of error of 10% or more. There is no independent check of electrical input power, such as a DC-only drive or two separate wattmeters cross-checked against each other.",
+      "evidence": "Input-power mismeasurement is named as a standard objection to the high-temperature series. The phase-controlled drive and measurement chain were not validated with an inert dummy at the same waveform and power."
+    },
+    {
+      "title": "High-temperature reactors use surface temperature and emissivity, not closed energy accounting",
+      "description": "Power estimates for the Parkhomov/Hot-Cat-style reactors at 1000-1400 \u00b0C come from thermocouple readings or IR/radiative models. These depend on alumina's emissivity, which changes strongly with temperature and wavelength, and on where the thermocouple sits. Because no flow or envelope calorimeter captures all output, the claimed COP cannot be checked against energy conservation.",
+      "evidence": "The problem statement names emissivity and thermocouple placement as the usual objections. No MFMP high-temperature run reported results from a flow calorimeter or a sealed-envelope calorimeter."
+    },
+    {
+      "title": "Chemical energy and storage terms are not bounded against the integrated excess",
+      "description": "Integrated excess energy is not routinely compared with the maximum chemical budget of the fuel. Candidate sources include LiAlH4 decomposition, Li reacting with alumina or silica, Ni hydriding, oxidation through leaks or of the constantan surface, and hydrogen recombination. Heat-capacity and hydrogen-storage terms that are released later can also look like excess during transients.",
+      "evidence": "Excess figures are reported as watts or a percentage, not as integrated eV/atom or MJ/mol of reactant against chemical limits. The Ahern-powder runs showed hydrogen uptake, so storage terms do exist in these systems."
+    },
+    {
+      "title": "No identified trigger: the effect is intermittent and runs are selected after the fact",
+      "description": "Excess shows up in 'some runs' with no known controllable parameter, such as loading ratio, current density, temperature ramp, pressure step or surface state, that turns it on or off. Without one, independent groups cannot replicate on demand, and selecting successful runs afterwards inflates apparent significance.",
+      "evidence": "In 12+ years no configuration has been produced on demand. There is no published success-rate statistic across all attempted runs, and no pre-registered rule for which runs count."
+    },
+    {
+      "title": "Hydrogen loading and material state are not measured in situ",
+      "description": "Neither H/metal loading ratio nor surface or nanostructure state is tracked during runs, so heat cannot be correlated with a physical precondition. Loading could be tracked by resistance ratio with a temperature correction, or by gas-volumetric uptake. In Pd-D work, a loading threshold (about 0.85-0.9) was the main correlate of reported excess heat. Wire treatment history and powder size or impurity profiles are poorly characterized and hard to trace.",
+      "evidence": "The wire batches came from Celani and the Ni powders from proponents. Replicating labs cannot get or verify identical material. Hydrogen uptake was measured in the Ahern work but not tied to a calorimetric threshold."
+    },
+    {
+      "title": "The material supply chain blocks independent replication",
+      "description": "The active materials are hand-treated wires, specific nanopowders and particular LiAlH4/Ni preparations that come from single sources with undisclosed or variable preparation. Even when the hardware is open, the material is not reproducible, which holds independent_replications near zero.",
+      "evidence": "MFMP's own summary says the work is 'largely not independently confirmed'. No published recipe lets a third lab make the active wire or powder from commercial feedstock and verify it with standard characterization (XRD, SEM, ICP-MS)."
+    },
+    {
+      "title": "Radiation and heat correlations are weak, unreproduced and open to detector artefacts",
+      "description": "The single broadband low-energy gamma correlation could come from NaI/scintillator gain drift with temperature, EMI from triac switching, radon variation or pile-up. It was not reproduced: NOVA showed no neutron or gamma signal above background. No coincidence analysis, shielded blank or second detector type was used to rule out instrument effects.",
+      "evidence": "There is one series with a correlation and a later null in NOVA. Detectors near 1000 \u00b0C hardware and switched mains loads are known to produce spurious low-energy counts."
+    },
+    {
+      "title": "Elemental and isotopic change claims lack contamination control and paired sampling",
+      "description": "Ash analyses are inconclusive. Pre- and post-run samples are not split from the same homogenized aliquot, there is no blind analysis by more than one lab, and contamination from reactor walls, cement, thermocouples and handling is not quantified. This allows false positives, such as Li-6/Li-7 or Ni isotope shifts caused by inhomogeneity or instrument mass bias.",
+      "evidence": "The problem statement describes elemental changes as 'inconclusive' and single-lab transmutation as unestablished. Isotopic claims in this lineage (e.g. Lugano) rested on single-lab measurements of non-paired samples."
+    },
+    {
+      "title": "No pre-registered analysis, so live-published data still allow flexible choices",
+      "description": "Raw data are open, but there are no protocols fixed in advance for baselines, calibration curves, which control-cell pairing to use, averaging windows or exclusion criteria. Choices made after seeing the data can produce apparent excess of a few percent from null data.",
+      "evidence": "The claimed excess changes with the comparison method. No MFMP run published a frozen analysis script and decision rule before data collection."
+    },
+    {
+      "title": "Long-run drift is not handled with in-situ recalibration",
+      "description": "The 30-day ~6% run spans weeks of ambient temperature change, heater and wire aging, thermocouple drift and gas leakage. Without periodic in-situ Joule-heater recalibration, or interleaved on/off cycles of the active condition, slow drift cannot be told apart from sustained excess.",
+      "evidence": "There is a sustained ~6% offset over more than 30 days with no published series of interleaved calibrations of comparable precision across the same period."
+    },
+    {
+      "title": "The EVO / 'strange radiation' line has no quantitative, blindable observable",
+      "description": "Since about 2018, track-on-film studies rely on judging morphology by eye, with no blinded scoring, no matched exposure-free controls handled the same way, and no link to calorimetry. They cannot raise excess_heat_sigma, and they divert effort from the heat milestone.",
+      "evidence": "The problem statement calls this 'a proponent's hypothesis with no independent validation'. Track features of this kind can also come from scratches, chemical etching, discharge damage and handling."
+    },
+    {
+      "title": "COP and power density are far too low to be useful, and the high-COP claims are unverified",
+      "description": "Even if real, a COP of about 1.05-1.12 at tens of watts is far from harnessing, and heat losses grow with scale. The high-COP claims (Rossi, Parkhomov) used the weakest calorimetry. There is no route that raises excess power per unit of active material while keeping energy accounting closed.",
+      "evidence": "The wire runs have COP \u2248 1.05-1.12. The Hot-Cat-style COP claims came from emissivity-based estimates, and MFMP's own sealed-tube runs were inconclusive or null."
+    },
+    {
+      "title": "Safety and sealing limits restrict instrumentation of the high-temperature reactors",
+      "description": "Sealed alumina tubes holding LiAlH4 at around 1000+ \u00b0C under hydrogen pressure can rupture or leak. As a result they are sealed with cement, carry few internal sensors and can't sit inside tight calorimeter envelopes, which in turn keeps the measurements poor.",
+      "evidence": "Hot-Cat-style designs typically rely on external thermocouples and IR measurements of the outer tube. Tube failures and leaks are a recurring theme in Parkhomov-style replications."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Seeds-only problem: there is no runnable benchmark (see lenr-mfmp/NOTES.md).
+name: Toward harnessing LENR in MFMP-style nickel-hydrogen and wire systems
+statement: >
+  Find a path toward harnessing low-energy nuclear reactions (LENR) as pursued by the
+  Martin Fleischmann Memorial Project (MFMP), the open-science group that live-publishes
+  replication attempts of claimed anomalous-heat systems. Harnessing requires, first, an
+  excess-heat effect that is unambiguous (far beyond calorimetric error, with a matched
+  inactive control), reproducible on demand, and independently replicated; then enough
+  understanding of what triggers and sustains it to scale and control it. Propose research
+  directions that move the field from its current state toward that first milestone, and
+  past it if they can. Mainstream physics does not accept that LENR excess heat has been
+  established; a good idea must say how it would also expose an artefact if there is one.
+sota: >
+  MFMP's main lines of work (2012 onward), all openly published and largely not
+  independently confirmed:
+  (1) Celani constantan/ISOTAN wire in hydrogen, with an active and an inactive control cell:
+  reported apparent excess of roughly 5-12% of a ~48 W input in some runs, and about 6%
+  sustained for over 30 days in a later run; small relative to calorimetric uncertainty and
+  sensitive to how the cells are compared.
+  (2) Ahern-style nickel nanopowders: hydrogen absorbed, no significant excess heat.
+  (3) Parkhomov / Rossi "Hot-Cat"-style sealed alumina-tube reactors with Ni + LiAlH4 heated
+  to ~1000-1400 C (the "Glowstick" and "Dog Bone" series): temperature-based power
+  estimates, an apparent correlation between anomalous heat and broadband low-energy gamma
+  in one series, and later tests (e.g. the NOVA reactor) with no neutron or gamma signal
+  above background and inconclusive elemental changes. Emissivity, thermocouple placement
+  and input-power measurement at these temperatures are the usual objections.
+  (4) Since ~2018, a turn toward "strange radiation" / exotic vacuum objects (EVOs) after
+  Ken Shoulders, studied through tracks on films and materials; a proponent's hypothesis
+  with no independent validation.
+  Related: a 2025 replication robustly excluded Parkhomov's claimed beta-decay-rate anomaly.
+  No MFMP configuration has produced a large, on-demand, independently replicated effect.
+baseline_dir: lenr-mfmp
+subset_cmd: 'python -c "raise SystemExit(''seeds-only problem, no runnable benchmark'')"'
+full_cmd: 'python -c "raise SystemExit(''seeds-only problem, no runnable benchmark'')"'
+results_file: results.json
+metrics:
+  - {name: excess_heat_sigma, goal: max, primary: true}  # excess power over error, vs matched control
+  - {name: independent_replications, goal: max}
+  - {name: cop, goal: max}                                # output/input power
+rules:
+  - Every idea must name the measurement that would confirm it AND the one that would expose an artefact (calorimetry error, emissivity, input-power mismeasurement, chemical energy, contamination).
+  - Use a matched inactive control and closed energy accounting (flow or isoperibolic calorimetry, not surface temperature alone) for any heat claim.
+  - Do not treat unreplicated claims (Rossi, EVOs, single-lab transmutation) as established; build on them only as hypotheses to test.
+  - Keep hydrogen, high-temperature and radiation safety explicit; no designs that need fissile material or produce weapons-relevant material.
+  - Must be open-science reproducible, with parts, protocols and raw data publishable.
