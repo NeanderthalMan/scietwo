@@ -18,11 +18,12 @@ scietwo deliberately differs.
 
 ## Status: what works today
 
-**Four stages work: seed ideas, testing an idea against your benchmark, evolving new ideas
-from the results, and ablating the winner.** scietwo can propose ideas, have a coding agent
-implement and measure them, propose further ideas from what worked and what failed, name
-the best one, and check that its gain comes from its idea. It does not yet write anything
-up. Those stages are designed (see [Roadmap](#roadmap)) but not built.
+**Five stages work: seed ideas, testing an idea against your benchmark, evolving new ideas
+from the results, ablating the winner, and writing it up with a simulated review.** scietwo
+can propose ideas, have a coding agent implement and measure them, propose further ideas
+from what worked and what failed, name the best one, check that its gain comes from its
+idea, and draft a paper that goes through review and rebuttal experiments. The integrity
+audit and the meta-review are designed (see [Roadmap](#roadmap)) but not built.
 
 | Stage (paper §) | State |
 |---|---|
@@ -31,7 +32,8 @@ up. Those stages are designed (see [Roadmap](#roadmap)) but not built.
 | Subset → full-set testing with a coding agent (3.2) | ✅ works, one idea at a time (`scietwo evaluate`) |
 | Evolution and selection (3.3) | ✅ works (`scietwo evolve`) |
 | Ablation (3.4) | ✅ works (`scietwo ablate`) |
-| Draft, review, rebuttal (3.5) and meta-review (3.6) | ⏳ planned |
+| Draft, review, rebuttal (3.5) | ✅ works (`scietwo write`) |
+| Meta-review (3.6) and the integrity audit | ⏳ planned |
 
 ## What to expect from `scietwo seeds`
 
@@ -175,6 +177,45 @@ idea for it.
 **Cost.** One coding-agent call and one full-benchmark run per ablation, so about 5 calls
 per round and up to 11 with a refinement. Every step is saved, so if it stops, run it again.
 
+## What to expect from `scietwo write`
+
+`write` drafts a paper about the method `ablate` ended with and puts it through the
+paper's §3.5 review loop:
+
+1. A drafter writes the paper from the evidence: the problem, the limitations, every idea
+   tested, the measured results, the ablations and their verdict, and a diff of the code.
+2. A reviewer scores it from 1 to 10 and may ask for up to 3 experiments
+   (`rebuttal_experiments`). At 8 or more (`review_accept_score`) the loop stops.
+3. Below 8, the coding agent sets up each requested experiment in a copy of the method and
+   names the command that runs it. scietwo runs that command itself, and a reviser revises
+   the paper from what it measured. Then it is reviewed again, up to 2 reviews in all
+   (`review_rounds`).
+4. A separate final reviewer, with its own prompt and no view of the rebuttal, scores the
+   finished paper. That is the score to quote. The in-loop reviewer's score only tells you
+   whether the loop stopped early.
+
+Output goes to `<run>/paper/`: `paper.md`, `reviews.md` (every review, rebuttal experiment
+and response) and `final-review.md`.
+
+How the paper is kept honest:
+
+- **Its tables are scietwo's.** The drafter writes prose around `{{RESULTS}}` and
+  `{{ABLATIONS}}` markers, and scietwo fills them with its own measurements, so a number in a
+  table cannot be invented.
+- **Ablation verdicts are carried through.** If ablation found the gain is not the idea's,
+  the drafter is told to say so in the abstract and conclusion.
+- **No invented citations.** The drafter may only name prior work the novelty checker
+  listed, and writes `[citation needed]` otherwise. Those names are themselves unchecked,
+  and nothing yet verifies the prose against the tables; that is the integrity audit on the
+  roadmap.
+
+The final reviewer uses the same model as the in-loop one unless you give the
+`final_reviewer` role a different model in the config. Do that if you want the score to
+mean more.
+
+**Cost.** A handful of model calls, plus one coding-agent call per rebuttal experiment
+(up to 3 per review round).
+
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
@@ -203,6 +244,7 @@ uv run scietwo seeds ~/scietwo-runs/<run>          # limitations + ranked seed i
 uv run scietwo evaluate ~/scietwo-runs/<run>       # code and measure the next untested idea
 uv run scietwo evolve ~/scietwo-runs/<run>         # rounds of seed + evolved idea, then the best
 uv run scietwo ablate ~/scietwo-runs/<run>         # does the best method's gain come from its idea?
+uv run scietwo write ~/scietwo-runs/<run>          # paper, review, rebuttal experiments, final review
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
@@ -271,8 +313,8 @@ Examples:
 
 In dependency order:
 
-1. draft, review and rebuttal (§3.5), then an integrity audit that re-runs scores and checks
-   rule compliance, citations and method-code consistency;
+1. an integrity audit that re-runs scores and checks rule compliance, citations and
+   method-code consistency;
 2. meta-review (§3.6).
 
 These can be built in any order: web-search novelty checking, optional human approval gates
