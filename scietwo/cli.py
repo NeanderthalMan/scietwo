@@ -5,6 +5,7 @@
     scietwo evaluate <run_dir> [--count N | --idea I]   code and measure ideas (Section 3.2)
     scietwo evolve <run_dir> [--rounds N]            seed + evolved idea per round, then select (3.3)
     scietwo ablate <run_dir>                         ablations of the best method (3.4)
+    scietwo write <run_dir>                          draft, review, rebuttal, final review (3.5)
     scietwo show <run_dir>                           stages done, artifacts, spend
 
 Mistakes a user can make (a wrong path, a problem file with a field missing, no `claude`
@@ -211,6 +212,36 @@ def cmd_ablate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_write(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import coder, llm
+    from .stages.write import run_write
+
+    run = _open_run(args.run_dir)
+    cfg = run.config()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    try:
+        report = run_write(llm.make_llm(cfg, run=run), coder.make_coder(cfg), run)
+    except (llm.BackendError, llm.AgentRefused, anthropic.AnthropicError, RuntimeError) as e:
+        raise UserError(
+            f"write stopped: {str(e).rstrip('.')}. Finished steps are saved; "
+            "run the same command again to continue."
+        ) from e
+    print(f"title: {report.final.title}")
+    for r in report.rounds:
+        exps = ", ".join(e.request.name for e in r.experiments) or "none"
+        print(f"review {r.n}: {r.review.score}/10 (in-loop reviewer); rebuttal experiments: {exps}")
+    print(f"final review: {report.final_review.score}/10 (independent reviewer)")
+    if report.attributed is False:
+        print("note: ablation found the gain is not attributable to the proposed mechanism")
+    print(f"\npaper:   {run.root / 'paper' / 'paper.md'}")
+    print(f"reviews: {run.root / 'paper' / 'reviews.md'}")
+    print(f"\nspend so far: ${run.spend_usd():.2f}")
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     run = _open_run(args.run_dir)
     print(f"run:       {run.root}")
@@ -226,6 +257,10 @@ def cmd_show(args: argparse.Namespace) -> int:
     if run.has("ablation"):
         rep = run.load("ablation")
         print(f"ablation:  {rep['verdict'] if rep['done'] else 'in progress'}")
+    if run.has("paper"):
+        rep = run.load("paper")
+        final = rep.get("final_review")
+        print(f"paper:     {'final review ' + str(final['score']) + '/10' if rep['done'] and final else 'in progress'}")
     print(f"spend:     ${run.spend_usd():.2f} of ${run.config().budgets.run_budget_usd:.2f}")
     return 0
 
@@ -267,6 +302,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--backend", choices=["claude-code", "api"], default=None,
                    help="override the run config's llm_backend (the coder is always Claude Code)")
     a.set_defaults(func=cmd_ablate)
+    w = sub.add_parser("write", help="draft the paper, review it, run rebuttal experiments, revise")
+    w.add_argument("run_dir", type=Path)
+    w.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                   help="override the run config's llm_backend (the coder is always Claude Code)")
+    w.set_defaults(func=cmd_write)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
     sh.set_defaults(func=cmd_show)

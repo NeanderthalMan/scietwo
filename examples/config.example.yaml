@@ -8,6 +8,8 @@ budgets:
   success_target: 4         # stop evolving once this many ideas are good
   ablation_plans: 5         # ablations of the selected method
   ablation_refine: 1        # refinements allowed when its gain is not the idea's
+  review_rounds: 2          # in-loop reviews of the write-up
+  rebuttal_experiments: 3   # experiments run per review round, at most
   engineer_rounds: 2        # fixes an idea may get per phase before it is discarded
   subset_timeout_s: 1800    # wall-clock limit on one subset_cmd run
   full_timeout_s: 21600     # wall-clock limit on one full_cmd run
@@ -18,6 +20,8 @@ models:
   # roles:
   #   limitation_verifier: claude-sonnet-5-5
   #   novelty_checker: claude-sonnet-5-5
+  # A different model for the final reviewer makes its score more independent:
+  #   final_reviewer: claude-fable-5-2
 coder_bare: false
 # How agents call Claude: claude-code (subscription, default) or api (Console credits).
 llm_backend: claude-code

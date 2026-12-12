@@ -37,6 +37,7 @@ class Budgets(BaseModel):
     # --- Section 3.5 / 3.6: review ---
     review_rounds: int = 2  # paper: peer review "at most two rounds"
     review_accept_score: float = 8.0  # paper: stop early at a score of 8
+    rebuttal_experiments: int = 3  # ours: experiments run per review round, at most
     meta_refine: int = 1  # paper: review-based refinement "at most once"
 
     # --- Spend (ours; the paper's runs averaged ~$3,765) ---

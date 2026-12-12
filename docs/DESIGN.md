@@ -62,6 +62,9 @@ Paper results worth keeping in mind:
 | A Selector picks the best Good idea | A ranking on the primary metric measured by `full_cmd`; no agent | the numbers are already comparable, so a judgement adds nothing but risk |
 | Ablations (benchmark slice not stated) | On the full benchmark, after re-running the method once | the full set is what the method won on; the re-run shows the critic how large chance differences are |
 | Refine from ablation, keep only if strictly better | Kept only if it beats both the method's selection number and its re-run | a noisy benchmark should not promote a refinement on luck |
+| A Draft Enhancer agent improves the draft | None: result and ablation tables are generated from the pipeline's measurements and inserted at `{{RESULTS}}` / `{{ABLATIONS}}` | the numbers in a paper should not pass through a model |
+| Rebuttal experiments are run by the coder | The coder sets each one up and names its command in `experiment.json`; scietwo runs the command and the reviser sees only that measurement | the results contract, extended to experiments the benchmark does not cover |
+| ScholarPeer reviews in the loop and is also the reported score | A separate final reviewer (own prompt, no rebuttal history) gives the reported score; same model unless `final_reviewer` is configured | avoid grading the loop with its own judge |
 | Workspaces on VMs | Copies of the baseline under `~/scietwo-runs/<run>/work/` | outside any git checkout, so the coder edits a plain directory that no repo hook or edit guard can block |
 
 ## Code map
@@ -78,6 +81,7 @@ Paper results worth keeping in mind:
 | `scietwo/stages/evaluate.py` | §3.2 baseline reproduction, `measure`, subset and full critics with the engineering loop, traces |
 | `scietwo/stages/evolve.py` | §3.3 the round loop, the Idea Evolver, the selector |
 | `scietwo/stages/ablate.py` | §3.4 ablation planner, coder and critic, the one refinement, `code_diff` |
+| `scietwo/stages/write.py` | §3.5 drafter, reviewer, rebuttal experiments, reviser, final reviewer; the evidence pack and generated tables |
 
 ### Traces
 
@@ -114,6 +118,15 @@ both functions replay from it, so a re-run skips finished work; that replay logs
 earlier rounds again in `events.jsonl`. A refinement that is not strictly better ends the
 stage with the original method, judged not attributable.
 
+### Write-up
+
+`write.run_write` is one `stage()` call with `review_rounds` rounds: the critic is the
+in-loop reviewer, and `refine` runs the requested rebuttal experiments and the reviser. As
+in ablation, there is no refine after the last review, so the final manuscript is always
+one a reviewer has read. The report (`artifacts/paper.json`) is saved after every step and
+replayed. The evidence pack (`write.evidence`) is the only thing the drafter and reviser
+learn the results from; the reviewers see only the rendered manuscript.
+
 ### The results contract
 
 A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
@@ -132,11 +145,11 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 ## Roadmap
 
 Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
-§3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector and §3.4 ablation.
-Then, in dependency order:
+§3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector, §3.4 ablation
+and §3.5 draft, review and rebuttal. Then, in dependency order:
 
-1. draft, review and rebuttal (§3.5), followed by an integrity audit that re-runs scores
-   and checks rule compliance, citations and method-code consistency;
+1. an integrity audit that re-runs scores and checks rule compliance, citations and
+   method-code consistency;
 2. meta-review (§3.6).
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
