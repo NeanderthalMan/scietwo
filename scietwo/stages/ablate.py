@@ -217,19 +217,21 @@ def _best_method(run: Run) -> Method:
                   full_results=best["full_results"])
 
 
-def load_report(run: Run) -> AblationReport:
-    return AblationReport.model_validate(run.load("ablation")) if run.has("ablation") else AblationReport()
+def load_report(run: Run, name: str = "ablation") -> AblationReport:
+    return AblationReport.model_validate(run.load(name)) if run.has(name) else AblationReport()
 
 
-def run_ablation(llm: LLM, coder: Coder, run: Run) -> AblationReport:
+def run_ablation(llm: LLM, coder: Coder, run: Run, start: Method | None = None, name: str = "ablation") -> AblationReport:
+    """Ablate `start` (default: the selected method) and save the report as artifact `name`.
+    Section 3.6 calls this again under another name for a method the meta-review revised."""
     problem, budgets = run.problem(), run.config().budgets
-    report = load_report(run)
+    report = load_report(run, name)
     if report.done:
         return report
     baseline_full = (run.load("baseline").get("full") or {}).get("results") if run.has("baseline") else None
-    save = lambda: run.save("ablation", report)  # noqa: E731
+    save = lambda: run.save(name, report)  # noqa: E731
     calls = {"critic": 0, "refine": 0}
-    current = {"method": report.rounds[0].method if report.rounds else _best_method(run)}
+    current = {"method": report.rounds[0].method if report.rounds else (start or _best_method(run))}
 
     def critic(method: Method) -> Judgement:
         n = calls["critic"] = calls["critic"] + 1
@@ -260,7 +262,7 @@ def run_ablation(llm: LLM, coder: Coder, run: Run) -> AblationReport:
         for a in r.ablations:
             if a.measurement is not None:
                 continue
-            ws = _workspace(run, Path(method.workspace), f"r{n}-{a.plan.name}", prefix="ablation")
+            ws = _workspace(run, Path(method.workspace), f"r{n}-{a.plan.name}", prefix=name)
             a.workspace = str(ws)
             save()
             res = _code(coder, run, problem, budgets, ws, _ablation_task(problem, method, a.plan), "ablation_coder")
@@ -298,7 +300,7 @@ def run_ablation(llm: LLM, coder: Coder, run: Run) -> AblationReport:
             save()
         ref = report.refinements[k - 1]
         if ref.kept is None:
-            ws = _workspace(run, Path(method.workspace), ref.idea.title, prefix="refined")
+            ws = _workspace(run, Path(method.workspace), ref.idea.title, prefix=name.replace("ablation", "refined"))
             ref.workspace = str(ws)
             save()
             res = _code(coder, run, problem, budgets, ws, _refine_task(problem, method, ref.idea, r.critique),

@@ -82,6 +82,7 @@ Paper results worth keeping in mind:
 | `scietwo/stages/evolve.py` | §3.3 the round loop, the Idea Evolver, the selector |
 | `scietwo/stages/ablate.py` | §3.4 ablation planner, coder and critic, the one refinement, `code_diff` |
 | `scietwo/stages/write.py` | §3.5 drafter, reviewer, rebuttal experiments, reviser, final reviewer; the evidence pack and generated tables |
+| `scietwo/stages/meta.py` | §3.6 meta-reviewer, the review-driven refinement, the re-run of 3.4–3.5, `<run>/final/` |
 
 ### Traces
 
@@ -127,6 +128,19 @@ one a reviewer has read. The report (`artifacts/paper.json`) is saved after ever
 replayed. The evidence pack (`write.evidence`) is the only thing the drafter and reviser
 learn the results from; the reviewers see only the rendered manuscript.
 
+### Meta-review
+
+`meta.run_meta` is one `stage()` call with `meta_refine + 1` rounds. Its candidate is a
+`Version`: a method plus the names of its ablation and paper artifacts, `ablation`/`paper`
+for the first pass and `ablation-meta<k>`/`paper-meta<k>` after the k-th refinement.
+`run_ablation` and `run_write` take those names, so a revision is ablated and written up
+without touching the first pass, and each resumes on its own. The critic is the
+meta-reviewer. `refine` is the Idea Refiner plus one coding call (the paper gives both to
+its Full-Set Engineering Agent), then the full-set comparison, which replaces the paper's
+Result Comparison Agent with measured numbers. A revision must beat the method's number and
+a same-round re-run of it; if it does not, the next round rejects and the previous paper
+stands, as in §3.6.
+
 ### The results contract
 
 A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
@@ -145,12 +159,9 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 ## Roadmap
 
 Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
-§3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector, §3.4 ablation
-and §3.5 draft, review and rebuttal. Then, in dependency order:
-
-1. an integrity audit that re-runs scores and checks rule compliance, citations and
-   method-code consistency;
-2. meta-review (§3.6).
+§3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector, §3.4 ablation,
+§3.5 draft, review and rebuttal, and §3.6 meta-review. Next: an integrity audit that re-runs
+scores and checks rule compliance, citations and method-code consistency.
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
 ledger with a hard stop at `run_budget_usd`.
