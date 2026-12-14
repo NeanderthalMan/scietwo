@@ -10,7 +10,9 @@ You give it a problem and a runnable baseline. The full loop described in the pa
 3. tests ideas on a fast benchmark slice, then on the full benchmark;
 4. evolves new ideas from what worked and what failed;
 5. ablates the winner to check the gain really comes from the idea;
-6. writes it up and puts it through a simulated review.
+6. writes it up and puts it through a simulated review;
+7. has a meta-reviewer decide whether the paper meets the bar, and if not, revises the
+   method once and redoes 5 and 6.
 
 The paper released no code, so everything here is rebuilt from its text.
 [docs/DESIGN.md](docs/DESIGN.md) maps each part to its section of the paper and lists where
@@ -18,12 +20,13 @@ scietwo deliberately differs.
 
 ## Status: what works today
 
-**Five stages work: seed ideas, testing an idea against your benchmark, evolving new ideas
-from the results, ablating the winner, and writing it up with a simulated review.** scietwo
-can propose ideas, have a coding agent implement and measure them, propose further ideas
-from what worked and what failed, name the best one, check that its gain comes from its
-idea, and draft a paper that goes through review and rebuttal experiments. The integrity
-audit and the meta-review are designed (see [Roadmap](#roadmap)) but not built.
+**Every stage of the paper's loop works: seed ideas, testing an idea against your
+benchmark, evolving new ideas from the results, ablating the winner, writing it up with a
+simulated review, and the meta-review.** scietwo can propose ideas, have a coding agent
+implement and measure them, propose further ideas from what worked and what failed, name
+the best one, check that its gain comes from its idea, draft a paper that goes through
+review and rebuttal experiments, and revise the method once if a meta-reviewer finds it
+short of the bar. The integrity audit is designed (see [Roadmap](#roadmap)) but not built.
 
 | Stage (paper §) | State |
 |---|---|
@@ -33,7 +36,8 @@ audit and the meta-review are designed (see [Roadmap](#roadmap)) but not built.
 | Evolution and selection (3.3) | ✅ works (`scietwo evolve`) |
 | Ablation (3.4) | ✅ works (`scietwo ablate`) |
 | Draft, review, rebuttal (3.5) | ✅ works (`scietwo write`) |
-| Meta-review (3.6) and the integrity audit | ⏳ planned |
+| Meta-review and review-driven refinement (3.6) | ✅ works (`scietwo meta`) |
+| Integrity audit (Table 7) | ⏳ planned |
 
 ## What to expect from `scietwo seeds`
 
@@ -220,6 +224,27 @@ mean more.
 **Cost.** A handful of model calls, plus one coding-agent call per rebuttal experiment
 (up to 3 per review round).
 
+## What to expect from `scietwo meta`
+
+`meta` is the paper's §3.6. A meta-reviewer reads the finished paper, the in-loop reviews
+with the responses, the final review and the measured numbers, and decides:
+
+- **Accept**: the paper meets the bar of a top-tier venue. It is the final paper.
+- **Refine**: it has a critical algorithmic or empirical weakness. An idea refiner revises
+  the method from the meta-review, the coding agent implements the revision, and scietwo
+  measures it on the full benchmark. The revision is kept only if it beats both the
+  method's own number and a re-run of the method made in the same round. If it is kept,
+  `ablate` and `write` run again on it, and the meta-reviewer reads the new paper. If not,
+  the first paper stands.
+
+There is at most one refinement (`meta_refine`). The first pass stays where it was: the
+revision's ablation and paper go to `ablation-meta1` and `<run>/paper-meta1/`, and the
+paper's results table also lists the method it replaced. Whichever paper ends up final is
+copied to `<run>/final/`, with `meta-review.md`.
+
+**Cost.** One model call if the paper is accepted. A kept refinement costs one coding-agent
+call, two full-benchmark runs, and then a whole `ablate` and `write` over again.
+
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
@@ -249,6 +274,7 @@ uv run scietwo evaluate ~/scietwo-runs/<run>       # code and measure the next u
 uv run scietwo evolve ~/scietwo-runs/<run>         # rounds of seed + evolved idea, then the best
 uv run scietwo ablate ~/scietwo-runs/<run>         # does the best method's gain come from its idea?
 uv run scietwo write ~/scietwo-runs/<run>          # paper, review, rebuttal experiments, final review
+uv run scietwo meta  ~/scietwo-runs/<run>          # meta-review; revise the method once if it falls short
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
@@ -316,11 +342,8 @@ Examples:
 
 ## Roadmap
 
-In dependency order:
-
-1. an integrity audit that re-runs scores and checks rule compliance, citations and
-   method-code consistency;
-2. meta-review (§3.6).
+Next: an integrity audit that re-runs scores and checks rule compliance, citations and
+method-code consistency.
 
 These can be built in any order: web-search novelty checking, optional human approval gates
 before expensive stages, and a spend ledger with a hard stop.
