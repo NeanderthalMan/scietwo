@@ -1,0 +1,219 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "method": {
+        "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+        "idea": {
+          "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+          "hypothesis": "Combining three changes should push full-set decisive_score above 0.667, toward 0.85 or higher, with false_positive_rate at or near 0 and power at least 0.875. The changes are: the telegraph test's randomized high/low dithering, used as a loose screen (\u03b1\u2081=0.05 instead of 0.01, so power goes up); a held-out confirmation block with fresh randomized labels at the flagged rung (\u03b1\u2082=0.05, so the overall null rate is about 0.0025); and a DC drive with a true-RMS meter plus a placebo veto run on the control cell. The likely cause of the telegraph test's remaining false positive is a triac or loading misreading that scales with power, which makes high-power differences behave differently from low-power ones. The DC drive and the veto remove that, and independent replication removes chance hits.",
+          "method": "Start from the telegraph-fingerprint solver (same loading/settling gate, ladder {40,48,54,59} W, within-state first differences, switching log-likelihood ratio, block-wise label permutation, max-over-rungs null) and change four things.\n\n(1) Equipment: replace each triac drive and its single meter with a DC/linear drive and a true-RMS meter, as in the servo idea. Keep the ambient probe and drop any other extras so cost stays moderate.\n\n(2) Stage 1, screen: run the ladder as before. After each rung, compute the max-over-rungs permutation p-value. Flag a rung as soon as p\u2081<0.05 and the sign is excess. If all four rungs are done with no flag, declare no effect. Also stop early for a null when conditional power falls below 5%, as before.\n\n(3) Placebo veto, computed before confirmation: run the identical switching-LLR statistic and permutation on the control cell's own ambient-regressed readings (control minus a fitted ambient/loss model, not minus the treated cell). Do the same on the treated cell during the low-power-only epochs. If either placebo gives p<0.10 at the flagged rung, treat the flag as an artefact. Skip that rung and continue the screen on the rungs not yet run. If none remain, declare no effect.\n\n(4) Stage 2, confirmation: at the flagged rung P* (and also at min(P*+5, 59) W if the remaining budget and days allow), run a fresh block of about 16 epochs. Draw new randomized high/low labels and apply the same settling discard. Compute the same pre-registered statistic on this block alone, with its own permutation null and no search across rungs. Claim only if p\u2082<0.05, the fitted on-state jump has the same sign as in stage 1, and its amplitude is within a factor of 3 of the stage-1 amplitude.\n\nBefore starting stage 2, check that the epochs and money left can fund it. If they can't, shrink the block, with a floor of 10 epochs; if even 10 can't be funded, do not claim.\n\nMagnitude: report on-amplitude \u00d7 on-fraction estimated from the stage-2 block only (held out from selection). Average it with the stage-1 estimate only if they agree within their standard errors.\n\nSafety: clip all powers to \u226459.5 W, keep one place per wire, and track budget and days before every epoch.",
+          "addresses": [
+            "Best-of-many 5-day window chosen after the fact, tested at a naive 3 sigma",
+            "Triac drive measured by a single meter whose error drifts with H2 loading",
+            "One fixed input power, while the effect only appears above an unknown threshold",
+            "Magnitude estimate is inflated by picking the best window",
+            "Fixed 32-day horizon with no sequential stopping",
+            "Chemistry transients and settling counted as excess"
+          ],
+          "risks": "1) If the effect is intermittent with long off-periods, it may stay silent through the 16-epoch confirmation block, which costs power. Mitigation: the confirmation is longer than a screening block and can use a second rung.\n2) DC drives and true-RMS meters raise cost, as the servo idea's $7.8k shows. If the budget is tight, the confirmation block may not fit.\n3) The control-cell placebo depends on an ambient/loss model fit. If that fit is poor, the veto could trigger on real effects, though only if the control itself shows switching-like structure.\n4) Loosening \u03b1\u2081 to 0.05 means more null scenarios reach stage 2. That costs days and money on nulls, but it should not add false positives."
+        },
+        "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+        "full_results": {
+          "decisive_score": 0.8333333333333334,
+          "power": 0.8333333333333334,
+          "false_positive_rate": 0.0,
+          "magnitude_error": 0.10187588595323924,
+          "mean_cost_usd": 7959.166666666667,
+          "mean_days": 30.791666666665567,
+          "failures": 0
+        }
+      },
+      "reference": {
+        "ok": true,
+        "results": {
+          "decisive_score": 0.8333333333333334,
+          "power": 0.8333333333333334,
+          "false_positive_rate": 0.0,
+          "magnitude_error": 0.10187588595323924,
+          "mean_cost_usd": 7959.166666666667,
+          "mean_days": 30.791666666665567,
+          "failures": 0
+        },
+        "returncode": 0,
+        "seconds": 8.33,
+        "log_tail": "{\"decisive_score\": 0.8333333333333334, \"power\": 0.8333333333333334, \"false_positive_rate\": 0.0, \"magnitude_error\": 0.10187588595323924, \"mean_cost_usd\": 7959.166666666667, \"mean_days\": 30.791666666665567, \"failures\": 0}\n",
+        "restored": []
+      },
+      "core_mechanism": "The test uses each cell as its own reference. Within each block, the wire is randomly driven at a high power P_H and a low power P_L. The ratio-based block excess z = P_H*(y_H/y_L - 1) is scored with a two-state switching log-likelihood ratio, and its null comes from permuting labels within blocks. Making this decisive takes two added steps: a loose screen followed by an independent confirmation block at the flagged rung with fresh random labels, and a placebo veto that runs the same statistic on the control cell and on the treated cell's low-power epochs. The DC drive with a true-RMS meter, the ambient regression, the settling discard and the budget tracking are generic.",
+      "ablations": [
+        {
+          "plan": {
+            "name": "no-confirm-strict",
+            "component": "Stage-2 held-out confirmation (screen-then-confirm replication)",
+            "change": "In _end_rung, when the flagged rung passes the veto, do not call _start_confirm. Claim immediately if the max-over-rungs p1 < 0.0025, which matches the nominal two-stage null rate of 0.05*0.05. Otherwise keep screening the remaining rungs. Report excess_w as the stage-1 mean z (m1) with se1. Everything else stays the same: the DC drive, the ladder, the veto, the conditional-power stop and the gate.",
+            "question": "Does independent replication add something that a single-stage test at the same overall alpha cannot? Possible outcomes: power drops at an equal FPR, which favours replication; similar results, meaning the gain is only the stricter threshold; or FPR rises, meaning chance hits at stage 1 are not independent of the max-over-rungs search."
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-confirm-strict",
+          "coder_summary": "I removed the stage-2 confirmation and claim on stage 1 alone, as the ablation asks. Without confirmation, the method almost never claims: on the full set it found 1 real effect in 24 and made no false claims.\n\n**The change** (only `solver.py`, in `_end_rung`): when a rung is flagged (p\u2081 < 0.05 with excess sign) and passes the placebo veto, `_start_confirm()` is no longer called. Instead:\n- If the max-over-rungs p\u2081 < 0.0025, it claims straight away and reports `excess_w = m1` and `sigma_w = se1`.\n- Otherwise it carries on screening the remaining rungs.\n\nEverything else is unchanged: the DC drive and true-RMS meter, the ladder, the veto, the conditional-power stop and the gate. The now-unused confirmation code is still in the file. The screen also still keeps budget aside for confirmation blocks when it sizes each rung (`_start_next_rung`), because that is part of \"everything else\". The 2,000-permutation null can produce p-values down to about 0.0005, so the 0.0025 threshold can be reached.\n\n**What I ran:**\n\n| Run | decisive_score | power | false_positive_rate | magnitude_error | mean cost | mean days | failures |\n|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | 0.0 | 0.0 | 0.0 | n/a | $7,776 | 29.0 | 0 |\n| `python bench.py` (full) | 0.042 | 0.042 | 0.0 | 0.23 | $7,853 | 29.7 | 0 |\n\nThe full-set power of 0.042 is a single claim. For comparison, the idea's target for the full method was decisive_score above 0.667 and power at least 0.875. I don't have the full method's own measured numbers in this directory, so I can't give exact deltas.\n\n**Reading:** a single screen at p < 0.0025 is too strict for the small, intermittent effects to reach, even with the max taken over rungs. What drives power in the full method is the fresh 16-epoch block at the flagged rung, not the stage-1 search.\n\n**Departures from the idea:** none. `results.json` is from the full run, and the command runs from a clean start.\n\n\ud83d\udd17 Access\n- Changed file: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-confirm-strict/solver.py`\n- Results: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-confirm-strict/results.json`",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "decisive_score": 0.041666666666666664,
+              "power": 0.041666666666666664,
+              "false_positive_rate": 0.0,
+              "magnitude_error": 0.23035188612325444,
+              "mean_cost_usd": 7852.916666666667,
+              "mean_days": 29.729166666665723,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 7.06,
+            "log_tail": "{\"decisive_score\": 0.041666666666666664, \"power\": 0.041666666666666664, \"false_positive_rate\": 0.0, \"magnitude_error\": 0.23035188612325444, \"mean_cost_usd\": 7852.916666666667, \"mean_days\": 29.729166666665723, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "no-placebo-veto",
+            "component": "Placebo veto on control cell and low-power-only epochs",
+            "change": "Make _vetoed always return False. No control-cell or low-only placebo is computed, and every flag goes straight to confirmation. Leave all else unchanged.",
+            "question": "Is the veto actually what removes artefact-driven flags, or does the confirmation block alone hold the FPR at 0? It also checks whether the veto was costing power by rejecting real effects."
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-placebo-veto",
+          "coder_summary": "````diff\n@@ \ud83d\udd50 2026-12-11 12:42 AST \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 @@\n+ Excess-heat ablation - no placebo veto\n! \u21b3 \"Make _vetoed always return False\u2026\"\n````\n\nI removed the placebo veto, and the full benchmark scored higher without it than with it. Power went from 0.833 to 0.958, and there were still no false positives and no failures.\n\n**What changed:** only `solver.py`. `_vetoed` (`solver.py:350`) now returns `False` straight away, so neither the control-cell placebo nor the low-power-only placebo is computed. I left the old veto code in place below the `return` as unreachable code. Everything else is untouched.\n\n**What I ran:** `python bench.py --subset` and then `python bench.py`. The `results.json` in the directory now holds the ablated full-set numbers.\n\n| Run | decisive_score | power | false_positive_rate | magnitude_error | mean_cost_usd | mean_days | failures |\n|---|---|---|---|---|---|---|---|\n| Full set, with veto (the earlier `results.json`) | 0.833 | 0.833 | 0.0 | 0.102 | 7,959 | 30.8 | 0 |\n| **Full set, no veto (ablation)** | **0.958** | **0.958** | **0.0** | 0.101 | 8,026 | 31.5 | 0 |\n| Subset, no veto | 1.0 | 1.0 | 0.0 | 0.289 | 8,351 | 34.7 | 0 |\n\n**What it means:** on this benchmark the veto did not prevent any false claims, since the false-positive rate stays at 0 without it. Instead it was rejecting about one real effect in eight. The stage-2 confirmation block on its own is enough to keep nulls from being claimed. The cost is slightly more money and days per scenario, because more flags now go through to confirmation.\n\n**Departures from the idea as written:** none beyond the requested ablation. I didn't tune anything else.\n\n\ud83d\udd17 Access\n- Results: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-placebo-veto/results.json`\n- Changed file: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-placebo-veto/solver.py`",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "decisive_score": 0.9583333333333334,
+              "power": 0.9583333333333334,
+              "false_positive_rate": 0.0,
+              "magnitude_error": 0.10087876452994883,
+              "mean_cost_usd": 8025.833333333333,
+              "mean_days": 31.45833333333219,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 8.45,
+            "log_tail": "{\"decisive_score\": 0.9583333333333334, \"power\": 0.9583333333333334, \"false_positive_rate\": 0.0, \"magnitude_error\": 0.10087876452994883, \"mean_cost_usd\": 8025.833333333333, \"mean_days\": 31.45833333333219, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "triac-single-meter",
+            "component": "Generic equipment: DC drive + true-RMS second meter",
+            "change": "In setup, use drive='triac' and second_meter=False, and charge only the isoperibolic cost. Power becomes the p1_w mean, since p2 is None. Dithering, the LLR, the permutation, the veto and confirmation are unchanged.",
+            "question": "How much of the gain comes from cleaner power metering rather than the statistical design? If the score barely moves, the self-referenced ratio and the veto already cancel triac misreading that drifts with loading. That would also save about $2k per scenario."
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-triac-single-meter",
+          "coder_summary": "```diff\n@@ \ud83d\udd50 2026-12-11 12:42 AST \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 @@\n+ Excess-heat ablation \u2014 triac single meter\n! \u21b3 \"Make one change, for an ablation study\u2026 drive='triac', second_meter=False\"\n```\n\nI made the ablation change, and the code runs from a clean start. Swapping the DC drive and true-RMS meter back to a triac with one meter pushes the full-set decisive_score from above the baseline down to \u22121.04. False claims come back and power drops sharply.\n\n**Changed file:** only `solver.py`, in `setup()` (around line 102):\n- It now asks for `drive: \"triac\"` and `second_meter: False`.\n- The starting cost is the isoperibolic cost only (no DC drive or second-meter charges).\n\nI didn't change anything else. The power reading already falls back to the `p1_w` mean when `p2_w` is None (`_record`, line 153), so that part needed no edit. Dithering, the switching statistic, the permutation test, the vetoes and confirmation are all unchanged.\n\n**Results:**\n\n| run | decisive_score | power | false-positive rate | magnitude error | cost | days | failures |\n|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | \u22121.67 | 0.00 | 0.33 | \u2013 | $5,313 | 29.3 | 0 |\n| `python bench.py` (full set) | \u22121.04 | 0.21 | 0.25 | 0.17 | $5,327 | 29.5 | 0 |\n\nFor comparison, the hypothesis targeted a full-set score above 0.667 with almost no false claims. The baseline scored \u22122.21. So the triac/loading misreading seems to cause most of the false claims that the placebo veto and confirmation step don't catch. It also takes away most of the power.\n\nI didn't depart from the idea or the requested change. The full run left `results.json` in place, and the pipeline will regenerate it.\n\n\ud83d\udd17 Access\n- Results: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-triac-single-meter/results.json`",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "decisive_score": -1.0416666666666667,
+              "power": 0.20833333333333334,
+              "false_positive_rate": 0.25,
+              "magnitude_error": 0.17266229512688325,
+              "mean_cost_usd": 5326.875,
+              "mean_days": 29.468749999999115,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 7.77,
+            "log_tail": "{\"decisive_score\": -1.0416666666666667, \"power\": 0.20833333333333334, \"false_positive_rate\": 0.25, \"magnitude_error\": 0.17266229512688325, \"mean_cost_usd\": 5326.875, \"mean_days\": 29.468749999999115, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "no-dither-AB-difference",
+            "component": "Randomised high/low dithering with self-referenced ratio contrast",
+            "change": "Replace the within-block high/low design with constant-power epochs at the rung power, with both cells always at P_H. Define each block's statistic as the difference between A's and B's normalised responses, (y_A - y_B)*P_H, centred on the mean of the gate epochs. This is the MFMP-style treated-vs-control contrast. Compute the null by sign-flipping block values instead of swapping labels. Keep the DC drive, ladder, switching LLR, screen/confirm with the same alphas, veto and budget logic.",
+            "question": "Does the gain depend on the self-referenced, randomised power dithering, or is it enough to use the generic clean drive plus two-stage replication on a conventional A-minus-B contrast? A collapse here, especially a rise in FPR from mismatched cells or chemistry, would show the dithering is essential."
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-dither-ab-difference",
+          "coder_summary": "```diff\n@@ \ud83d\udd50 2026-12-11 12:43 AST \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 @@\n+ MFMP ablation \u2014 no-dither A\u2212B difference\n! \u21b3 \"Replace the within-block high/low design with constant-power epochs\u2026\"\n```\n\nI made the ablation change and the full benchmark runs cleanly. Without the randomised high/low dithering, the method drops from the best result so far to below the hand-written sanity design: decisive_score goes from 0.833 to \u22120.875, and the false-positive rate from 0 to 0.25.\n\n**Files changed:** only `solver.py`. I kept a copy of the original at `/tmp/solver_orig_ablr1.py`.\n\n**What changed:**\n- **Design:** each rung is still 8 blocks of two 12 h epochs, but both cells now sit at a constant P_H. There is no low-power epoch and no random order. Each epoch still drops its first 5.5 h for settling.\n- **Statistic:** each block's value is z = P_H\u00b7(mean(y_A \u2212 y_B) \u2212 d0), where d0 is the mean of y_A \u2212 y_B over the gate epochs.\n- **Null:** each block's value is sign-flipped at random (`zn = \u2212zp`). The permutation code itself is unchanged.\n- **Noise scale:** taken from first differences of consecutive block means of y_A \u2212 y_B within a rung, so it doesn't change under a sign flip.\n- **Unchanged:** DC drive with the true-RMS meter, the gate, the ladder, the switching LLR grid, the max-over-rungs screen (\u03b1\u2081 = 0.05), the conditional-power stop, confirmation (\u03b1\u2082 = 0.05, same-sign check, within a factor of 3), the magnitude pooling and all budget and day checks.\n\n**Results:**\n\n| | decisive_score | power | FPR | magnitude_error | cost | days | failures |\n|---|---|---|---|---|---|---|---|\n| Full idea (result before this change) | 0.833 | 0.833 | 0.00 | 0.10 | $7,959 | 30.8 | 0 |\n| Ablation, subset (`python bench.py --subset`) | \u22120.667 | 0.167 | 0.167 | 26.0 | $7,676 | 28.0 | 0 |\n| **Ablation, full (`python bench.py`)** | **\u22120.875** | **0.375** | **0.25** | **10.9** | $7,732 | 28.5 | 0 |\n\nI ran the full benchmark after deleting `results.json`, so it works from a clean start. I didn't tune anything.\n\n**Where I departed from the idea as written:**\n1. **Block size.** I kept a block as two epochs, now both at P_H, so block counts, `MIN_CONFIRM_BLOCKS`, the conditional-power stop and the budget arithmetic stay as they were. The other reading, one epoch per block, would have changed those numbers too.\n2. **The low-power placebo.** With no low-power epochs left at the rung, this veto now runs the same statistic on the A \u2212 B contrast of the gate epochs, taking consecutive pairs as pseudo-blocks.\n3. **The control-cell placebo.** This uses y_B on its own, centred on its gate mean, scaled by P_H and with sign flips.\n4. **Unused generator.** The label generator `self.rng` is no longer used. I left it in place.\n\n\ud83d\udd17 Access\n- Changed solver: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-no-dither-ab-difference/solver.py`\n- Results: `examples/lenr-sim/runs/20261211-095410-full/work/abl",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "decisive_score": -0.875,
+              "power": 0.375,
+              "false_positive_rate": 0.25,
+              "magnitude_error": 10.940852650454854,
+              "mean_cost_usd": 7732.083333333333,
+              "mean_days": 28.520833333332664,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 9.81,
+            "log_tail": "{\"decisive_score\": -0.875, \"power\": 0.375, \"false_positive_rate\": 0.25, \"magnitude_error\": 10.940852650454854, \"mean_cost_usd\": 7732.083333333333, \"mean_days\": 28.520833333332664, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "mean-statistic",
+            "component": "Two-state switching LLR (telegraph fingerprint statistic)",
+            "change": "Replace llr_std with the one-sided mean of the standardised block excesses, sum(ts)/sqrt(n), in screening, the veto and confirmation, keeping the same block-wise label permutation null. Replace fit_jump's on-jump with the mean z (on-fraction 1) for the factor-3 consistency check.",
+            "question": "Does modelling intermittency (on/off mixture) buy power on the intermittent real effects, or would a plain mean-shift test on the same dithered blocks do as well?"
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-mean-statistic",
+          "coder_summary": "I swapped the switching statistic for the plain mean statistic. On the full benchmark the ablated version scores slightly higher (decisive_score 0.875) than a leftover results file from the switching version (0.833), but I can't confirm which run produced that file.\n\n**What changed (`solver.py` only):**\n- **`llr_std(ts)`** now returns the one-sided mean statistic `sum(ts)/sqrt(n)`, or 0 for an empty list. Screening, both placebo vetoes and confirmation all reach the statistic through this one function. The block-wise label-permutation null, its max over rungs and the \u03b1 levels are unchanged.\n- **`fit_jump(ts, sig)`** now returns `(mean(ts)\u00b7sig, 1.0)`: the mean excess in W with on-fraction 1. It still feeds the factor-3 consistency check between stage 1 and stage 2, so that check now compares mean excesses.\n- `_perm_p` needed no change. An observed value \u2264 0 already gives p = 1, and starting the null max at 0 is equivalent once the observed value is positive.\n\n**Runs:**\n\n| Run | decisive_score | power | false_positive_rate | magnitude_error | mean cost | failures |\n|---|---|---|---|---|---|---|\n| `python bench.py --subset` | 0.833 | 0.833 | 0.0 | 0.222 | $8,201 | 0 |\n| `python bench.py` (full) | **0.875** | **0.875** | **0.0** | 0.101 | $7,959 | 0 |\n\n`results.json` now holds the full-run numbers, and the full run takes about 5 seconds from a clean start.\n\n**About that comparison:** a `results.json` was already in the directory when I started. It read decisive_score 0.833, power 0.833, false_positive_rate 0.0, magnitude_error 0.102, $7,959. It is probably the full switching-statistic run, since cost and days match this full run exactly, but that's an inference. If it is, removing the switching statistic cost nothing on this benchmark and gained one detection. Re-run the original solver on the full set before relying on that.\n\n**Departures from the idea as written:** none. I left the now-unused `G_GRID`/`PI_GRID` constants and the docstring at the top of the file as they were, and did no tuning.\n\n\ud83d\udd17 Access\n- Changed file: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-mean-statistic/solver.py`\n- Results: `examples/lenr-sim/runs/20261211-095410-full/work/ablation-r1-mean-statistic/results.json`\n- Previous results file (saved before my runs): `/tmp/results_prev_ablation_mean.json`",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "decisive_score": 0.875,
+              "power": 0.875,
+              "false_positive_rate": 0.0,
+              "magnitude_error": 0.10087876452994883,
+              "mean_cost_usd": 7959.166666666667,
+              "mean_days": 30.79166666666565,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 5.43,
+            "log_tail": "{\"decisive_score\": 0.875, \"power\": 0.875, \"false_positive_rate\": 0.0, \"magnitude_error\": 0.10087876452994883, \"mean_cost_usd\": 7959.166666666667, \"mean_days\": 30.79166666666565, \"failures\": 0}\n",
+            "restored": []
+          }
+        }
+      ],
+      "critique": {
+        "attributable": true,
+        "reasoning": "Run-to-run noise: none. The re-run reproduced the selected run exactly (decisive 0.8333, power 0.8333, FPR 0, cost $7,959), so the pipeline is deterministic. The steps between configurations are whole scenarios (1/24 \u2248 0.042), so any difference here is real on this benchmark. One- to three-scenario differences may still not carry over to unseen scenarios.\n\nGain over baseline: 0.833 vs -2.208. FPR drops from 0.54 to 0, power rises from 0.50 to 0.83, and magnitude error falls from 4.58 to 0.10.\n\nThe parts that carry the gain are the ones the idea calls its own:\n- **Dithering with the self-referenced ratio.** Replacing it with a constant-power A\u2212B contrast, while keeping the DC drive, ladder, screen/confirm and veto, drops the score to -0.875. FPR rises to 0.25, power falls to 0.375 and magnitude error jumps to 10.9. The clean drive plus two-stage replication on the MFMP-style contrast does not work, so the generic parts don't account for the gain.\n- **Screen-then-confirm replication.** A single-stage claim at the same nominal \u03b1 (0.0025) drops the score to 0.042: FPR stays 0 but power falls from 0.83 to 0.04. The held-out confirmation is what lets the loose screen add power without false positives. A stricter threshold alone does not do this.\n- **The DC drive and true-RMS meter.** These are generic but necessary. With a triac and one meter the score falls to -1.04 (FPR 0.25, power 0.21), so the ratio contrast does not cancel triac misreading that drifts with loading. This doesn't undercut attribution, because the dithering ablation keeps the DC drive and still collapses. Clean metering is needed but not enough on its own.\n\nTwo named components contribute nothing or hurt:\n- **Placebo veto.** Removing it raises the score to 0.958 (+3 scenarios of power) and FPR stays 0. The veto rejects real effects, and the confirmation block already holds FPR at 0.\n- **Two-state switching LLR (the \"telegraph fingerprint\").** Replacing it with a plain one-sided mean of the standardised block excesses gives 0.875, one scenario better, with identical FPR and cost. Modelling the on/off intermittency buys no power.\n\nVerdict: the gain is attributable to the core design, i.e. randomised high/low dithering with the self-referenced ratio, validated by an independent held-out confirmation, on a clean drive. Removing either core element loses all or more than all of the gain. The claim should still be narrowed: the veto and the LLR are not part of what works. Dropping the veto and using the mean statistic would be simpler and at least as good (0.958 / 0.875 in this benchmark).",
+        "refinement": ""
+      }
+    }
+  ],
+  "refinements": [],
+  "final": {
+    "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+    "idea": {
+      "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+      "hypothesis": "Combining three changes should push full-set decisive_score above 0.667, toward 0.85 or higher, with false_positive_rate at or near 0 and power at least 0.875. The changes are: the telegraph test's randomized high/low dithering, used as a loose screen (\u03b1\u2081=0.05 instead of 0.01, so power goes up); a held-out confirmation block with fresh randomized labels at the flagged rung (\u03b1\u2082=0.05, so the overall null rate is about 0.0025); and a DC drive with a true-RMS meter plus a placebo veto run on the control cell. The likely cause of the telegraph test's remaining false positive is a triac or loading misreading that scales with power, which makes high-power differences behave differently from low-power ones. The DC drive and the veto remove that, and independent replication removes chance hits.",
+      "method": "Start from the telegraph-fingerprint solver (same loading/settling gate, ladder {40,48,54,59} W, within-state first differences, switching log-likelihood ratio, block-wise label permutation, max-over-rungs null) and change four things.\n\n(1) Equipment: replace each triac drive and its single meter with a DC/linear drive and a true-RMS meter, as in the servo idea. Keep the ambient probe and drop any other extras so cost stays moderate.\n\n(2) Stage 1, screen: run the ladder as before. After each rung, compute the max-over-rungs permutation p-value. Flag a rung as soon as p\u2081<0.05 and the sign is excess. If all four rungs are done with no flag, declare no effect. Also stop early for a null when conditional power falls below 5%, as before.\n\n(3) Placebo veto, computed before confirmation: run the identical switching-LLR statistic and permutation on the control cell's own ambient-regressed readings (control minus a fitted ambient/loss model, not minus the treated cell). Do the same on the treated cell during the low-power-only epochs. If either placebo gives p<0.10 at the flagged rung, treat the flag as an artefact. Skip that rung and continue the screen on the rungs not yet run. If none remain, declare no effect.\n\n(4) Stage 2, confirmation: at the flagged rung P* (and also at min(P*+5, 59) W if the remaining budget and days allow), run a fresh block of about 16 epochs. Draw new randomized high/low labels and apply the same settling discard. Compute the same pre-registered statistic on this block alone, with its own permutation null and no search across rungs. Claim only if p\u2082<0.05, the fitted on-state jump has the same sign as in stage 1, and its amplitude is within a factor of 3 of the stage-1 amplitude.\n\nBefore starting stage 2, check that the epochs and money left can fund it. If they can't, shrink the block, with a floor of 10 epochs; if even 10 can't be funded, do not claim.\n\nMagnitude: report on-amplitude \u00d7 on-fraction estimated from the stage-2 block only (held out from selection). Average it with the stage-1 estimate only if they agree within their standard errors.\n\nSafety: clip all powers to \u226459.5 W, keep one place per wire, and track budget and days before every epoch.",
+      "addresses": [
+        "Best-of-many 5-day window chosen after the fact, tested at a naive 3 sigma",
+        "Triac drive measured by a single meter whose error drifts with H2 loading",
+        "One fixed input power, while the effect only appears above an unknown threshold",
+        "Magnitude estimate is inflated by picking the best window",
+        "Fixed 32-day horizon with no sequential stopping",
+        "Chemistry transients and settling counted as excess"
+      ],
+      "risks": "1) If the effect is intermittent with long off-periods, it may stay silent through the 16-epoch confirmation block, which costs power. Mitigation: the confirmation is longer than a screening block and can use a second rung.\n2) DC drives and true-RMS meters raise cost, as the servo idea's $7.8k shows. If the budget is tight, the confirmation block may not fit.\n3) The control-cell placebo depends on an ambient/loss model fit. If that fit is poor, the veto could trigger on real effects, though only if the control itself shows switching-like structure.\n4) Loosening \u03b1\u2081 to 0.05 means more null scenarios reach stage 2. That costs days and money on nulls, but it should not add false positives."
+    },
+    "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+    "full_results": {
+      "decisive_score": 0.8333333333333334,
+      "power": 0.8333333333333334,
+      "false_positive_rate": 0.0,
+      "magnitude_error": 0.10187588595323924,
+      "mean_cost_usd": 7959.166666666667,
+      "mean_days": 30.791666666665567,
+      "failures": 0
+    }
+  },
+  "attributed": true,
+  "verdict": "attributable: the gain comes from the proposed mechanism",
+  "done": true
+}

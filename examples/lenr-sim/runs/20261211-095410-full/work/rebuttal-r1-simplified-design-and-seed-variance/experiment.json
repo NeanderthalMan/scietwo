@@ -1,0 +1,1 @@
+{"cmd": "python seed_variance.py --seeds 10 --out seed_variance_results.json", "results_file": "seed_variance_results.json"}

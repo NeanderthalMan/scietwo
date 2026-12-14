@@ -1,0 +1,54 @@
+{
+  "limitations": [
+    {
+      "title": "Best-of-many 5-day window chosen after the fact, tested at a naive 3 sigma",
+      "description": "The baseline looks at every 5-day window of the 30-day H2 run, reports the best one and claims if it passes 3 sigma. The threshold doesn't account for having searched across about 26 overlapping windows, and it treats epochs as independent even though drift is autocorrelated. Any slow drift or artefact transient will therefore produce a 'significant' window somewhere. A fix is to pre-register the test statistic, or apply a look-elsewhere/max-statistic correction, and use noise estimates that are robust to autocorrelation (block bootstrap, or a null built from argon or control segments).",
+      "evidence": "The false-positive rate is 0.54 on the full set and 0.50 on the subset. A real 3-sigma test would sit near 0.001. That gap points to selection plus underestimated sigma, not just one physical artefact."
+    },
+    {
+      "title": "Calibration done in argon is applied in H2",
+      "description": "The calorimeter constant is fitted during two days in argon and then used for H2. Hydrogen conducts heat several times better than argon, so the heat-loss coefficient changes. The calibration bias then shows up as an apparent excess or deficit, and it differs between cells. A fix is to calibrate in H2 itself, for example with a known Joule pulse or an inert reference wire, or to calibrate each gas separately.",
+      "evidence": "The problem lists gas conduction as one of the artefacts. The baseline protocol has no calibration in H2 at all, only the argon phase."
+    },
+    {
+      "title": "The control is a different cell with an untreated wire, and nothing is ever swapped",
+      "description": "Treated and untreated wires sit in separate cells that don't match exactly, and each wire stays in one cell for the whole run. A fixed cell asymmetry looks exactly like a constant excess, and it can't be told apart from treatment. A fix is a crossover design, such as swapping gases or roles between cells, or measuring a blank difference in argon at the same power.",
+      "evidence": "'Mismatched control cells' is a listed artefact. The decision statistic is the raw treated-minus-control difference, with nothing to separate the cell offset from the effect."
+    },
+    {
+      "title": "Triac drive measured by a single meter whose error drifts with H2 loading",
+      "description": "Input power comes from triac drives, each read by one meter. With chopped waveforms the reading can be wrong, and the error drifts as the wire takes up hydrogen. That makes the power balance drift slowly, and the treated wire loads differently from the control. Options are a DC or linear drive, a redundant true-RMS meter, or a design whose decision doesn't depend on absolute input power, for example comparing the same cell at the same input with the gas switched.",
+      "evidence": "'Triac power misreading that drifts with hydrogen loading' is a listed artefact. The baseline's equipment choice is explicitly triac plus one meter per cell."
+    },
+    {
+      "title": "One fixed input power, while the effect only appears above an unknown threshold",
+      "description": "The whole run is at 48 W. If a scenario's threshold is above 48 W (up to the 60 W per-cell limit), the effect never turns on and power is lost outright. A fix is a power ladder or adaptive power sweep, looking for a sudden change in the treated-wire response above some power.",
+      "evidence": "Power is 0.50 overall and only 0.17 on the subset, which fits many real effects never being triggered at 48 W."
+    },
+    {
+      "title": "No on/off manipulation to establish cause",
+      "description": "The effect has a clear signature: treated wire, in H2, above the threshold. The baseline never switches any of these factors to show that the excess comes and goes with them. Switching between H2 and argon, between above and below threshold, or between treated and untreated wire would separate a real effect from drifts that don't depend on these factors. Repeated switching also cancels slow drift.",
+      "evidence": "The protocol is one calibration phase followed by one continuous 30-day H2 run. The only comparison is a single before/after, so drifts and loading chemistry are mixed in with the effect."
+    },
+    {
+      "title": "Chemistry transients and settling counted as excess",
+      "description": "Heat from hydrogen uptake and from oxide reduction, plus thermal settling after each change, appear early in the H2 phase and look like excess heat. The best-window selection is drawn to exactly these transients. A fix is to throw away or model the transient segments, wait for loading to finish (pressure or resistance plateau), and require the excess to persist or recur afterwards.",
+      "evidence": "Hydrogen uptake, oxide-reduction chemistry and settling are all listed artefacts. The baseline has no rule for excluding them, and its maximum-window statistic actively selects such episodes."
+    },
+    {
+      "title": "Thermocouple drift in H2 and ambient leakage go uncorrected",
+      "description": "Isoperibolic readings depend on cell thermocouples, which drift in H2, and on the room temperature. The baseline has no reference sensor, no ambient regression and no thermocouple cross-check, so slow sensor or room drift becomes an apparent power difference. A fix is to buy an ambient probe or redundant sensors and regress out ambient and drift terms, or to use a calorimeter type less sensitive to them.",
+      "evidence": "Thermocouple drift in H2 and ambient leakage are listed artefacts. The baseline equipment is one meter per cell with no extra sensing."
+    },
+    {
+      "title": "Magnitude estimate is inflated by picking the best window",
+      "description": "The reported excess is the peak of the best window, which systematically overstates a small, intermittent effect (winner's curse) and also includes calibration bias. A fix is to estimate magnitude on held-out data, or from contrasts between on and off states with independent noise estimates.",
+      "evidence": "The effect is described as small and intermittent, and the reported value is the maximum over windows. Magnitude_error is a scored metric the baseline does nothing to control."
+    },
+    {
+      "title": "Fixed 32-day horizon with no sequential stopping",
+      "description": "Every scenario costs about $5,700 and 32 days whatever the data show. Because epochs are run one at a time, a sequential test (SPRT or alpha-spending) could stop early on clear nulls, and could also spend saved budget on a power sweep or swaps where evidence is unclear.",
+      "evidence": "The cost is stated as about $5,700 and 32 days per scenario, and mean_cost_usd is a scored metric. The protocol is fixed-length."
+    }
+  ]
+}

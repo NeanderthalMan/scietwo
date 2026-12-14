@@ -68,6 +68,10 @@ is the same stage on an open science problem with no code at all: a path toward 
 low-energy nuclear reactions (LENR) result in the Martin Fleischmann Memorial Project's
 experiments. It found 15 limitations and 8 research directions (novelty 3.5–6), written up in
 [LENR-research-directions-MFMP.pdf](examples/lenr-mfmp/LENR-research-directions-MFMP.pdf).
+[examples/lenr-sim/runs/20261211-095410-full/](examples/lenr-sim/runs/20261211-095410-full/)
+takes the runnable version of that problem through every stage, seeds to meta-review, for
+$18.71. The selected method raised `decisive_score` from −2.21 (MFMP practice) to 0.833 with
+no false claims on the benchmark's nulls, and the meta-reviewer accepted its paper.
 
 **How to read the results:**
 
@@ -293,7 +297,8 @@ Examples:
 - [examples/lenr-sim.yaml](examples/lenr-sim.yaml): the LENR problem made runnable. A
   simulated two-cell calorimetry lab hides a real effect or none, under the artefacts MFMP's
   measurements are criticised for. The experimenter runs in its own process and sees only
-  instrument readings. The baseline (MFMP practice) claims an effect in half the null scenarios.
+  instrument readings. The baseline (MFMP practice) claims an effect in half the null scenarios. A full
+  run is in `examples/lenr-sim/runs/`.
 - [examples/toy-regression.yaml](examples/toy-regression.yaml): a plumbing smoke test.
 
 ## Safety and cost
