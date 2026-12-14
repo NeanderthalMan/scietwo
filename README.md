@@ -12,7 +12,9 @@ You give it a problem and a runnable baseline. The full loop described in the pa
 5. ablates the winner to check the gain really comes from the idea;
 6. writes it up and puts it through a simulated review;
 7. has a meta-reviewer decide whether the paper meets the bar, and if not, revises the
-   method once and redoes 5 and 6.
+   method once and redoes 5 and 6;
+8. audits the final paper against its code, its measurements and the literature, and
+   releases it only if it passes.
 
 The paper released no code, so everything here is rebuilt from its text.
 [docs/DESIGN.md](docs/DESIGN.md) maps each part to its section of the paper and lists where
@@ -26,7 +28,8 @@ simulated review, and the meta-review.** scietwo can propose ideas, have a codin
 implement and measure them, propose further ideas from what worked and what failed, name
 the best one, check that its gain comes from its idea, draft a paper that goes through
 review and rebuttal experiments, and revise the method once if a meta-reviewer finds it
-short of the bar. The integrity audit is designed (see [Roadmap](#roadmap)) but not built.
+short of the bar. An integrity audit then checks the final paper and releases it only if it
+passes.
 
 | Stage (paper §) | State |
 |---|---|
@@ -37,7 +40,7 @@ short of the bar. The integrity audit is designed (see [Roadmap](#roadmap)) but 
 | Ablation (3.4) | ✅ works (`scietwo ablate`) |
 | Draft, review, rebuttal (3.5) | ✅ works (`scietwo write`) |
 | Meta-review and review-driven refinement (3.6) | ✅ works (`scietwo meta`) |
-| Integrity audit (Table 7) | ⏳ planned |
+| Integrity audit (Table 7) | ✅ works (`scietwo audit`) |
 
 ## What to expect from `scietwo seeds`
 
@@ -245,6 +248,44 @@ copied to `<run>/final/`, with `meta-review.md`.
 **Cost.** One model call if the paper is accepted. A kept refinement costs one coding-agent
 call, two full-benchmark runs, and then a whole `ablate` and `write` over again.
 
+## What to expect from `scietwo audit`
+
+`audit` runs the paper's four integrity checks (Table 7) on the final paper: the
+meta-review's if `meta` ran, otherwise the one `write` produced.
+
+1. **Score verification.** scietwo re-runs the final method's full benchmark and compares
+   the result with the paper's number. They must agree within 1% (`audit_score_tolerance`).
+   An auditor also checks every number in the prose against the measurements, ablations and
+   rebuttal experiments.
+2. **Specification compliance.** An auditor reads the code diff from the baseline against
+   the problem's rules and looks for metric gaming.
+3. **References.** Every cited work is looked up by title in
+   [OpenAlex](https://openalex.org), or in [Crossref](https://www.crossref.org) once
+   OpenAlex's small daily allowance for keyless use is spent. It must match on title and on
+   first author or year. Lookups are cached in the run, so they are not repeated.
+4. **Method-code alignment.** An auditor compares what the paper says the method does
+   with the code diff.
+
+Checks 1 and 2 are on the code, so a failure there fails the audit at once. Problems in
+the text go to a corrector, which fixes the numbers, replaces unverified references with
+`[citation needed]` and rewrites the method description to match the code. The corrected
+paper is then audited again, up to 2 audits in all (`audit_rounds`).
+
+If every check passes, the paper goes to `<run>/verified/paper.md`. Either way,
+`<run>/verified/audit.md` holds the full report, and on failure it says why no paper was
+released.
+
+Limits:
+
+- A real work that neither index finds counts as unverified.
+- The auditors read the diff from the baseline, cut at 60,000 characters, not the whole
+  repository.
+- The reference lookup is the one step that sends data off your machine: the titles of
+  cited works, sent to OpenAlex or Crossref.
+
+**Cost.** One full-benchmark run and about 4 model calls per audit, plus a corrector call
+between audits.
+
 ## Setup
 
 Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and
@@ -275,6 +316,7 @@ uv run scietwo evolve ~/scietwo-runs/<run>         # rounds of seed + evolved id
 uv run scietwo ablate ~/scietwo-runs/<run>         # does the best method's gain come from its idea?
 uv run scietwo write ~/scietwo-runs/<run>          # paper, review, rebuttal experiments, final review
 uv run scietwo meta  ~/scietwo-runs/<run>          # meta-review; revise the method once if it falls short
+uv run scietwo audit ~/scietwo-runs/<run>          # integrity audit; releases verified/paper.md if it passes
 uv run scietwo show  ~/scietwo-runs/<run>          # artifacts and spend so far
 ```
 
@@ -342,11 +384,9 @@ Examples:
 
 ## Roadmap
 
-Next: an integrity audit that re-runs scores and checks rule compliance, citations and
-method-code consistency.
-
-These can be built in any order: web-search novelty checking, optional human approval gates
-before expensive stages, and a spend ledger with a hard stop.
+Every stage of the paper is built. Still to come, in any order: web-search novelty
+checking, optional human approval gates before expensive stages, and a spend ledger with a
+hard stop.
 
 ## Test
 

@@ -11,6 +11,8 @@ budgets:
   review_rounds: 2          # in-loop reviews of the write-up
   rebuttal_experiments: 3   # experiments run per review round, at most
   meta_refine: 1            # method revisions the meta-review may ask for
+  audit_rounds: 2           # integrity audits of the final paper, with a correction between
+  audit_score_tolerance: 0.01  # relative gap allowed between the paper's score and a re-run
   engineer_rounds: 2        # fixes an idea may get per phase before it is discarded
   subset_timeout_s: 1800    # wall-clock limit on one subset_cmd run
   full_timeout_s: 21600     # wall-clock limit on one full_cmd run

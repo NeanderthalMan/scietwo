@@ -83,6 +83,7 @@ Paper results worth keeping in mind:
 | `scietwo/stages/ablate.py` | §3.4 ablation planner, coder and critic, the one refinement, `code_diff` |
 | `scietwo/stages/write.py` | §3.5 drafter, reviewer, rebuttal experiments, reviser, final reviewer; the evidence pack and generated tables |
 | `scietwo/stages/meta.py` | §3.6 meta-reviewer, the review-driven refinement, the re-run of 3.4–3.5, `<run>/final/` |
+| `scietwo/stages/audit.py` | Table 7 integrity audit: score re-run, spec and claims auditors, OpenAlex/Crossref reference check, method-code auditor, corrector, `<run>/verified/` |
 
 ### Traces
 
@@ -141,6 +142,20 @@ Result Comparison Agent with measured numbers. A revision must beat the method's
 a same-round re-run of it; if it does not, the next round rejects and the previous paper
 stands, as in §3.6.
 
+### Integrity audit
+
+The paper gets integrity from three refinement agents that work during writing, and
+measures it with the post-hoc CoE audit (Meng et al., 2026). `audit.run_audit` does both
+after the fact, on the final paper. It runs two code checks once: a `measure` re-run within
+`audit_score_tolerance` of the paper's number, and a spec auditor over the code diff. A
+failure in either ends the audit, since rewriting cannot fix code. Then comes one `stage()`
+call with `audit_rounds` rounds. The critic runs the claims auditor, the citation
+extractor with an index lookup (OpenAlex, then Crossref once OpenAlex's keyless daily
+allowance is spent; cached in the report; injectable as `lookup`, faked in tests), and the
+method-code auditor. `refine` is the corrector. The paper is released to `verified/` only
+on a pass. The model-based auditors read the diff rather than run the coding agent over the
+repository as the paper does, a cost choice that a later version could revisit.
+
 ### The results contract
 
 A problem's `subset_cmd` and `full_cmd` must write `{metric: value}` JSON to
@@ -160,8 +175,7 @@ global hooks and CLAUDE.md for coder calls but needs `ANTHROPIC_API_KEY`.
 
 Done: the core (config, run state, the stage loop, the LLM and coding-agent wrappers), the
 §3.1 seeds stage, §3.2 idea evaluation, §3.3 evolution with its selector, §3.4 ablation,
-§3.5 draft, review and rebuttal, and §3.6 meta-review. Next: an integrity audit that re-runs
-scores and checks rule compliance, citations and method-code consistency.
+§3.5 draft, review and rebuttal, §3.6 meta-review, and the integrity audit.
 
 Independent of that order: human approval gates, web-search novelty checking, and a spend
 ledger with a hard stop at `run_budget_usd`.

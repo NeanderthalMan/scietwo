@@ -281,6 +281,41 @@ def cmd_meta(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_audit(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import llm
+    from .stages.audit import run_audit
+
+    run = _open_run(args.run_dir)
+    cfg = run.config()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    try:
+        report = run_audit(llm.make_llm(cfg, run=run), run)
+    except (llm.BackendError, llm.AgentRefused, anthropic.AnthropicError, RuntimeError) as e:
+        raise UserError(
+            f"audit stopped: {str(e).rstrip('.')}. Finished checks are saved; "
+            "run the same command again to continue."
+        ) from e
+    print(f"paper audited: {report.paper}")
+    print(f"1. score:      {'pass' if report.score.ok else 'FAIL'} ({report.score.detail})")
+    print(f"2. spec:       {'pass' if not report.spec.violations else 'FAIL'} "
+          f"({len(report.spec.violations)} violation(s))")
+    for r in report.rounds:
+        unverified = sum(not x.found for x in r.refs)
+        print(f"audit {r.n}: {len(r.claims.issues)} unbacked claim(s), "
+              f"{unverified} of {len(r.refs)} reference(s) unverified, {len(r.method.mismatches)} method-code mismatch(es)")
+    out = run.root / "verified"
+    if report.passed:
+        print(f"\nPASSED. paper: {out / 'paper.md'}")
+    else:
+        print(f"\nFAILED; no paper released. {report.reason[:600]}")
+    print(f"report: {out / 'audit.md'}")
+    print(f"\nspend so far: ${run.spend_usd():.2f}")
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     run = _open_run(args.run_dir)
     print(f"run:       {run.root}")
@@ -305,6 +340,9 @@ def cmd_show(args: argparse.Namespace) -> int:
         state = (f"{rep['final']['paper']}, {'accepted' if rep['accepted'] else 'not accepted'}"
                  if rep["done"] else "in progress")
         print(f"meta:      {state}")
+    if run.has("audit"):
+        rep = run.load("audit")
+        print(f"audit:     {('PASSED' if rep['passed'] else 'FAILED') if rep['done'] else 'in progress'}")
     print(f"spend:     ${run.spend_usd():.2f} of ${run.config().budgets.run_budget_usd:.2f}")
     return 0
 
@@ -356,6 +394,11 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--backend", choices=["claude-code", "api"], default=None,
                     help="override the run config's llm_backend (the coder is always Claude Code)")
     mt.set_defaults(func=cmd_meta)
+    au = sub.add_parser("audit", help="integrity audit of the final paper; release it only if it passes")
+    au.add_argument("run_dir", type=Path)
+    au.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                    help="override the run config's llm_backend")
+    au.set_defaults(func=cmd_audit)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
     sh.set_defaults(func=cmd_show)

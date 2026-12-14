@@ -40,6 +40,10 @@ class Budgets(BaseModel):
     rebuttal_experiments: int = 3  # ours: experiments run per review round, at most
     meta_refine: int = 1  # paper: review-based refinement "at most once"
 
+    # --- Integrity audit (Table 7) ---
+    audit_rounds: int = 2  # ours: manuscript audits, with a correction between each
+    audit_score_tolerance: float = 0.01  # ours: relative gap allowed between the paper and a re-run
+
     # --- Spend (ours; the paper's runs averaged ~$3,765) ---
     run_budget_usd: float = 150.0
     coder_call_budget_usd: float = 8.0  # passed to `claude -p --max-budget-usd`
