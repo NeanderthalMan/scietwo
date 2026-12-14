@@ -1,0 +1,9 @@
+{
+  "decisive_score": -2.416666666666667,
+  "power": 0.5,
+  "false_positive_rate": 0.5833333333333334,
+  "magnitude_error": 2.769849386462803,
+  "mean_cost_usd": 8160.0,
+  "mean_days": 31.99999999999854,
+  "failures": 0
+}

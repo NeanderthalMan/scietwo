@@ -1,0 +1,79 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "version": {
+        "n": 0,
+        "method": {
+          "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+          "idea": {
+            "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+            "hypothesis": "Combining three changes should push full-set decisive_score above 0.667, toward 0.85 or higher, with false_positive_rate at or near 0 and power at least 0.875. The changes are: the telegraph test's randomized high/low dithering, used as a loose screen (\u03b1\u2081=0.05 instead of 0.01, so power goes up); a held-out confirmation block with fresh randomized labels at the flagged rung (\u03b1\u2082=0.05, so the overall null rate is about 0.0025); and a DC drive with a true-RMS meter plus a placebo veto run on the control cell. The likely cause of the telegraph test's remaining false positive is a triac or loading misreading that scales with power, which makes high-power differences behave differently from low-power ones. The DC drive and the veto remove that, and independent replication removes chance hits.",
+            "method": "Start from the telegraph-fingerprint solver (same loading/settling gate, ladder {40,48,54,59} W, within-state first differences, switching log-likelihood ratio, block-wise label permutation, max-over-rungs null) and change four things.\n\n(1) Equipment: replace each triac drive and its single meter with a DC/linear drive and a true-RMS meter, as in the servo idea. Keep the ambient probe and drop any other extras so cost stays moderate.\n\n(2) Stage 1, screen: run the ladder as before. After each rung, compute the max-over-rungs permutation p-value. Flag a rung as soon as p\u2081<0.05 and the sign is excess. If all four rungs are done with no flag, declare no effect. Also stop early for a null when conditional power falls below 5%, as before.\n\n(3) Placebo veto, computed before confirmation: run the identical switching-LLR statistic and permutation on the control cell's own ambient-regressed readings (control minus a fitted ambient/loss model, not minus the treated cell). Do the same on the treated cell during the low-power-only epochs. If either placebo gives p<0.10 at the flagged rung, treat the flag as an artefact. Skip that rung and continue the screen on the rungs not yet run. If none remain, declare no effect.\n\n(4) Stage 2, confirmation: at the flagged rung P* (and also at min(P*+5, 59) W if the remaining budget and days allow), run a fresh block of about 16 epochs. Draw new randomized high/low labels and apply the same settling discard. Compute the same pre-registered statistic on this block alone, with its own permutation null and no search across rungs. Claim only if p\u2082<0.05, the fitted on-state jump has the same sign as in stage 1, and its amplitude is within a factor of 3 of the stage-1 amplitude.\n\nBefore starting stage 2, check that the epochs and money left can fund it. If they can't, shrink the block, with a floor of 10 epochs; if even 10 can't be funded, do not claim.\n\nMagnitude: report on-amplitude \u00d7 on-fraction estimated from the stage-2 block only (held out from selection). Average it with the stage-1 estimate only if they agree within their standard errors.\n\nSafety: clip all powers to \u226459.5 W, keep one place per wire, and track budget and days before every epoch.",
+            "addresses": [
+              "Best-of-many 5-day window chosen after the fact, tested at a naive 3 sigma",
+              "Triac drive measured by a single meter whose error drifts with H2 loading",
+              "One fixed input power, while the effect only appears above an unknown threshold",
+              "Magnitude estimate is inflated by picking the best window",
+              "Fixed 32-day horizon with no sequential stopping",
+              "Chemistry transients and settling counted as excess"
+            ],
+            "risks": "1) If the effect is intermittent with long off-periods, it may stay silent through the 16-epoch confirmation block, which costs power. Mitigation: the confirmation is longer than a screening block and can use a second rung.\n2) DC drives and true-RMS meters raise cost, as the servo idea's $7.8k shows. If the budget is tight, the confirmation block may not fit.\n3) The control-cell placebo depends on an ambient/loss model fit. If that fit is poor, the veto could trigger on real effects, though only if the control itself shows switching-like structure.\n4) Loosening \u03b1\u2081 to 0.05 means more null scenarios reach stage 2. That costs days and money on nulls, but it should not add false positives."
+          },
+          "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+          "full_results": {
+            "decisive_score": 0.8333333333333334,
+            "power": 0.8333333333333334,
+            "false_positive_rate": 0.0,
+            "magnitude_error": 0.10187588595323924,
+            "mean_cost_usd": 7959.166666666667,
+            "mean_days": 30.791666666665567,
+            "failures": 0
+          }
+        },
+        "ablation": "ablation",
+        "paper": "paper"
+      },
+      "review": {
+        "decision": "accept",
+        "critique": "**Standing.** On the full benchmark (48 scenarios: 24 with an effect, 24 nulls), the scored configuration reaches decisive_score 0.833. The reproduced MFMP baseline scores -2.208.\n- Power rises from 0.50 to 0.83.\n- False-positive rate falls from 0.54 to 0.\n- Magnitude error falls from 4.58 to 0.10.\n- There are no failures, at about $7,959 per scenario.\n\n**The gain comes from the proposed design, not the equipment.**\n- Giving the MFMP protocol the same DC drive and true-RMS meter leaves it at -2.25. The design therefore accounts for about +3.08 of the gain.\n- Removing the core mechanism (randomized high/low dithering with the self-referenced ratio) drops the method to -0.875 (FPR 0.25, power 0.375).\n- Removing the held-out confirmation drops it to 0.042, even with a single-stage threshold matched to the same nominal \u03b1 of 0.0025.\n- The clean drive is necessary but not sufficient: with a triac and one meter the method scores -1.04.\n- These effects are many times larger than the variation across design seeds (10-seed mean 0.85, range 0.792\u20130.917).\n\n**The evidence goes beyond the 24 benchmark nulls.** On 1,000 fresh null and 1,000 fresh effect scenarios, with seeds disjoint from the benchmark:\n- the scored configuration has FPR 0.006 (95% CI 0.0022\u20130.013) and power 0.823, for a score of 0.793;\n- the no-veto variant has FPR 0.007 and power 0.894, for a score of 0.859;\n- a single-stage screen at \u03b1 = 0.01 scores 0.633 (FPR 0.028).\n\nThe headline therefore carries over to new draws, with mild optimism from developing the design on the benchmark.\n\n**Weaknesses, none of which overturns the main claim:**\n1. **The placebo veto hurts.** The scored configuration includes it, yet dropping it improves the score in 10 of 10 seeds (mean 0.933) and raises power on fresh scenarios from 0.823 to 0.894 at essentially the same FPR. The two-state switching likelihood ratio is not clearly better than a plain mean statistic. The authors say both things openly and recommend no_veto. The scored artefact is therefore slightly below the best measured design, but the components doing the work are the claimed core.\n2. **Stage 1 is anti-conservative.** It flags 9.1% of nulls against a nominal 5%. The fresh-scenario FPR of 0.006\u20130.007 sits above the nominal 0.0025. Weighted 5\u00d7 in the score, this costs only about 0.03. Alpha-spending across the four rungs is an obvious, cheap fix that was not run.\n3. **The strongest competitor is missing.** No in-situ reference-heater calibration in H2 was compared, and the tuned constants were not varied in any sensitivity analysis.\n4. **External validity depends on the simulator.** The contrast relies on the effect being off at P_L = 24 W, which holds in sim.py because thresholds start at 32 W.\n5. **Novelty is modest.** Randomized modulation, permutation max-statistics and screen-then-replicate are each standard. The contribution is a sound combination and a careful evaluation in one simulator.\n\n**Decision.** These are limits on scope, and incremental improvements are available. None is a failure of the core mechanism or of the evidence for the main claim. The design is principled, robustly attributable, calibrated against large fresh samples, and its reporting is honest. It meets the bar.",
+        "direction": ""
+      },
+      "revision": null
+    }
+  ],
+  "final": {
+    "n": 0,
+    "method": {
+      "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+      "idea": {
+        "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+        "hypothesis": "Combining three changes should push full-set decisive_score above 0.667, toward 0.85 or higher, with false_positive_rate at or near 0 and power at least 0.875. The changes are: the telegraph test's randomized high/low dithering, used as a loose screen (\u03b1\u2081=0.05 instead of 0.01, so power goes up); a held-out confirmation block with fresh randomized labels at the flagged rung (\u03b1\u2082=0.05, so the overall null rate is about 0.0025); and a DC drive with a true-RMS meter plus a placebo veto run on the control cell. The likely cause of the telegraph test's remaining false positive is a triac or loading misreading that scales with power, which makes high-power differences behave differently from low-power ones. The DC drive and the veto remove that, and independent replication removes chance hits.",
+        "method": "Start from the telegraph-fingerprint solver (same loading/settling gate, ladder {40,48,54,59} W, within-state first differences, switching log-likelihood ratio, block-wise label permutation, max-over-rungs null) and change four things.\n\n(1) Equipment: replace each triac drive and its single meter with a DC/linear drive and a true-RMS meter, as in the servo idea. Keep the ambient probe and drop any other extras so cost stays moderate.\n\n(2) Stage 1, screen: run the ladder as before. After each rung, compute the max-over-rungs permutation p-value. Flag a rung as soon as p\u2081<0.05 and the sign is excess. If all four rungs are done with no flag, declare no effect. Also stop early for a null when conditional power falls below 5%, as before.\n\n(3) Placebo veto, computed before confirmation: run the identical switching-LLR statistic and permutation on the control cell's own ambient-regressed readings (control minus a fitted ambient/loss model, not minus the treated cell). Do the same on the treated cell during the low-power-only epochs. If either placebo gives p<0.10 at the flagged rung, treat the flag as an artefact. Skip that rung and continue the screen on the rungs not yet run. If none remain, declare no effect.\n\n(4) Stage 2, confirmation: at the flagged rung P* (and also at min(P*+5, 59) W if the remaining budget and days allow), run a fresh block of about 16 epochs. Draw new randomized high/low labels and apply the same settling discard. Compute the same pre-registered statistic on this block alone, with its own permutation null and no search across rungs. Claim only if p\u2082<0.05, the fitted on-state jump has the same sign as in stage 1, and its amplitude is within a factor of 3 of the stage-1 amplitude.\n\nBefore starting stage 2, check that the epochs and money left can fund it. If they can't, shrink the block, with a floor of 10 epochs; if even 10 can't be funded, do not claim.\n\nMagnitude: report on-amplitude \u00d7 on-fraction estimated from the stage-2 block only (held out from selection). Average it with the stage-1 estimate only if they agree within their standard errors.\n\nSafety: clip all powers to \u226459.5 W, keep one place per wire, and track budget and days before every epoch.",
+        "addresses": [
+          "Best-of-many 5-day window chosen after the fact, tested at a naive 3 sigma",
+          "Triac drive measured by a single meter whose error drifts with H2 loading",
+          "One fixed input power, while the effect only appears above an unknown threshold",
+          "Magnitude estimate is inflated by picking the best window",
+          "Fixed 32-day horizon with no sequential stopping",
+          "Chemistry transients and settling counted as excess"
+        ],
+        "risks": "1) If the effect is intermittent with long off-periods, it may stay silent through the 16-epoch confirmation block, which costs power. Mitigation: the confirmation is longer than a screening block and can use a second rung.\n2) DC drives and true-RMS meters raise cost, as the servo idea's $7.8k shows. If the budget is tight, the confirmation block may not fit.\n3) The control-cell placebo depends on an ambient/loss model fit. If that fit is poor, the veto could trigger on real effects, though only if the control itself shows switching-like structure.\n4) Loosening \u03b1\u2081 to 0.05 means more null scenarios reach stage 2. That costs days and money on nulls, but it should not add false positives."
+      },
+      "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+      "full_results": {
+        "decisive_score": 0.8333333333333334,
+        "power": 0.8333333333333334,
+        "false_positive_rate": 0.0,
+        "magnitude_error": 0.10187588595323924,
+        "mean_cost_usd": 7959.166666666667,
+        "mean_days": 30.791666666665567,
+        "failures": 0
+      }
+    },
+    "ablation": "ablation",
+    "paper": "paper"
+  },
+  "accepted": true,
+  "done": true
+}

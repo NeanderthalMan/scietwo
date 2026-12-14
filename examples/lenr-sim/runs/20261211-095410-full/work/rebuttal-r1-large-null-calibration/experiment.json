@@ -1,0 +1,1 @@
+{"cmd": "python3 calib.py --n-null 1000 --n-effect 1000 --out calib_results.json", "results_file": "calib_results.json"}

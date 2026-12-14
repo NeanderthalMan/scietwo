@@ -1,0 +1,31 @@
+runs_dir: ~/scietwo-runs
+budgets:
+  limitation_rounds: 16
+  n_seed: 8
+  novelty_refs: 2
+  engineer_rounds: 2
+  evolve_rounds: 4
+  success_target: 4
+  seeds_per_round: 1
+  evolved_per_round: 1
+  ablation_plans: 5
+  ablation_refine: 1
+  review_rounds: 2
+  review_accept_score: 8.0
+  meta_refine: 1
+  run_budget_usd: 150.0
+  coder_call_budget_usd: 8.0
+models:
+  default: claude-opus-5-5
+  effort: high
+  roles: {}
+  coder: null
+llm_backend: claude-code
+coder_bare: false
+coder_allowed_tools:
+- Read
+- Edit
+- Write
+- Glob
+- Grep
+- Bash

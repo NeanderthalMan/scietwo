@@ -1,0 +1,26 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "seeds": [
+        "Isothermal power-compensation servo calorimetry: detecting the threshold source as a step and a bistable limit-cycle in the electrical power needed to hold a temperature setpoint"
+      ],
+      "seeds_done": true,
+      "evolved": [
+        "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto"
+      ],
+      "pending": null,
+      "done": true
+    },
+    {
+      "n": 2,
+      "seeds": [
+        "Gas-chopped lock-in calorimetry: randomized H2/Ar modulation across a power ladder, with a low-power internal blank and a claim only after a held-out confirmation"
+      ],
+      "seeds_done": true,
+      "evolved": [],
+      "pending": null,
+      "done": false
+    }
+  ]
+}

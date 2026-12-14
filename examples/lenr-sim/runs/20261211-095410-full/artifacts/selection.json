@@ -1,0 +1,84 @@
+{
+  "metric": "decisive_score",
+  "goal": "max",
+  "baseline": -2.208333333333333,
+  "best": {
+    "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+    "origin": "evolved",
+    "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+    "value": 0.8333333333333334,
+    "full_results": {
+      "decisive_score": 0.8333333333333334,
+      "power": 0.8333333333333334,
+      "false_positive_rate": 0.0,
+      "magnitude_error": 0.10187588595323924,
+      "mean_cost_usd": 7959.166666666667,
+      "mean_days": 30.791666666665567,
+      "failures": 0
+    }
+  },
+  "ranking": [
+    {
+      "title": "Screen-then-confirm telegraph fingerprint on a clean DC drive, with a control-cell placebo veto",
+      "origin": "evolved",
+      "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-screen-then-confirm-telegraph-fingerprin",
+      "value": 0.8333333333333334,
+      "full_results": {
+        "decisive_score": 0.8333333333333334,
+        "power": 0.8333333333333334,
+        "false_positive_rate": 0.0,
+        "magnitude_error": 0.10187588595323924,
+        "mean_cost_usd": 7959.166666666667,
+        "mean_days": 30.791666666665567,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Telegraph-noise fingerprinting: detect the intermittent effect by its on/off switching statistics, not by a mean shift, under randomized high/low power dithering",
+      "origin": "seed",
+      "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-telegraph-noise-fingerprinting-detect-th",
+      "value": 0.6666666666666667,
+      "full_results": {
+        "decisive_score": 0.6666666666666667,
+        "power": 0.875,
+        "false_positive_rate": 0.041666666666666664,
+        "magnitude_error": 0.1654858388308924,
+        "mean_cost_usd": 4909.6875,
+        "mean_days": 25.296874999999133,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Gas-chopped lock-in calorimetry: randomized H2/Ar modulation across a power ladder, with a low-power internal blank and a claim only after a held-out confirmation",
+      "origin": "seed",
+      "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-gas-chopped-lock-in-calorimetry-randomiz-2",
+      "value": 0.625,
+      "full_results": {
+        "decisive_score": 0.625,
+        "power": 0.625,
+        "false_positive_rate": 0.0,
+        "magnitude_error": 0.09973004229066852,
+        "mean_cost_usd": 13275.069444444443,
+        "mean_days": 72.26736111111177,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Isothermal power-compensation servo calorimetry: detecting the threshold source as a step and a bistable limit-cycle in the electrical power needed to hold a temperature setpoint",
+      "origin": "seed",
+      "workspace": "examples/lenr-sim/runs/20261211-095410-full/work/idea-isothermal-power-compensation-servo-calo",
+      "value": 0.4583333333333333,
+      "full_results": {
+        "decisive_score": 0.4583333333333333,
+        "power": 0.4583333333333333,
+        "false_positive_rate": 0.0,
+        "magnitude_error": 0.37519339624496073,
+        "mean_cost_usd": 7832.309027777909,
+        "mean_days": 28.723090277776723,
+        "failures": 0
+      }
+    }
+  ],
+  "evaluated": 4,
+  "stopped": "reached 4 good ideas"
+}
