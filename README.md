@@ -78,7 +78,9 @@ experiments. It found 15 limitations and 8 research directions (novelty 3.5–6)
 [examples/lenr-sim/runs/20261211-095410-full/](examples/lenr-sim/runs/20261211-095410-full/)
 takes the runnable version of that problem through every stage, seeds to meta-review, for
 $18.71. The selected method raised `decisive_score` from −2.21 (MFMP practice) to 0.833 with
-no false claims on the benchmark's nulls, and the meta-reviewer accepted its paper.
+no false claims on the benchmark's nulls, and the meta-reviewer accepted its paper. The whole LENR
+workpackage, with independent re-scoring and a stress test of the result, is analysed in
+[LENR-workpackage-analysis.pdf](examples/lenr-sim/LENR-workpackage-analysis.pdf).
 
 **How to read the results:**
 
