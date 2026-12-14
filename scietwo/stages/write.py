@@ -92,6 +92,7 @@ class PaperReport(BaseModel):
     rounds: list[ReviewRound] = Field(default_factory=list)
     final: Manuscript | None = None
     final_review: Review | None = None
+    earlier: list[Method] = Field(default_factory=list)  # versions a meta-review replaced (Section 3.6)
     accepted_in_loop: bool | None = None  # the in-loop reviewer reached review_accept_score
     done: bool = False
 
@@ -147,6 +148,9 @@ def results_table(problem: Problem, report: PaperReport, run: Run) -> str:
     for r in sel["ranking"]:
         rows.append((r["title"] + (" (selected)" if r["title"] == (sel.get("best") or {}).get("title") else ""),
                      r["full_results"]))
+    for m in report.earlier:
+        if m.title not in {r["title"] for r in sel["ranking"]}:
+            rows.append((m.title + " (earlier version)", m.full_results))
     if report.method.title not in {r["title"] for r in sel["ranking"]}:
         rows.append((report.method.title + " (final, refined)", report.method.full_results))
     metrics = [m.name for m in problem.metrics]
@@ -174,7 +178,7 @@ def ablation_tables(problem: Problem, abl: AblationReport) -> str:
     return "\n\n".join(out) + "\n"
 
 
-def evidence(problem: Problem, report: PaperReport, abl: AblationReport, run: Run) -> str:
+def evidence(problem: Problem, report: PaperReport, abl: AblationReport, run: Run, note: str = "") -> str:
     traces = {t.idea.title: t for t in load_traces(run)}
     limits = (
         "\n".join(f"- {l.title}: {l.description}" for l in LimitationSet.model_validate(run.load("limitations")).limitations)
@@ -198,6 +202,7 @@ def evidence(problem: Problem, report: PaperReport, abl: AblationReport, run: Ru
         f"## Ablation verdict\n{abl.verdict}\n\n{critiques}\n\n"
         f"## Candidate related work (named by the novelty checker; unverified, cite with care)\n"
         + ("\n".join(f"- {r}" for r in related) or "- none")
+        + (f"\n\n{note}" if note else "")
         + f"\n\n## Code diff: baseline -> method\n```diff\n{code_diff(problem.baseline_dir, Path(report.method.workspace), 30_000)}```\n"
     )
 
@@ -247,25 +252,29 @@ def _run_experiment(problem: Problem, ws: Path, run: Run) -> tuple[str | None, M
 
 
 # ---------- the stage ----------
-def _final_method(run: Run) -> tuple[Method, AblationReport]:
-    abl = load_report(run)
+def _final_method(run: Run, ablation: str = "ablation") -> tuple[Method, AblationReport]:
+    abl = load_report(run, ablation)
     if not abl.done or abl.final is None:
         raise EvaluationError("this run has no finished ablation yet; run `scietwo ablate` on it first")
     return abl.final, abl
 
 
-def load_paper(run: Run) -> PaperReport | None:
-    return PaperReport.model_validate(run.load("paper")) if run.has("paper") else None
+def load_paper(run: Run, name: str = "paper") -> PaperReport | None:
+    return PaperReport.model_validate(run.load(name)) if run.has(name) else None
 
 
-def run_write(llm: LLM, coder: Coder, run: Run) -> PaperReport:
+def run_write(llm: LLM, coder: Coder, run: Run, ablation: str = "ablation", name: str = "paper",
+              note: str = "", earlier: list[Method] | None = None) -> PaperReport:
+    """Write up the method of ablation report `ablation`; save as artifact `name` and files in
+    <run>/<name>/. Section 3.6 calls this again for a revised method, with a `note` on how the
+    revision came about and the `earlier` versions it replaced."""
     problem, budgets = run.problem(), run.config().budgets
-    method, abl = _final_method(run)
-    report = load_paper(run) or PaperReport(method=method, attributed=abl.attributed)
+    method, abl = _final_method(run, ablation)
+    report = load_paper(run, name) or PaperReport(method=method, attributed=abl.attributed, earlier=earlier or [])
     if report.done:
         return report
-    save = lambda: run.save("paper", report)  # noqa: E731
-    ev = evidence(problem, report, abl, run)
+    save = lambda: run.save(name, report)  # noqa: E731
+    ev = evidence(problem, report, abl, run, note)
     tables = (results_table(problem, report, run), ablation_tables(problem, abl))
     calls = {"critic": 0, "refine": 0}
 
@@ -299,7 +308,7 @@ def run_write(llm: LLM, coder: Coder, run: Run) -> PaperReport:
         for e in r.experiments:
             if e.done:
                 continue
-            ws = _workspace(run, Path(method.workspace), f"r{k}-{e.request.name}", prefix="rebuttal")
+            ws = _workspace(run, Path(method.workspace), f"r{k}-{e.request.name}", prefix=name.replace("paper", "rebuttal"))
             e.workspace = str(ws)
             save()
             res = _code(coder, run, problem, budgets, ws, _experiment_task(problem, method, e.request), "rebuttal_coder")
@@ -339,12 +348,17 @@ def run_write(llm: LLM, coder: Coder, run: Run) -> PaperReport:
                 == run.config().models.for_role("reviewer"))
     report.done = True
     save()
-    _write_files(run, report, tables)
+    _write_files(run, report, tables, name)
     return report
 
 
-def _write_files(run: Run, report: PaperReport, tables: tuple[str, str]) -> Path:
-    out = run.root / "paper"
+def paper_tables(run: Run, report: PaperReport, ablation: str = "ablation") -> tuple[str, str]:
+    problem = run.problem()
+    return results_table(problem, report, run), ablation_tables(problem, load_report(run, ablation))
+
+
+def _write_files(run: Run, report: PaperReport, tables: tuple[str, str], name: str = "paper") -> Path:
+    out = run.root / name
     out.mkdir(exist_ok=True)
     (out / "paper.md").write_text(render(report.final, *tables))
     parts = ["# Review history\n"]

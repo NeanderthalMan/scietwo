@@ -242,6 +242,45 @@ def cmd_write(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_meta(args: argparse.Namespace) -> int:
+    import anthropic
+
+    from . import coder, llm
+    from .stages.meta import run_meta
+    from .stages.write import load_paper
+
+    run = _open_run(args.run_dir)
+    cfg, problem = run.config(), run.problem()
+    if args.backend:
+        cfg.llm_backend = args.backend
+    try:
+        report = run_meta(llm.make_llm(cfg, run=run), coder.make_coder(cfg), run)
+    except (llm.BackendError, llm.AgentRefused, anthropic.AnthropicError, RuntimeError) as e:
+        raise UserError(
+            f"meta stopped: {str(e).rstrip('.')}. Finished steps are saved; "
+            "run the same command again to continue."
+        ) from e
+    metric = problem.primary_metric.name
+    for r in report.rounds:
+        paper = load_paper(run, r.version.paper)
+        score = paper.final_review.score if paper and paper.final_review else None
+        print(f"round {r.n}: {r.version.paper} ({r.version.method.title}), final review {score}/10")
+        if r.review:
+            why = " ".join(r.review.critique.split())
+            print(f"    meta-review: {r.review.decision.upper()}. {why[:400]}{'…' if len(why) > 400 else ''}")
+        if r.revision:
+            rev = r.revision
+            got = problem.value(rev.measurement.results) if rev.measurement else None
+            ref = problem.value(rev.reference.results) if rev.reference else None
+            print(f"    revised: {rev.idea.title}: {metric} {got} vs {ref} re-run, "
+                  f"{'kept' if rev.kept else 'not kept'}")
+    print(f"\nresult: {report.final.paper} {'accepted' if report.accepted else 'not accepted'} by the meta-reviewer")
+    print(f"method: {report.final.method.title}\ncode:   {report.final.method.workspace}")
+    print(f"paper:  {run.root / 'final' / 'paper.md'}")
+    print(f"\nspend so far: ${run.spend_usd():.2f}")
+    return 0
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     run = _open_run(args.run_dir)
     print(f"run:       {run.root}")
@@ -261,6 +300,11 @@ def cmd_show(args: argparse.Namespace) -> int:
         rep = run.load("paper")
         final = rep.get("final_review")
         print(f"paper:     {'final review ' + str(final['score']) + '/10' if rep['done'] and final else 'in progress'}")
+    if run.has("meta"):
+        rep = run.load("meta")
+        state = (f"{rep['final']['paper']}, {'accepted' if rep['accepted'] else 'not accepted'}"
+                 if rep["done"] else "in progress")
+        print(f"meta:      {state}")
     print(f"spend:     ${run.spend_usd():.2f} of ${run.config().budgets.run_budget_usd:.2f}")
     return 0
 
@@ -307,6 +351,11 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--backend", choices=["claude-code", "api"], default=None,
                    help="override the run config's llm_backend (the coder is always Claude Code)")
     w.set_defaults(func=cmd_write)
+    mt = sub.add_parser("meta", help="meta-review the paper; refine the method from it at most once")
+    mt.add_argument("run_dir", type=Path)
+    mt.add_argument("--backend", choices=["claude-code", "api"], default=None,
+                    help="override the run config's llm_backend (the coder is always Claude Code)")
+    mt.set_defaults(func=cmd_meta)
     sh = sub.add_parser("show", help="summarise a run")
     sh.add_argument("run_dir", type=Path)
     sh.set_defaults(func=cmd_show)
