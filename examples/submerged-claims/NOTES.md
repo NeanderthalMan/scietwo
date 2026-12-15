@@ -8,3 +8,11 @@ Background on Atlantica checked 2026-12-14 from press reports only; no peer-revi
 - https://greekreporter.com/2025/09/10/lost-atlantis-spain-coast/ (damaged / displaced walls)
 - https://www.iflscience.com/editors-blog/mysterious-waterlogged-structures-spark-claims-of-atlantis-discovery/
 - https://southseriesfest.com/en/atlantica-the-south-faces-the-mysteries-of-a-submerged-empire/
+
+The run first merged in PR #13 (20261214-211435) was given a wrong premise: that a structure
+now at ~20 m could not have been on dry land at ~11 ka without subsidence. Sea level then was
+roughly 50-60 m below present (Lambeck et al. 2014), so such a structure would have been dry.
+The problem was corrected and the run replaced by 20261214-213146.
+
+A readable write-up of all three archaeology runs, with references checked by hand:
+[../sunken-coastlines/drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
