@@ -1,0 +1,68 @@
+name: A cheap, reproducible protocol to test claims of submerged ruins (Atlantica
+  first)
+statement: 'Popular claims of submerged ruins are rarely confirmed or refuted. The
+  field mostly ignores them, which leaves speculation to fill the gap and gives no
+  measured false-positive rate for "site-like" seabed features. That is itself a form
+  of the survivorship bias that keeps drowned coastal archaeology thin: an untested
+  claim neither adds to the record nor teaches anyone what natural features look like.
+  Design a low-cost, reproducible, pre-registered protocol that any qualified team
+  could apply to a claimed submerged site and that ends in a clear verdict (anthropogenic,
+  natural, or undetermined with stated reasons), with the claimant able to agree the
+  pass/fail criteria in advance. Apply it first, on paper, to Michael Donnellan''s
+  Atlantica claim: stone structures ("walls" in concentric arrangement, one described
+  as damaged and two as displaced) on the Salmedina shoal off Cadiz, southern Spain,
+  presented in the documentary Atlantica (Ingenio Films with Merlin Burrows, from
+  about a decade of work and 200+ dives) as possibly over 11,000 years old and linked
+  to Plato''s Atlantis. A good protocol must be able to come out in the claimant''s
+  favour, and must also say what result would refute the claim.
+
+  '
+sota: 'There is no standard protocol. Past contested cases were argued for decades
+  with no agreed test: Yonaguni (Japan; natural jointed sandstone vs worked stone),
+  the Bimini Road (Bahamas; beachrock vs pavement, argued with radiocarbon on the
+  stones), the Cuban "underwater city" sonar images (never followed up), the Gulf
+  of Khambhat claims (India; dredged objects without stratigraphic context). Accepted
+  submerged sites (Pavlopetri, Atlit Yam, Bouldnor Cliff) were confirmed by excavation,
+  in-context artefacts, stratigraphy and dating on associated organic material. Methods
+  available: public multibeam bathymetry and backscatter (EMODnet; Spanish IEO/IHM
+  surveys), sub-bottom profiling, photogrammetry of dives, petrography and tool-mark
+  analysis of stone, geological mapping of local bedrock and beachrock, cosmogenic
+  / OSL / radiocarbon dating of associated sediments and encrustations, and relative
+  sea-level curves (GIA plus local tectonics). Facts about this case: published reports
+  have not been peer-reviewed; they disagree on depth (about 20 m vs exposed at low
+  tide) and on exact location (Salmedina island/shoal vs "two miles off Cadiz"). The
+  Gulf of Cadiz has natural tabular rock outcrops and beachrock, active tectonics
+  and historic tsunamis (e.g. 1755), and Roman and later coastal structures are known
+  along this coast (the reported Roman lighthouse near Chipiona is one candidate alternative).
+  Eustatic sea level at ~11 ka was roughly 40-60 m below present, so a structure now
+  at about 20 m or less would not have been on dry land then without local subsidence;
+  the protocol must handle that test explicitly rather than assume an answer.
+
+  '
+baseline_dir: /home/neadamthal/neadamthal.projects/scietwo/.claude/worktrees/sunken-coastlines-4b2/examples/submerged-claims
+subset_cmd: python -c "raise SystemExit('seeds-only problem, no runnable benchmark')"
+full_cmd: python -c "raise SystemExit('seeds-only problem, no runnable benchmark')"
+results_file: results.json
+metrics:
+- name: claims_resolved_with_agreed_verdict
+  goal: max
+  primary: true
+- name: cost_per_claim_usd
+  goal: min
+  primary: false
+- name: measured_false_positive_rate_known
+  goal: max
+  primary: false
+rules:
+- Every test in the protocol must name the result that would favour the claim AND
+  the one that would refute it, fixed in advance.
+- The protocol must be fair to the claimant (agreed criteria, open data, independent
+  analysts) and must not presume the answer either way.
+- Do not treat Atlantis or any unverified claim as established; do not dismiss it
+  without a test either.
+- Work within the UNESCO 2001 Convention and Spanish heritage law; no destructive
+  sampling without permits.
+- Prefer cheap steps first (public data, existing imagery, desk geology) and say at
+  which step a claim can already be resolved.
+context_files: []
+protected_files: []
