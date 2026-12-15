@@ -1,0 +1,181 @@
+{
+ "seeds": "900000..901599",
+ "n": 1600,
+ "wrong": {
+  "k": 32,
+  "n": 1600,
+  "rate": 0.02,
+  "ci95": [
+   0.0137,
+   0.0281
+  ]
+ },
+ "correct": {
+  "k": 1221,
+  "n": 1600,
+  "rate": 0.7631,
+  "ci95": [
+   0.7415,
+   0.7838
+  ]
+ },
+ "undetermined": {
+  "k": 347,
+  "n": 1600,
+  "rate": 0.2169,
+  "ci95": [
+   0.1969,
+   0.2379
+  ]
+ },
+ "false_refute_of_ancient": {
+  "k": 8,
+  "n": 400,
+  "rate": 0.02,
+  "ci95": [
+   0.0087,
+   0.039
+  ]
+ },
+ "false_uphold_of_non_ancient": {
+  "k": 8,
+  "n": 1200,
+  "rate": 0.0067,
+  "ci95": [
+   0.0029,
+   0.0131
+  ]
+ },
+ "ancient_upheld": {
+  "k": 307,
+  "n": 400,
+  "rate": 0.7675,
+  "ci95": [
+   0.723,
+   0.808
+  ]
+ },
+ "mean_cost_usd": 33691,
+ "by_origin": {
+  "ancient": {
+   "n": 400,
+   "wrong": {
+    "k": 8,
+    "n": 400,
+    "rate": 0.02,
+    "ci95": [
+     0.0087,
+     0.039
+    ]
+   },
+   "verdicts": {
+    "ancient_built": 307,
+    "undetermined": 85,
+    "recent_built": 8
+   }
+  },
+  "bedrock": {
+   "n": 300,
+   "wrong": {
+    "k": 5,
+    "n": 300,
+    "rate": 0.0167,
+    "ci95": [
+     0.0054,
+     0.0385
+    ]
+   },
+   "verdicts": {
+    "natural": 277,
+    "undetermined": 18,
+    "ancient_built": 2,
+    "recent_built": 3
+   }
+  },
+  "boulders": {
+   "n": 200,
+   "wrong": {
+    "k": 4,
+    "n": 200,
+    "rate": 0.02,
+    "ci95": [
+     0.0055,
+     0.0504
+    ]
+   },
+   "verdicts": {
+    "natural": 122,
+    "undetermined": 74,
+    "recent_built": 4
+   }
+  },
+  "concretion": {
+   "n": 200,
+   "wrong": {
+    "k": 11,
+    "n": 200,
+    "rate": 0.055,
+    "ci95": [
+     0.0278,
+     0.0963
+    ]
+   },
+   "verdicts": {
+    "undetermined": 38,
+    "natural": 151,
+    "ancient_built": 5,
+    "recent_built": 6
+   }
+  },
+  "corral": {
+   "n": 100,
+   "wrong": {
+    "k": 0,
+    "n": 100,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0362
+    ]
+   },
+   "verdicts": {
+    "recent_built": 85,
+    "undetermined": 15
+   }
+  },
+  "modern": {
+   "n": 200,
+   "wrong": {
+    "k": 3,
+    "n": 200,
+    "rate": 0.015,
+    "ci95": [
+     0.0031,
+     0.0432
+    ]
+   },
+   "verdicts": {
+    "recent_built": 173,
+    "undetermined": 24,
+    "natural": 3
+   }
+  },
+  "roman": {
+   "n": 200,
+   "wrong": {
+    "k": 1,
+    "n": 200,
+    "rate": 0.005,
+    "ci95": [
+     0.0001,
+     0.0275
+    ]
+   },
+   "verdicts": {
+    "undetermined": 93,
+    "recent_built": 106,
+    "ancient_built": 1
+   }
+  }
+ }
+}

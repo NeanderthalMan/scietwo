@@ -1,0 +1,98 @@
+{
+ "A_controls_needed": {
+  "misses_0": 29,
+  "misses_1": 46,
+  "misses_2": 61,
+  "misses_3": 76,
+  "lower_bound_10_of_10": 0.741,
+  "lower_bound_9_of_10": 0.606
+ },
+ "B_step1a_false_refutation": {
+  "intertidal": {
+   "s=0.08 run=indep": 0.0268,
+   "s=0.08 run=2.0": 0.0508,
+   "s=0.08 run=3.0": 0.0626,
+   "s=0.15 run=indep": 0.024,
+   "s=0.15 run=2.0": 0.0603,
+   "s=0.15 run=3.0": 0.0855,
+   "s=0.25 run=indep": 0.034,
+   "s=0.25 run=2.0": 0.0765,
+   "s=0.25 run=3.0": 0.1206,
+   "true s=0.15 run=2, analyst assumes s=0.08": 0.0884,
+   "s=0.15 run=2, threshold 100": 0.0285
+  },
+  "8 m": {
+   "s=0.08 run=indep": 0.039,
+   "s=0.08 run=2.0": 0.0459,
+   "s=0.08 run=3.0": 0.0551,
+   "s=0.15 run=indep": 0.0403,
+   "s=0.15 run=2.0": 0.0519,
+   "s=0.15 run=3.0": 0.0649,
+   "s=0.25 run=indep": 0.0408,
+   "s=0.25 run=2.0": 0.0527,
+   "s=0.25 run=3.0": 0.0728,
+   "true s=0.15 run=2, analyst assumes s=0.08": 0.066,
+   "s=0.15 run=2, threshold 100": 0.0106
+  }
+ },
+ "C_multiplicity": {
+  "per-wall-per-route 0.005": {
+   "1 walls x 2 routes": 0.01,
+   "3 walls x 2 routes": 0.03,
+   "5 walls x 2 routes": 0.049
+  },
+  "per-wall-per-route 0.01": {
+   "1 walls x 2 routes": 0.02,
+   "3 walls x 2 routes": 0.059,
+   "5 walls x 2 routes": 0.096
+  },
+  "per-wall-per-route 0.02": {
+   "1 walls x 2 routes": 0.04,
+   "3 walls x 2 routes": 0.114,
+   "5 walls x 2 routes": 0.183
+  }
+ },
+ "D_step1b_shared_error": {
+  "P(>50% move), errors independent per block": 0.0219,
+  "P(>50% move), one shared equation error": 0.2463,
+  "sd of moved fraction, independent": 0.128,
+  "sd of moved fraction, shared": 0.37,
+  "note": "with a shared error the fraction is nearly all-or-nothing; a per-block binomial treatment understates how often the whole wall is called mobile by a biased equation"
+ },
+ "E_agreement": {
+  "kappa: items for lower bound >= 0.6 if observed agreement 90%, chance 50%": 25,
+  "kappa: items for lower bound >= 0.6 if observed agreement 85%, chance 50%": 139,
+  "ICC: blocks for lower bound >= 0.75 if observed ICC 0.9 (two analysts)": 13
+ },
+ "F_parade": {
+  "6 built + 6 natural foils: SE of one rater's d' at d'=1": 0.76,
+  "6 + 6, six raters pooled: SE of mean d'": 0.31,
+  "12 built + 12 natural foils: SE of one rater's d' at d'=1": 0.54,
+  "12 + 12, six raters pooled: SE of mean d'": 0.22,
+  "24 built + 24 natural foils: SE of one rater's d' at d'=1": 0.38,
+  "24 + 24, six raters pooled: SE of mean d'": 0.15,
+  "48 built + 48 natural foils: SE of one rater's d' at d'=1": 0.27,
+  "48 + 48, six raters pooled: SE of mean d'": 0.11
+ },
+ "G_verdict_ppv": {
+  "sensitivity": 0.7675,
+  "false_uphold_rate": 0.0067,
+  "false_uphold_upper95": 0.0131,
+  "prior 0.25": {
+   "P(truly ancient | verdict ancient)": 0.974,
+   "at the upper-bound false-uphold rate": 0.951
+  },
+  "prior 0.05": {
+   "P(truly ancient | verdict ancient)": 0.858,
+   "at the upper-bound false-uphold rate": 0.755
+  },
+  "prior 0.01": {
+   "P(truly ancient | verdict ancient)": 0.536,
+   "at the upper-bound false-uphold rate": 0.372
+  },
+  "prior 0.001": {
+   "P(truly ancient | verdict ancient)": 0.103,
+   "at the upper-bound false-uphold rate": 0.055
+  }
+ }
+}
