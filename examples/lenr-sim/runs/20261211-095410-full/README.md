@@ -6,7 +6,7 @@ The benchmark is a simulated MFMP-style Celani-wire lab ([../../NOTES.md](../../
 
 **Result:** the run's score rose from **−2.21** for the MFMP-practice baseline to **0.833** for the selected method, and the meta-reviewer accepted the paper.
 
-An analysis of the whole LENR workpackage (the seeds run, this simulator and this run) is in [../../LENR-workpackage-analysis.pdf](../../LENR-workpackage-analysis.pdf). It re-scores every solver independently, and it adds two findings. First, the telegraph seed solver is clock-seeded, so its recorded 0.667 was one draw; over 20 draws it averages 0.82. Second, the evolved designs rely on the trigger range stated in `NOTES.md`.
+An analysis of the whole LENR workpackage (the seeds run, this simulator and this run) is in [../../LENR-workpackage-analysis.pdf](../../LENR-workpackage-analysis.pdf); it opens with a plain-language summary. Its technical part re-scores every solver independently, and it adds two findings. First, the telegraph seed solver is clock-seeded, so its recorded 0.667 was one draw; over 20 draws it averages 0.82. Second, the evolved designs rely on the trigger range stated in `NOTES.md`.
 
 | | decisive_score | power | FPR | magnitude error | cost / scenario | days |
 |---|---|---|---|---|---|---|
