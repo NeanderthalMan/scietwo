@@ -117,6 +117,14 @@ class Scenario:
             kind = r.choices(["1755", "storm", "old"], [0.45, 0.35, 0.2])[0]
             self.age = {"1755": NOW - 1755, "storm": r.uniform(15, 120), "old": r.uniform(2000, 3000)}[kind]
             self.mobile = kind == "storm"
+        # Share of blocks that a diver reads as bonded to the rock floor. Natural rock: joint-bounded
+        # blocks. Placed blocks: cemented to the floor by beachrock or marine carbonate, more so the
+        # older they are. The ranges overlap: "attached or placed?" is what real disputes argue.
+        self.joint_frac = {"bedrock": r.uniform(0.3, 0.8), "concretion": r.uniform(0.1, 0.6)}.get(origin, 0.0)
+        self.cement_frac = {"ancient": r.uniform(0.05, 0.4), "roman": r.uniform(0.0, 0.15)}.get(origin, 0.0)
+        # Site-specific scour and burial history distort pedestal heights; local calibration on
+        # known-age blocks elsewhere does not see it.
+        self.ped_distort = math.exp(r.gauss(0, 0.35))
         self.n_blocks = r.randint(8, 18)
         self.n_displaced = r.randint(2, 4)
         self.blocks = [self._block(r) for _ in range(self.n_blocks)]
@@ -136,7 +144,8 @@ class Scenario:
 
     def _block(self, r: random.Random) -> dict:
         o = self.origin
-        joint = (o == "bedrock" and r.random() < 0.7) or (o == "concretion" and r.random() < 0.5)
+        joint = o in ("bedrock", "concretion") and r.random() < self.joint_frac
+        cemented = r.random() < self.cement_frac
         if o == "concretion":
             u = 25.0 if joint else self.u_storm * r.uniform(1.2, 3.0)  # dense, partly rooted
         elif o in ("ancient", "roman"):
@@ -154,7 +163,7 @@ class Scenario:
         else:  # 1755 boulders: moved by 1755, survived storms since
             u = r.uniform(max(self.u_storm, 0.5 * self.u_1755), self.u_1755)
         a = _ln(r, 1.2, 0.35)
-        return {"u_crit": u, "joint": joint, "a": a, "b": a * r.uniform(0.5, 0.9),
+        return {"u_crit": u, "joint": joint, "cemented": cemented, "a": a, "b": a * r.uniform(0.5, 0.9),
                 "c": a * r.uniform(0.2, 0.5), "rel": r.uniform(0.75, 1.3)}
 
 
@@ -254,7 +263,7 @@ class Site:
         out = []
         for i, b in enumerate(self.sc.blocks):
             f = lambda v: round(v * math.exp(self.r.gauss(0, noise)), 3)
-            contact = "joint_bounded" if b["joint"] else (
+            contact = "joint_bounded" if b["joint"] or b["cemented"] else (
                 "interlocked" if self.sc.origin in ("ancient", "roman", "corral") and self.r.random() < 0.5
                 else "free")
             if b["joint"] and self.r.random() < 0.15:
@@ -346,7 +355,7 @@ class Site:
                 out.append(None)  # attached to bedrock: no pedestal to measure
                 continue
             y = self.r.uniform(300, 5000) if years is None else years  # loose bedrock fragment
-            h = sc.wear * y * b["rel"] + self.r.gauss(0, 10)
+            h = sc.wear * y * b["rel"] * sc.ped_distort + self.r.gauss(0, 10)
             out.append(round(max(h, 0.0), 1))
         return {"pedestal_mm": out}
 

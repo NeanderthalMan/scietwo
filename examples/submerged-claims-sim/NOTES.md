@@ -62,6 +62,8 @@ Nuisances, drawn per scenario:
 | burial during the sea-level rise | 35% of deep/shallow ancient sites: they did not have to survive breaker-zone passage | burial can shield a site |
 | wear rate | local pedestal wear rate log-uniform in the nominal range for the depth | pedestal clock needs calibration |
 | sand cover | each image misses an existing feature 8% of the time | non-detection is not absence |
+| attached or placed? | the share of blocks a diver reads as bonded to the floor: bedrock 0.3–0.8 (joint-bounded), concretion 0.1–0.6, ancient 0.05–0.4 (cemented by beachrock or carbonate), Roman 0–0.15 | the classic dispute (Yonaguni): attachment alone does not settle it |
+| scour and burial history | pedestal heights at the site are scaled by exp(N(0, 0.35)), which local calibration on known-age blocks does not see | the pedestal clock is site-specific |
 
 ## The tests (cost; what they return)
 
@@ -98,13 +100,20 @@ one: the protocol has to be fair both ways. Doing nothing (always undetermined) 
 
 ## Sanity check
 
-The baseline (one unblinded expert look plus a crust date) scores −1.36 on the full set. It never
+The baseline (one unblinded expert look plus a crust date) scores −1.67 on the full set. It never
 upholds a non-ancient site, but it refutes every real ancient one, because the crust is young
-whatever the age of the structure. A rough hand-written staged protocol scored −0.02 on the full
-set at ~US$28k per site. It used records, archive, survey, lab sample, contact, bedding, refit,
-validated hydro and calibrated pedestal. It was wrong on 14% of sites: mostly ancient intertidal
-sites wrongly refuted because sand hid them in two images that should have shown them. So the
-benchmark rewards care and has headroom. That design is deliberately not in the repo.
+whatever the age of the structure. A rough hand-written staged protocol scored −0.43 on the full
+set at ~US$32k per site. It used records, archive, survey, lab sample, contact, bedding, refit,
+validated hydro and calibrated pedestal. It was wrong on 22% of sites, mostly ancient sites wrongly
+refuted: sand hid them in two images that should have shown them, or scour made their pedestals
+look young. So the benchmark rewards care and has headroom. That design is deliberately not in
+the repo.
+
+**A first loop run was discarded.** Before the "attached or placed?" and "scour and burial"
+nuisances were added, a diver survey alone separated natural rock from placed blocks perfectly,
+because no placed block was ever read as bonded to the floor. The run's winner (0.83) relied on
+that and fell to −0.80 once it was fixed. Its coding agent had also read `sim.py` to copy the
+model's exact probabilities. The problem now forbids that explicitly.
 
 ## Not modelled
 
