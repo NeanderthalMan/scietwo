@@ -1,0 +1,233 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "method": {
+        "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+        "idea": {
+          "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+          "hypothesis": "Estimating the deep/shallow occupation ratio as (artefacts/bones in C) \u00f7 (artefacts/bones in A) should raise survey_score above -0.98 and cut median |log error| below 0.80. Pleistocene bones come up on the same trawl path, so they share effort and VMS error, fleet reporting, depletion and, most importantly, Holocene burial with the artefacts. Those nuisance factors then cancel in the ratio of ratios, and verification purchases only need to estimate category proportions, not absolute detection.",
+          "method": "1) Treat each band's report stream as a mixture of three categories: artefact, Pleistocene bone and natural stone. Buy verification of a random sample of reports, stratified by band (A, C) and by fleet, with about 2/3 of the verification budget going to band C because its counts are small. Fit a Dirichlet-multinomial for the category proportions p_art,b and p_bone,b in each band b, with a weak Jeffreys prior. Exclude non-reporting fleets automatically, since they add no reports to either category.\n2) Tracer estimator: R = (N_b,C \u00b7 p_art,C / (N_b,C \u00b7 p_bone,C)) \u00f7 (same for A) = (p_art,C/p_bone,C) / (p_art,A/p_bone,A). Total report counts N drop out, so effort, reporting rate, depletion and burial all cancel to first order. To keep the estimate from simply copying the bone gradient, multiply by a bone-density ratio correction D_bone = bone density C / bone density A. Estimate D_bone from a small budget of sediment cores in each band (count bone fragments per core, Poisson-gamma). Use the cores to check that bones and artefacts sit in the same buried horizon: record whether the core finds lie under the sand. If the core data reject co-burial, fall back to multiplying by the core-measured burial fraction.\n3) Mislocation: use only cells at least one cell away from the A/B and B/C boundaries, because the tracer ratio is local. Recompute N on the trimmed cells.\n4) Uncertainty: run a parametric bootstrap over the Dirichlet-multinomial proportions, the core Poisson-gamma rates for D_bone and a negative-binomial overdispersion of N fitted from year-to-year variance. This gives a posterior for log R, and 90% intervals come from its quantiles.\n5) Payoff-optimal decision: calling has positive expected value only when P(correct) > 0.8, because a right call gains 1 and a wrong call loses 4. Call 'deep emptier' if P(R < 0.5) > 0.8, call 'not emptier' if P(R \u2265 0.5) > 0.8, and otherwise return undetermined.\n6) Sequential purchasing: verify in batches of about 20 reports. After each batch, stop if the posterior is already decisive (P > 0.8 either way), or if the expected change in decision value from the next batch is smaller than its cost. Check every request against the remaining budget before sending it.",
+          "addresses": [
+            "No correction for fishing effort",
+            "Ignores differences in how much each fleet reports",
+            "Does not count buried artefacts (Holocene sand in the deep band)",
+            "Assumes finds per year stay constant (no depletion)",
+            "False positives (natural stones, Pleistocene bones) are counted as artefacts",
+            "Reports logged in the wrong cell are not accounted for",
+            "Fixed 0.5 cutoff makes the call ignore uncertainty, and it never answers 'undetermined'",
+            "Intervals are badly calibrated",
+            "Budget unused: diagnostic purchases are never made"
+          ],
+          "risks": "Bone density may genuinely differ between the bands, for example because of Pleistocene landscape gradients, and the cores may estimate that difference too noisily to correct for it. Bones and artefacts may have different catchability or be reported at different rates, for instance if fishers keep bones more often, which would leave fleet-specific bias that does not cancel. If the deep band yields few bones, the bone denominator becomes unstable and the method will often return undetermined. Verification may not separate bones from stones as cleanly as the method assumes. Spending on verification and cores lowers the net score if the posterior seldom becomes decisive."
+        },
+        "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-pleistocene-bones-as-an-internal-tracer-",
+        "full_results": {
+          "survey_score": 0.45427083333333335,
+          "correct_rate": 0.625,
+          "wrong_rate": 0.041666666666666664,
+          "undetermined_rate": 0.3333333333333333,
+          "ratio_log_error": 0.4944532189572227,
+          "ci_coverage": 0.9375,
+          "mean_cost_usd": 812.5,
+          "failures": 0
+        }
+      },
+      "reference": {
+        "ok": true,
+        "results": {
+          "survey_score": 0.45427083333333335,
+          "correct_rate": 0.625,
+          "wrong_rate": 0.041666666666666664,
+          "undetermined_rate": 0.3333333333333333,
+          "ratio_log_error": 0.4944532189572227,
+          "ci_coverage": 0.9375,
+          "mean_cost_usd": 812.5,
+          "failures": 0
+        },
+        "returncode": 0,
+        "seconds": 7.37,
+        "log_tail": "{\"survey_score\": 0.45427083333333335, \"correct_rate\": 0.625, \"wrong_rate\": 0.041666666666666664, \"undetermined_rate\": 0.3333333333333333, \"ratio_log_error\": 0.4944532189572227, \"ci_coverage\": 0.9375, \"mean_cost_usd\": 812.5, \"failures\": 0}\n",
+        "restored": []
+      },
+      "core_mechanism": "Bones reported on the same trawl path are used as an internal tracer: the band's verified-genuine artefact reports are divided by its bone reports, and R = (G_C/B_C)/(G_A/B_A). Effort, VMS error, reporting rate, depletion and burial then cancel without being modelled. The generic parts are verification of the genuine share, the Bayesian bootstrap posterior, the D_bone prior widening, and the P>0.8 call-or-abstain rule with value-of-information stopping.",
+      "ablations": [
+        {
+          "plan": {
+            "name": "no-bone-tracer-area",
+            "component": "Core mechanism: dividing by bone reports (the ratio-of-ratios) and the D_bone factor that only exists to correct it",
+            "change": "In _draws, replace g[b] = (p*art)/bone with g[b] = (p*art)/area_b, where area_b is the summed area_km2 of the band's cells. Drop the d_bone multiplication (R = g_C/g_A). Keep everything else unchanged: verification batches and the Beta on the genuine share, overdispersed count draws, the VOI stopping rule, the P>0.8 decision with undetermined, and the quantile CI.",
+            "question": "With all generic machinery kept, does removing the bone denominator collapse the gain? If the score stays near 0.45, the gain comes from verification plus the abstain rule, not from the tracer."
+          },
+          "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/ablation-r1-no-bone-tracer-area",
+          "coder_summary": "I made the ablation in `solver.py` and nothing else. Both benchmark runs worked, with 0 failures.\n\n**The change** (in `_draws` and `Surveyor.__init__`):\n- `g[b] = (p*art)/bone` is now `g[b] = (p*art)/self.area[b]`. `self.area[b]` is the summed `area_km2` of that band's cells, set up in `__init__`.\n- I removed the bone-count draw and the `d_bone` multiplication, so `R = g_C/g_A`.\n- Everything else is unchanged: the verification batches, the Beta on the genuine share, the overdispersed artefact-count draws, the stopping rule, the P>0.8 decision with undetermined, and the quantile interval.\n\n**Results from the ablated version**\n\n| run | survey_score | correct | wrong | undetermined | median \\|log error\\| | CI coverage | mean cost | failures |\n|---|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | -0.755 | 0.583 | 0.333 | 0.083 | 1.78 | 0.42 | $1063 | 0 |\n| `python bench.py` (full) | -0.796 | 0.625 | 0.354 | 0.021 | 1.63 | 0.40 | $868 | 0 |\n\nFor comparison, the baseline scored -0.98 on the full set (median log error 0.80, coverage 0.31) and -1.08 on the subset. I don't have the full bone-tracer version's numbers in this directory, so you'll need those from its own run to see what the bone ratio adds.\n\nWithout the bone ratio, the score still beats the baseline, but the ratio estimate is much worse: median log error is about double the baseline's. Not correcting for effort, burial or reporting leaves the posterior narrow but off-target. It rarely returns undetermined (2%) and calls wrong 35% of the time.\n\n**Departures from the idea as written:**\n- Removing the bone draw also shifts the solver's fixed random stream. That can't be avoided once the draw is gone.\n- `self.bone` and the `LOG_DBONE_SD` constant are still defined but no longer used. I left them so the change stays minimal.\n\n`results.json` holds the full-run numbers, and `python bench.py` works from a clean start.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "survey_score": -0.7960083333333334,
+              "correct_rate": 0.625,
+              "wrong_rate": 0.3541666666666667,
+              "undetermined_rate": 0.020833333333333332,
+              "ratio_log_error": 1.63042621474455,
+              "ci_coverage": 0.3958333333333333,
+              "mean_cost_usd": 868.3333333333334,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 5.61,
+            "log_tail": "{\"survey_score\": -0.7960083333333334, \"correct_rate\": 0.625, \"wrong_rate\": 0.3541666666666667, \"undetermined_rate\": 0.020833333333333332, \"ratio_log_error\": 1.63042621474455, \"ci_coverage\": 0.3958333333333333, \"mean_cost_usd\": 868.3333333333334, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "effort-instead-of-bones",
+            "component": "Core mechanism: bones as the normaliser, replaced by the obvious direct effort correction",
+            "change": "In _draws, replace g[b] = (p*art)/bone with g[b] = (p*art)/E_b, where E_b = sum over the band's cells and all fleets of vms_effort_h_per_yr * history_years * swept_km2_per_h. Drop d_bone. Add no fleet-reporting or burial correction. Everything else is identical.",
+            "question": "Does the bone tracer beat a simple VMS effort correction? This separates the benefit of cancelling reporting, burial and depletion through bones from the benefit of just correcting for effort."
+          },
+          "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/ablation-r1-effort-instead-of-bones",
+          "coder_summary": "I made the ablation, and on the full benchmark it scores \u22120.88. That is a little better than the \u22120.98 baseline, but its log error is much worse. I didn't re-run the bone-tracer version, so I have no score of its own to compare against here.\n\n**What changed:** only `solver.py`.\n- **In `__init__`:** it now works out each band's swept area once, `E_b` = the band's cells \u00d7 all fleets \u00d7 `vms_effort_h_per_yr` \u00d7 `history_years` \u00d7 `swept_km2_per_h`.\n- **In `_draws`:** `g[b] = (p*art)/bone` is now `g[b] = (p*art)/E_b`, and the `d_bone` factor is gone. There is no correction for fleet reporting or burial.\n\nVerification, sequential buying, bootstrap and the decision rule are untouched.\n\n**What I ran:** `python bench.py --subset`, then the full `python bench.py`. The full run is the last one, so `results.json` holds its numbers.\n\n| Metric | Baseline (full) | Ablation (full) | Ablation (subset) |\n|---|---|---|---|\n| survey_score | \u22120.98 | \u22120.879 | \u22120.755 |\n| correct rate | 0.60 | 0.625 | 0.583 |\n| wrong rate | 0.40 | 0.375 | 0.333 |\n| undetermined rate | \u2014 | 0 | 0.083 |\n| median \\|log error\\| | 0.80 | 1.69 | 1.74 |\n| interval coverage | 0.31 | 0.40 | 0.50 |\n| mean cost (USD) | 0 | 732 | 930 |\n| failures | \u2014 | 0 | 0 |\n\nThe subset baseline is \u22121.08.\n\nThe ratio estimate gets much worse once bones are replaced by VMS effort. That fits the idea's claim: dividing by effort leaves reporting rate, burial and depletion bias in place, and the bones cancelled them.\n\n**Where this departs from the idea as written:** the bone count no longer enters the estimate. Its per-year counts and overdispersion are still worked out in `__init__` but go unused. Because the bone draw was removed from `_draws`, the random draws now come in a slightly different order than before; nothing else is affected. The module docstring still describes the bone-tracer version.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "survey_score": -0.8786583333333333,
+              "correct_rate": 0.625,
+              "wrong_rate": 0.375,
+              "undetermined_rate": 0.0,
+              "ratio_log_error": 1.692147399157851,
+              "ci_coverage": 0.3958333333333333,
+              "mean_cost_usd": 731.6666666666666,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 4.88,
+            "log_tail": "{\"survey_score\": -0.8786583333333333, \"correct_rate\": 0.625, \"wrong_rate\": 0.375, \"undetermined_rate\": 0.0, \"ratio_log_error\": 1.692147399157851, \"ci_coverage\": 0.3958333333333333, \"mean_cost_usd\": 731.6666666666666, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "no-verification",
+            "component": "Verification purchases and the composition model of the genuine artefact share",
+            "change": "Make next_action return None immediately, so nothing is bought. In _draws, fix p = 1 for both bands, so all artefact reports count as genuine. The bone tracer, D_bone prior, overdispersion and P>0.8 decision rule are unchanged.",
+            "question": "How much of the gain comes from the free bone-ratio estimator alone, and how much from the paid verification of false or later-period reports? This also tests whether the $812 mean spend pays for itself."
+          },
+          "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/ablation-r1-no-verification",
+          "coder_summary": "I made the ablation and the benchmark runs cleanly. On the full set the ablated version scores \u22120.31, still above the \u22120.98 baseline, with no failures and nothing spent.\n\n**What changed:** only `solver.py`, in two lines:\n- `next_action` now returns `None` straight away, so no verifications are bought. The old purchasing code is still in the file but never runs.\n- In `_draws`, the artefact share is fixed at `p = 1.0` for both bands, so every artefact report counts as genuine. Before, it was drawn from a Beta distribution fitted to the verification results.\n\nThe bone tracer, the D_bone prior, the overdispersion model and the P > 0.8 decision rule are unchanged.\n\n**What I ran:** `python bench.py --subset`, then `python bench.py`. The full run leaves `results.json` in place, and the code runs from a clean start.\n\n| Metric | Subset | Full set |\n|---|---|---|\n| survey_score | 0.00 | \u22120.31 |\n| correct_rate | 0.67 | 0.44 |\n| wrong_rate | 0.17 | 0.19 |\n| undetermined_rate | 0.17 | 0.38 |\n| median \\|log error\\| | 0.99 | 0.58 |\n| interval coverage | 0.58 | 0.73 |\n| mean_cost_usd | 0 | 0 |\n| failures | 0 | 0 |\n\nI didn't rerun the full method before this change, so I can't give its numbers here. To see what verification adds, compare this run with the full method's own results.\n\n**Departures from the idea as written:** none beyond the requested change. One side effect: dropping the Beta draw changes the sequence of random numbers the rest of the sampling sees, so results can differ slightly from the full method for that reason alone.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "survey_score": -0.3125,
+              "correct_rate": 0.4375,
+              "wrong_rate": 0.1875,
+              "undetermined_rate": 0.375,
+              "ratio_log_error": 0.5793076297593145,
+              "ci_coverage": 0.7291666666666666,
+              "mean_cost_usd": 0.0,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 3.51,
+            "log_tail": "{\"survey_score\": -0.3125, \"correct_rate\": 0.4375, \"wrong_rate\": 0.1875, \"undetermined_rate\": 0.375, \"ratio_log_error\": 0.5793076297593145, \"ci_coverage\": 0.7291666666666666, \"mean_cost_usd\": 0.0, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "always-call",
+            "component": "Generic payoff-optimal abstention (the P>0.8 threshold with an undetermined option)",
+            "change": "In conclude, set call = 'deep_sparse' if the posterior median < 0.5, else 'no_deficit'. Never return undetermined. Keep the same purchasing, and keep the stopping rule's internal use of P_DECIDE so the spend stays the same. Estimator and CI are unchanged.",
+            "question": "With the tracer estimator kept, how much of the jump from -0.98 to 0.45 comes from simply abstaining on 33% of shelves (wrong rate 0.40 to 0.04)? Does the tracer alone beat the baseline when forced to call every shelf?"
+          },
+          "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/ablation-r1-always-call",
+          "coder_summary": "I made the ablation and it runs cleanly. With abstention removed, the full benchmark scored **0.371** with 0 failures.\n\n**Change:** only `solver.py`, and only in `conclude`. The three-way rule (call only when P > 0.8, otherwise undetermined) is replaced with `call = \"deep_sparse\" if med < CUT else \"no_deficit\"`. `CUT` is the existing 0.5 threshold.\n\nEverything else is the same as before: the estimator, the CI, the purchasing and the stopping rule. `_worth_another_batch` still uses `P_DECIDE`, so the solver buys exactly the same data.\n\n**Runs:**\n\n| run | survey_score | correct | wrong | undetermined | median \\|log error\\| | CI coverage | mean cost | failures |\n|---|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | \u22120.672 | 0.667 | 0.333 | 0 | 0.241 | 0.917 | $1063 | 0 |\n| `python bench.py` (full) | **0.371** | 0.875 | 0.125 | 0 | 0.494 | 0.938 | $812.5 | 0 |\n\nThe baseline scored \u22120.98 on the full set and \u22121.08 on the subset. I don't have the un-ablated method's numbers in this directory, so the actual size of the drop from removing abstention still needs comparing against that run. The ratio estimate and the interval should be identical between the two, since only the call changed.\n\nI didn't depart from the spec. `results.json` is left from the full run, and the pipeline's fresh run should reproduce it.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "survey_score": 0.3709375,
+              "correct_rate": 0.875,
+              "wrong_rate": 0.125,
+              "undetermined_rate": 0.0,
+              "ratio_log_error": 0.4944532189572227,
+              "ci_coverage": 0.9375,
+              "mean_cost_usd": 812.5,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 7.59,
+            "log_tail": "{\"survey_score\": 0.3709375, \"correct_rate\": 0.875, \"wrong_rate\": 0.125, \"undetermined_rate\": 0.0, \"ratio_log_error\": 0.4944532189572227, \"ci_coverage\": 0.9375, \"mean_cost_usd\": 812.5, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "no-dbone-prior",
+            "component": "Generic uncertainty widening: the log D_bone ~ N(0, 0.25^2) prior, which stands in for unmeasured bone-density differences",
+            "change": "Set LOG_DBONE_SD = 0, so d_bone = 1 in every draw. Nothing else changes: the tracer, verification, VOI stopping and the decision rule all stay the same.",
+            "question": "Is the 0.94 CI coverage and the low wrong rate held up by an ad hoc 0.25 log-sd widening rather than by the tracer's own posterior? Without it, more decisive calls are expected; this shows whether they come out right or wrong, i.e. whether bone gradients between bands really bias the tracer."
+          },
+          "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/ablation-r1-no-dbone-prior",
+          "coder_summary": "I made the ablation, and the code runs from a clean start with 0 failures.\n\n**File changed:** only `solver.py`. Line 38 now reads `LOG_DBONE_SD = 0.0` instead of `0.25`, so `d_bone = exp(gauss(0, 0)) = 1` in every bootstrap draw. Nothing else was touched: the tracer, verification, VOI stopping and decision rule are as they were. The draw still calls the random generator once per sample, so the rest of the random sequence is the same as before.\n\n**What I ran:** `python bench.py --subset`, then the full `python bench.py`. The full run's output is what's in `results.json`.\n\n| run | survey_score | correct | wrong | undetermined | median \\|log error\\| | 90% interval coverage | mean cost | failures |\n|---|---|---|---|---|---|---|---|---|\n| subset | -0.172 | 0.50 | 0.167 | 0.333 | 0.247 | 0.917 | $1,063 | 0 |\n| full | **0.454** | 0.625 | 0.042 | 0.333 | 0.495 | 0.938 | $869 | 0 |\n\nFor comparison, the baseline scored -0.98 on the full set and -1.08 on the subset.\n\nI didn't have the un-ablated method's numbers in this directory, so this table alone doesn't show how much the N(0, 0.25\u00b2) prior on log D_bone contributes. Compare these figures against the full method's run to see that.\n\nI didn't depart from the idea or the requested change.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "survey_score": 0.45398750000000004,
+              "correct_rate": 0.625,
+              "wrong_rate": 0.041666666666666664,
+              "undetermined_rate": 0.3333333333333333,
+              "ratio_log_error": 0.49480379476388736,
+              "ci_coverage": 0.9375,
+              "mean_cost_usd": 869.1666666666666,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 7.62,
+            "log_tail": "{\"survey_score\": 0.45398750000000004, \"correct_rate\": 0.625, \"wrong_rate\": 0.041666666666666664, \"undetermined_rate\": 0.3333333333333333, \"ratio_log_error\": 0.49480379476388736, \"ci_coverage\": 0.9375, \"mean_cost_usd\": 869.1666666666666, \"failures\": 0}\n",
+            "restored": []
+          }
+        }
+      ],
+      "critique": {
+        "attributable": true,
+        "reasoning": "Noise first. The re-run of the method gave exactly the same result as the selected run (0.454271 both times, with identical sub-metrics), so the benchmark is deterministic and the differences below are not chance.\n\nGain over the baseline: from -0.979 to 0.454, i.e. about +1.43.\n\n1. Removing the core mechanism (the bone tracer) loses most of the gain, even with all the generic parts kept:\n   - **no-bone-tracer-area** keeps verification, the overdispersed bootstrap, value-of-information stopping and the P>0.8 call-or-abstain rule. It scores -0.796. That keeps only about 0.18 of the 1.43 gain, roughly 13%. Median |log error| gets worse than the baseline (1.63 vs 0.80). Wrong rate goes back up to 0.35, and the abstain rule almost never triggers (undetermined 0.02).\n   - **effort-instead-of-bones**, the obvious alternative of correcting by VMS effort, scores -0.879, with log error 1.69 and wrong rate 0.375. Normalising by bones does far better than correcting for effort directly, which fits the claim that reporting, burial and depletion cancel in the ratio.\n   - So the generic parts on their own do not account for the gain.\n\n2. The tracer still helps without the generic parts:\n   - **no-verification** (the free bone ratio with no purchases) scores -0.3125, which is +0.67 over the baseline at $0 cost, with log error 0.58 and coverage 0.73.\n   - **always-call** (no abstention) still scores 0.371, with 0.875 correct and 0.125 wrong. Abstaining adds only about 0.08.\n   - **no-dbone-prior** gives 0.454, the same as the method. The 0.25 log-sd widening is not what holds up the coverage or the low wrong rate.\n\n3. Verification is a large contributor: it adds +0.77 on top of the free tracer. But it only pays off together with the tracer. Verification without the bone denominator scores -0.80.\n\nConclusion: the gain comes from the artefact-to-bone ratio of ratios. Verification and abstention add to it but do not carry it.",
+        "refinement": ""
+      }
+    }
+  ],
+  "refinements": [],
+  "final": {
+    "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+    "idea": {
+      "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+      "hypothesis": "Estimating the deep/shallow occupation ratio as (artefacts/bones in C) \u00f7 (artefacts/bones in A) should raise survey_score above -0.98 and cut median |log error| below 0.80. Pleistocene bones come up on the same trawl path, so they share effort and VMS error, fleet reporting, depletion and, most importantly, Holocene burial with the artefacts. Those nuisance factors then cancel in the ratio of ratios, and verification purchases only need to estimate category proportions, not absolute detection.",
+      "method": "1) Treat each band's report stream as a mixture of three categories: artefact, Pleistocene bone and natural stone. Buy verification of a random sample of reports, stratified by band (A, C) and by fleet, with about 2/3 of the verification budget going to band C because its counts are small. Fit a Dirichlet-multinomial for the category proportions p_art,b and p_bone,b in each band b, with a weak Jeffreys prior. Exclude non-reporting fleets automatically, since they add no reports to either category.\n2) Tracer estimator: R = (N_b,C \u00b7 p_art,C / (N_b,C \u00b7 p_bone,C)) \u00f7 (same for A) = (p_art,C/p_bone,C) / (p_art,A/p_bone,A). Total report counts N drop out, so effort, reporting rate, depletion and burial all cancel to first order. To keep the estimate from simply copying the bone gradient, multiply by a bone-density ratio correction D_bone = bone density C / bone density A. Estimate D_bone from a small budget of sediment cores in each band (count bone fragments per core, Poisson-gamma). Use the cores to check that bones and artefacts sit in the same buried horizon: record whether the core finds lie under the sand. If the core data reject co-burial, fall back to multiplying by the core-measured burial fraction.\n3) Mislocation: use only cells at least one cell away from the A/B and B/C boundaries, because the tracer ratio is local. Recompute N on the trimmed cells.\n4) Uncertainty: run a parametric bootstrap over the Dirichlet-multinomial proportions, the core Poisson-gamma rates for D_bone and a negative-binomial overdispersion of N fitted from year-to-year variance. This gives a posterior for log R, and 90% intervals come from its quantiles.\n5) Payoff-optimal decision: calling has positive expected value only when P(correct) > 0.8, because a right call gains 1 and a wrong call loses 4. Call 'deep emptier' if P(R < 0.5) > 0.8, call 'not emptier' if P(R \u2265 0.5) > 0.8, and otherwise return undetermined.\n6) Sequential purchasing: verify in batches of about 20 reports. After each batch, stop if the posterior is already decisive (P > 0.8 either way), or if the expected change in decision value from the next batch is smaller than its cost. Check every request against the remaining budget before sending it.",
+      "addresses": [
+        "No correction for fishing effort",
+        "Ignores differences in how much each fleet reports",
+        "Does not count buried artefacts (Holocene sand in the deep band)",
+        "Assumes finds per year stay constant (no depletion)",
+        "False positives (natural stones, Pleistocene bones) are counted as artefacts",
+        "Reports logged in the wrong cell are not accounted for",
+        "Fixed 0.5 cutoff makes the call ignore uncertainty, and it never answers 'undetermined'",
+        "Intervals are badly calibrated",
+        "Budget unused: diagnostic purchases are never made"
+      ],
+      "risks": "Bone density may genuinely differ between the bands, for example because of Pleistocene landscape gradients, and the cores may estimate that difference too noisily to correct for it. Bones and artefacts may have different catchability or be reported at different rates, for instance if fishers keep bones more often, which would leave fleet-specific bias that does not cancel. If the deep band yields few bones, the bone denominator becomes unstable and the method will often return undetermined. Verification may not separate bones from stones as cleanly as the method assumes. Spending on verification and cores lowers the net score if the posterior seldom becomes decisive."
+    },
+    "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-pleistocene-bones-as-an-internal-tracer-",
+    "full_results": {
+      "survey_score": 0.45427083333333335,
+      "correct_rate": 0.625,
+      "wrong_rate": 0.041666666666666664,
+      "undetermined_rate": 0.3333333333333333,
+      "ratio_log_error": 0.4944532189572227,
+      "ci_coverage": 0.9375,
+      "mean_cost_usd": 812.5,
+      "failures": 0
+    }
+  },
+  "attributed": true,
+  "verdict": "attributable: the gain comes from the proposed mechanism",
+  "done": true
+}

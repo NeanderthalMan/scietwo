@@ -1,0 +1,28 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "seeds": [
+        "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model"
+      ],
+      "seeds_done": true,
+      "evolved": [
+        "Tracer-anchored fusion: combine the bone ratio-of-ratios with an effort-corrected CPUE ratio, gated by a consistency check, and spend only where it can flip abstain to call"
+      ],
+      "pending": null,
+      "done": true
+    },
+    {
+      "n": 2,
+      "seeds": [
+        "Fleet-as-own-control depletion contrast with sequential value-of-information purchases"
+      ],
+      "seeds_done": true,
+      "evolved": [
+        "Covariance-intersection fusion of the bone tracer and the effort-corrected CPUE ratio, with a veto when they disagree and only cheap verification top-ups"
+      ],
+      "pending": null,
+      "done": false
+    }
+  ]
+}

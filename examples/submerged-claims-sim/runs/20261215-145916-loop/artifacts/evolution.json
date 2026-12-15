@@ -1,0 +1,28 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "seeds": [
+        "Event-chronology constraint solver: each origin class is a required ordering of datable events, and the verdict is whichever class's timeline is still consistent"
+      ],
+      "seeds_done": true,
+      "evolved": [
+        "Verdict-quotient lookahead planning for the event-chronology solver: value tests only by how they split the four verdicts, value calibration and measurement as a pair, and stop when no plan pays for itself"
+      ],
+      "pending": null,
+      "done": true
+    },
+    {
+      "n": 2,
+      "seeds": [
+        "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family"
+      ],
+      "seeds_done": true,
+      "evolved": [
+        "Leave-one-family-out commit rule at verdict level, with buying by paired lookahead that values only steps toward a robust verdict, and a chronology consistency veto"
+      ],
+      "pending": null,
+      "done": false
+    }
+  ]
+}
