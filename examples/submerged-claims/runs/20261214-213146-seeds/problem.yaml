@@ -34,9 +34,15 @@ sota: 'There is no standard protocol. Past contested cases were argued for decad
   Gulf of Cadiz has natural tabular rock outcrops and beachrock, active tectonics
   and historic tsunamis (e.g. 1755), and Roman and later coastal structures are known
   along this coast (the reported Roman lighthouse near Chipiona is one candidate alternative).
-  Eustatic sea level at ~11 ka was roughly 40-60 m below present, so a structure now
-  at about 20 m or less would not have been on dry land then without local subsidence;
-  the protocol must handle that test explicitly rather than assume an answer.
+  Sea level: global (eustatic) sea level rose at a near-uniform ~15 m per ka from
+  11.4 to 8.2 ka (Lambeck et al. 2014, PNAS), so at ~11 ka it stood roughly 50-60
+  m below present and passed -20 m around 9-8.5 ka, ignoring local vertical motion.
+  A structure now at ~20 m depth would therefore have stood on dry land at 11 ka and
+  been drowned around 9-8.5 ka; an intertidal one would have been dry until sea level
+  neared its present position (~7-6 ka) and is also open to a Roman or later age.
+  Depth alone therefore neither refutes nor supports the claimed age, and a site that
+  was a coastal settlement at 11 ka would now need to have been uplifted, not lowered.
+  The protocol must date the structures directly and treat local tectonics explicitly.
 
   '
 baseline_dir: /home/neadamthal/neadamthal.projects/scietwo/.claude/worktrees/sunken-coastlines-4b2/examples/submerged-claims

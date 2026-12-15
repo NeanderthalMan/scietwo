@@ -1,0 +1,69 @@
+{
+  "limitations": [
+    {
+      "title": "No pre-agreed decision rule, so disputes never end",
+      "description": "Current practice is open-ended argument. Nobody fixes pass/fail criteria with the claimant in advance, so every new observation can be explained away by one side or the other. The cases end in permanent disagreement instead of a verdict, which counts as zero on claims_resolved_with_agreed_verdict.",
+      "evidence": "Yonaguni has been argued since its discovery in 1986\u201387, and the Bimini Road since 1968, with no agreed resolution. The Cuban sonar targets (2001) were never followed up. In none of these cases was a test fixed in advance that the proponent had accepted as able to refute the claim."
+    },
+    {
+      "title": "The claimed site is not pinned down, so nothing can be tested",
+      "description": "Testing starts before the target is defined. For Atlantica, published accounts disagree on depth (about 20 m versus exposed at low tide) and on location (the Salmedina shoal versus 'two miles off Cadiz'). Without GNSS coordinates, a footprint and a depth agreed with the claimant, desk checks cannot be run and any negative result can be dismissed as 'wrong spot'. The current approach has no step 0 that makes the claimant name the target.",
+      "evidence": "The problem statement records the depth and location conflicts across unreviewed reports. A 20 m site and an intertidal site have drowning histories that differ by thousands of years (passing -20 m around 9\u20138.5 ka versus about 7\u20136 ka), so they are effectively different hypotheses."
+    },
+    {
+      "title": "Dating methods measure the wrong event",
+      "description": "Past disputes dated the stone or its cement, which gives the age of the material or of later encrustation, not the date of construction. Encrustations give only a minimum age. Radiocarbon on beachrock cement or shell dates when the rock formed. Cosmogenic exposure dating is weak underwater because the water shields the rock and blocks may have moved. No current practice sets out the stratigraphic bracketing logic (sediment beneath or sealed by the structure, or organics in context) needed to give an age interval for construction that could support or rule out about 11 ka.",
+      "evidence": "At Bimini, radiocarbon on the stones dated beachrock formation (about 3 ka), and proponents argued it did not date construction. The accepted sites (Atlit Yam, Bouldnor Cliff, Pavlopetri) were dated from organic material in stratigraphic context, not from the building stones."
+    },
+    {
+      "title": "No measured false-positive rate for 'site-like' natural seabed",
+      "description": "Nobody has measured how often natural features in a given setting look like walls, pavements or concentric arrangements to divers or in imagery. Without a local reference set of controls and blind classification, 'looks built' carries no measurable evidential weight. The protocol cannot report measured_false_positive_rate_known.",
+      "evidence": "The Gulf of Cadiz has natural tabular rock outcrops and beachrock. Yonaguni (jointed sandstone) and Bimini (fractured beachrock) are both cases where regular natural jointing was read as masonry. No published false-positive rate exists for any of these settings."
+    },
+    {
+      "title": "Public bathymetry is too coarse, and has gaps, where it matters",
+      "description": "The 'cheap first' desk step is weaker than it looks. The EMODnet composite DTM has cells of about 1/16 arc-minute (roughly 100 m), which cannot resolve walls a few metres wide. Shallow and intertidal shoals such as Salmedina often fall in the multibeam 'white ribbon' gap. Unless the protocol states which claims can be settled at desk stage, and what to do when they cannot, it either forces costly fieldwork or stalls at 'undetermined'.",
+      "evidence": "EMODnet DTM resolution is published as 1/16 arc-minute. Multibeam vessels rarely survey water shallower than a few metres. Access to and coverage of higher-resolution IEO/IHM surveys around Cadiz shoals is uneven and not guaranteed to cover the claimed spot."
+    },
+    {
+      "title": "The claimant's evidence is unscaled, unlocated and selectively chosen",
+      "description": "The claim rests on documentary footage, dive photos and proprietary remote-sensing interpretation, without raw data, scale bars, georeferencing or a full record of what the 200+ dives saw. Independent analysts cannot check measurements such as wall straightness, coursing or angles, or see what share of the area looks site-like. Showing only the most site-like frames is the same survivorship bias the problem describes.",
+      "evidence": "Atlantica is a commercial documentary (Ingenio Films with Merlin Burrows). Its reports have not been peer-reviewed, and no raw photogrammetry, survey tracks or sample logs have been published."
+    },
+    {
+      "title": "'Damaged' and 'displaced' blocks cannot be told apart from storm or tsunami movement",
+      "description": "The claim reads displaced and damaged blocks as collapsed structure. In a high-energy coast hit by historic tsunamis, wave-moved boulders and broken-up beachrock slabs produce similar patterns. No existing test gives criteria fixed in advance (block size and orientation statistics, imbrication, matching to the parent outcrop, fresh fracture surfaces) to separate collapse from natural transport.",
+      "evidence": "The 1755 Lisbon tsunami and earlier events left boulder and washover deposits along the Cadiz coast. Beachrock commonly breaks into tabular blocks that slide or tilt, which is exactly the Bimini debate."
+    },
+    {
+      "title": "Sea-level reasoning ignores local vertical motion",
+      "description": "Arguments about depth and age rely on the eustatic curve alone. The Gulf of Cadiz is tectonically active, with GIA and sediment loading effects as well. A local relative sea-level curve with stated uncertainty is never built, so depth gives no information either way. The case's own logic (a coastal settlement at 11 ka would now need uplift) is not turned into a test of local uplift or subsidence that could be checked.",
+      "evidence": "The problem notes that eustatic sea level was about 50\u201360 m lower at 11 ka and passed -20 m around 9\u20138.5 ka, ignoring local motion. Under that curve, neither a 20 m depth nor an intertidal position can distinguish an 11 ka origin from a later one."
+    },
+    {
+      "title": "Only two answers are tested, and local human-made alternatives are left out",
+      "description": "Disputes are framed as 'natural versus ancient/Atlantis'. Mundane human-made explanations are not tested side by side, even though some match curved or concentric walls in intertidal stone: Roman harbour works, the reputed lighthouse near Chipiona, medieval or modern breakwaters, and the traditional stone tidal fish traps (corrales de pesca) of the Cadiz\u2013Rota\u2013Chipiona coast. A verdict of 'anthropogenic' that does not say anthropogenic from when, and by whom, does not test the claim.",
+      "evidence": "The problem names Roman and later coastal structures and the Chipiona lighthouse as alternatives. Corrales de pesca are curved stone enclosures built on intertidal rock platforms along this exact coast, and could be mistaken for concentric walls."
+    },
+    {
+      "title": "Analysts are not independent or blinded, and their agreement is not measured",
+      "description": "Imagery and samples are interpreted by the claimant or by known sceptics, with no blinding against control sites and no measure of inter-analyst agreement. This stops both sides from accepting the verdict and leaves expert judgement unmeasured.",
+      "evidence": "In the Yonaguni debate, Kimura (worked stone) was set against Schoch (natural). The Khambhat dredged objects were interpreted by the sponsoring agency. No dataset was ever given out blind to several analysts."
+    },
+    {
+      "title": "Absent tool marks cannot refute the claim",
+      "description": "Tool-mark and petrographic tests are asymmetric underwater. Bioerosion, encrustation and abrasion can erase tool marks over thousands of years, so finding none refutes nothing. Without a stated detection power (for example, how long tool marks survive on this lithology at this energy), the test can only ever support the claim, which breaks the rule that every test must be able to refute.",
+      "evidence": "Marine bioeroders and abrasion are known to remove surface detail from carbonate and sandstone blocks in shallow high-energy water. Past disputes (Yonaguni) treated unclear marks as evidence for either side."
+    },
+    {
+      "title": "Permit friction for sampling, and no stopping rules, raise cost and stall cases",
+      "description": "Petrography, dating samples and coring at a possible heritage site need permits under the UNESCO 2001 Convention, Spanish Ley 16/1985 and Andalusian heritage law. Without a staged plan that uses non-destructive steps first (desk geology, photogrammetry, in-situ measurement) and says when to stop, cases either never get permits or pay for expensive fieldwork that desk checks could have avoided. Costs are not reported, so cost_per_claim_usd is unknown.",
+      "evidence": "No past case (Yonaguni, Bimini, Cuba, Khambhat) reported a cost per verdict. The Cuban sonar claim stalled at the follow-up stage. The rules forbid destructive sampling without permits."
+    },
+    {
+      "title": "No way to record a claimant who refuses to take part",
+      "description": "A protocol depends on the claimant agreeing criteria and sharing data, coordinates and access. Commercial claimants may refuse, or reject a result after the fact. Current practice has no rule for recording refusal or later disagreement, or for issuing 'undetermined, because the claimant withheld X' as a stated outcome. The resolution metric can therefore be gamed or left blank.",
+      "evidence": "Merlin Burrows and the producers have a commercial stake in the documentary. Unreviewed claims like Atlantica have historically never been released for independent testing, so they stay unresolved by default."
+    }
+  ]
+}
