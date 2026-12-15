@@ -1,0 +1,46 @@
+# The submerged-claims problem made runnable: simulated claimed sites with a hidden truth
+# (see submerged-claims-sim/NOTES.md). It grades the test protocol, not any real site.
+# Runs in about a second; pure standard library.
+name: A cheap, fair protocol for verdicts on simulated claims of submerged ruins
+statement: >
+  Design a protocol (solver.py) that reaches a verdict on a claimed submerged "walled" seabed
+  structure: ancient_built (placed by people before the site drowned, as the claimant says),
+  recent_built (Roman, a tidal fish trap, or modern), natural (bedrock cracked in place, or a
+  storm or tsunami boulder field), or undetermined. Each simulated site (sim.py) hides its true
+  origin. The investigator buys tests one at a time within a budget and sees only what they return:
+  an archive time-lapse with measured detection power, records searches, a diver survey,
+  boulder-transport thresholds against the forcing the claimed age requires (with a scenario-wide
+  bias in the equations), a validation of those equations on local blocks of known history,
+  pedestal heights and a local wear-rate calibration, bedding orientation, digital refit of
+  displaced blocks, a blind identification parade, sub-bottom checks for past burial, and
+  foundation bracketing. Some claimants withhold the location or the footage. The verdict must be
+  fair both ways: wrongly refuting a real ancient site costs as much as wrongly upholding a natural
+  one, and spending costs too.
+sota: >
+  There is no standard protocol. The baseline (solver.py) follows how such disputes are usually
+  argued: one unblinded expert looks at the claimant's images, and a radiocarbon date on the
+  block encrustation decides the age (a crust under 3,000 years means a recent work). That dates
+  the wrong event, so it refutes every real ancient site. Full set: verdict_score -1.52
+  (correct 0.50, wrong 0.50, false_refute_rate 1.0, false_uphold_rate 0.0) at about $1,500 per
+  site; subset -0.89.
+baseline_dir: submerged-claims-sim
+subset_cmd: python bench.py --subset
+full_cmd: python bench.py
+results_file: results.json
+protected_files: [bench.py, sim.py]
+metrics:
+  - {name: verdict_score, goal: max, primary: true}  # correct - 4 * wrong - cost / 100000
+  - {name: correct_rate, goal: max}
+  - {name: wrong_rate, goal: min}
+  - {name: false_refute_rate, goal: min}
+  - {name: false_uphold_rate, goal: min}
+  - {name: mean_cost_usd, goal: min}
+  - {name: failures, goal: min}
+rules:
+  - Change only solver.py (and new modules it imports). Never edit bench.py or sim.py, the scenarios, seeds or scoring.
+  - The investigator runs in its own process and must decide from test results alone. Do not read, import or reconstruct sim.py's hidden scenario parameters, seeds or random streams.
+  - Stay within the budget and buy a test only after its prerequisite; a scenario that breaks these, raises or times out is scored as a failure. failures must stay 0.
+  - Python standard library only.
+  - The method must work on unseen sites; nothing keyed to the benchmark's seeds or scenario order.
+  - Every rule in the method must say which result favours the claim and which refutes it; do not presume the answer either way.
+context_files: [NOTES.md]
