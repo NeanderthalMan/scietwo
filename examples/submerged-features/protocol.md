@@ -1,4 +1,6 @@
-# Atlantica: pre-registration for Steps 0–3 and the verdict rule
+# Submerged Feature Assessment Protocol: Salmedina Shoal stone features
+
+Pre-registration for Steps 0–3 and the verdict rule.
 
 **Status: draft, for agreement with the claimant. Nothing at the site has been measured.**
 This is the staged protocol from Part 3 of
@@ -8,8 +10,8 @@ Steps 0–1 come from the seeds run
 6.0, and "Hydrodynamic survival filter", 6.0; full methods and risks in
 `artifacts/seed_ideas.json`). Steps 2–3 and the verdict rule come from a full loop run on a
 simulated benchmark of 64 claimed sites
-([../submerged-claims-sim/](../submerged-claims-sim/), run
-[20261215-145916-loop](../submerged-claims-sim/runs/20261215-145916-loop/README.md)), plus one
+([../submerged-features-sim/](../submerged-features-sim/), run
+[20261215-145916-loop](../submerged-features-sim/runs/20261215-145916-loop/README.md)), plus one
 gate we added afterwards. The simulator was calibrated on a catalogue of 53 real drowned sites
 and claims. It is a toy: it shows which rules fail and why, not what the Salmedina blocks are.
 
@@ -161,7 +163,7 @@ So this test is used only in the direction where that weakness costs the claim n
   **most favourable to the blocks staying put**, within the range the literature and the
   photogrammetry allow, and the claimant may pick within that range;
 - the model must pass a validation on local blocks of known age (below) **before** anyone
-  looks at the Atlantica result, or the test is void;
+  looks at the Salmedina result, or the test is void;
 - "refutes" requires the forcing to exceed the threshold by a margin fixed here
   (a factor of **2** in velocity, about the stated uncertainty of the equations).
 
@@ -176,7 +178,7 @@ So this test is used only in the direction where that weakness costs the claim n
 | Forcing (b): the 1755 tsunami | Flow depths and speeds at the site from published inundation models for the Bay of Cádiz. **Which model(s) is fixed at signature; candidates still to be listed and checked** |
 | Forcing (c): present storms | Near-bed orbital velocity for the 1-in-50-year storm at the site depth, linear wave theory: u_b = πH / (T sinh kh) |
 
-### Validation, before looking at Atlantica
+### Validation, before looking at the Salmedina features
 
 The same pipeline runs on local blocks whose history is known: Roman harbour blocks or
 stone anchors still in place, corral walls of documented date, and boulders known to have

@@ -61,7 +61,7 @@ undetermined on 71%, so the benchmark rewards care and has headroom. That design
 deliberately not in the repo.
 
 The literature catalogue behind the claims simulator (see
-[../submerged-claims-sim/NOTES.md](../submerged-claims-sim/NOTES.md)) fits this design: deep
+[../submerged-features-sim/NOTES.md](../submerged-features-sim/NOTES.md)) fits this design: deep
 confirmed finds are lone tools or remains, not sites, so a per-km² find rate is the right currency
 on a deep shelf.
 

@@ -45,7 +45,7 @@ that are genuine. That share is measured by having specialists examine samples o
 
 ## Step 0: Pre-registration (before any data are opened)
 
-Lodge these, hashed and time-stamped, as in the Atlantica protocol:
+Lodge these, hashed and time-stamped, as in the Submerged Feature Assessment Protocol:
 
 1. **Bands and cells.** The two depth bands, the grid, and the reporting years used.
 2. **Data sources.** VMS/AIS effort by fleet and cell (for the check in Step 3 only); the finds

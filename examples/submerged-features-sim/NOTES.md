@@ -1,15 +1,15 @@
 # Submerged-claims simulator: what it is and is not
 
-The submerged-claims problem ([../submerged-claims.yaml](../submerged-claims.yaml)) is seeds-only:
+The submerged-features problem ([../submerged-features.yaml](../submerged-features.yaml)) is seeds-only:
 its baseline is the way real disputes are argued, so nothing past the seeds stage can run on it.
 This problem makes the part that *can* be computed runnable: **does a protocol reach the right
 verdict on a claimed submerged structure, cheaply, without being unfair to the claimant?**
 The tests on offer are the ones the seeds run proposed and
-[../submerged-claims/protocol.md](../submerged-claims/protocol.md) pre-registers, plus the two
+[../submerged-features/protocol.md](../submerged-features/protocol.md) pre-registers, plus the two
 that actually settled real cases (lab sampling and finds in context).
 
 It is a toy model. Its numbers are rough and chosen only so that each test has the strengths and
-blind spots the seeds run and the literature say it has. It says nothing about Atlantica or any
+blind spots the seeds run and the literature say it has. It says nothing about the Salmedina Shoal features or any
 real site.
 
 ## Calibration from the literature
@@ -120,3 +120,7 @@ model's exact probabilities. The problem now forbids that explicitly.
 Permits and their delays, the sealed-forecast contest on random quadrats (the parade covers the
 blind-assessment part), more than one structure per claim, and anything about Atlantis. Ideas
 that rest on those can only be tested here through the tests above.
+
+Renamed from `submerged-claims` on 2026-12-15 (the protocol is now the Submerged Feature Assessment
+Protocol, applied first to the Salmedina Shoal stone features). Run records under `runs/` are left as
+written and still name the old paths and "Atlantica".

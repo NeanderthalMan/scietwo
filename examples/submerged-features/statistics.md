@@ -1,4 +1,4 @@
-# Atlantica: what statistics can do for the protocol
+# What statistics can do for the Submerged Feature Assessment Protocol (Salmedina Shoal)
 
 **Short answer: yes, a statistical analysis helps, but only on the design.** No data has been
 collected at Salmedina, so there is no result to analyse. What can be analysed now are the
@@ -9,7 +9,7 @@ ways:
 
 1. **By simulation.** The protocol is run on thousands of simulated sites whose true
    nature we know. This is the same method the rules were built with
-   ([../submerged-claims-sim/](../submerged-claims-sim/)).
+   ([../submerged-features-sim/](../submerged-features-sim/)).
 2. **By plain sample-size arithmetic** for the places where the protocol states a
    threshold but not how much evidence is needed to trust it.
 
@@ -18,8 +18,8 @@ what the Salmedina blocks are. The numbers come from two scripts, and rerunning 
 the numbers:
 
 - [analysis/design_stats.py](analysis/design_stats.py) → [analysis/design-stats.json](analysis/design-stats.json)
-- [../submerged-claims-sim/analysis/error_bounds.py](../submerged-claims-sim/analysis/error_bounds.py)
-  → [../submerged-claims-sim/analysis/error-bounds.json](../submerged-claims-sim/analysis/error-bounds.json)
+- [../submerged-features-sim/analysis/error_bounds.py](../submerged-features-sim/analysis/error_bounds.py)
+  → [../submerged-features-sim/analysis/error-bounds.json](../submerged-features-sim/analysis/error-bounds.json)
 
 Nothing in [protocol.md](protocol.md) has been changed. The proposed amendments are at the end, for
 both sides to accept or reject before signature.
