@@ -69,7 +69,8 @@ Output goes to a run directory under `~/scietwo-runs/`:
 **A real example:**
 [examples/tsp-heuristic/runs/20261208-175857-seeds/](examples/tsp-heuristic/runs/20261208-175857-seeds/)
 is a complete seeds run on the TSP toy problem, with a readable summary. It found 7
-limitations and proposed 8 ideas in 18 model calls on `claude-opus-5-5`.
+limitations and proposed 8 ideas in 18 model calls on `claude-opus-5-5`. For non-specialists,
+[TSP-plain-summary.pdf](examples/tsp-heuristic/TSP-plain-summary.pdf) explains it in plain language.
 [examples/lenr-mfmp/runs/20261208-224007-seeds/](examples/lenr-mfmp/runs/20261208-224007-seeds/)
 is the same stage on an open science problem with no code at all: a path toward a decisive
 low-energy nuclear reactions (LENR) result in the Martin Fleischmann Memorial Project's
