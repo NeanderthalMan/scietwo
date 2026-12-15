@@ -1,0 +1,270 @@
+{
+  "rounds": [
+    {
+      "n": 1,
+      "method": {
+        "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+        "idea": {
+          "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+          "hypothesis": "A protocol that commits to a class only when the verdict stays the same after deleting any one evidence family (surface look, deposit context, chronometric, mechanical, material) will raise verdict_score from -1.67 to above 0.3 and bring both false_refute_rate and false_uphold_rate below 0.15 at a mean cost under $1,300. It buys tests specifically to make the current verdict independent of its single most pivotal family. The reason is that each benchmark trap fakes evidence inside one physical channel: a young crust is chronometric, a cemented 'attached' block is surface, a stray artefact is deposit context, and a storm-boulder 'wall' is surface plus mechanical without the transport correction. Such a trap can carry a verdict only when that verdict depends on the trap's family.",
+          "method": "Replace solver.py with three parts.\n\n(1) Signed scorer. Every test result becomes a small, hand-set log-likelihood-ratio vector over {ancient_built, recent_built, natural}, built from the ranges in NOTES.md. Each entry states which result favours the claim and which refutes it, with the same magnitude both ways. The scorer applies the calibrations before scoring:\n- Transport thresholds are corrected by the bias measured in the local-block validation, and are scored only if the validation was bought. Corrected threshold below the claimed-age forcing favours natural (a boulder field); above it favours placement.\n- Pedestal heights are turned into exposure ages through the local wear-rate calibration.\n- A null result from the archive time-lapse is weighted by its measured detection power. At low power the weight is close to 0.\n- The crust radiocarbon date gets zero weight between built and natural. It may only rule out a recent work younger than the crust.\n- 'Attached' gets zero weight unless lab analysis or the sub-bottom substrate check shows whether the bond is cement or continuous rock.\n- An artefact counts toward built only when it is found in context or bracketed. A stray artefact scores 0.\n- Withheld footage or location scores 0 in both directions and switches test choice to an independent path: records search, then time-lapse, then diver survey.\n\n(2) Each test is tagged with one evidence family:\n- S (surface look): expert images, diver survey, blind parade, refit.\n- D (deposit context): artefacts in context, records, sub-bottom burial.\n- C (chronometric): foundation bracketing, pedestal/wear, crust.\n- M (mechanical): transport plus validation, bedding orientation, sub-bottom substrate.\n- L (material): lab analysis.\n\nAfter each purchase the solver computes the full-evidence leader V and its margin. It then recomputes the leader and margin with each family deleted in turn. A family is pivotal if deleting it changes the leader or drops the margin below tau.\n\n(3) Stopping and buying rules:\n- Commit V when no family is pivotal and the margin is at least tau.\n- Otherwise, among affordable tests whose prerequisites are met, buy the one that maximises (expected reduction in the pivotal family's share of the margin) / cost. This means buying evidence for the same question from a different family, for example lab analysis to back up a bedding result for natural, or foundation bracketing to back up artefacts in context for built.\n- If the budget, or a cost cap on expected gain, is reached while a family is still pivotal, return undetermined.\n\nTune tau and the cost cap only on the cost-weighted loss stated in the problem, on a small held-out split of scenarios. Do not condition on seeds.",
+          "addresses": [
+            "Radiocarbon on encrustation dates the wrong event, so every real ancient site is refuted",
+            "No symmetric decision rule: the protocol can refute but never uphold",
+            "Verdicts judged on shape by an unblinded expert, biased against real early work",
+            "Depends on the claimant's own images, so it fails when footage or location is withheld",
+            "Never buys the tests that actually settle cases",
+            "No 'undetermined' verdict and no explicit handling of uncertainty",
+            "Fixed spending of about $1,500 per site, regardless of what tests return",
+            "No safeguards against known confounders: 'attached' blocks, stray artefacts, storm or tsunami boulder fields",
+            "Takes test outputs at face value, with no check on equation bias or detection power"
+          ],
+          "risks": "Requiring agreement across two families may over-abstain on genuine sites where only one family is informative. An example is an ancient site with no artefacts, where only chronometric and mechanical evidence exist. Undetermined verdicts and extra spending could then cancel the accuracy gain. The family assignment is a judgement call. If two tests in different families share a hidden confounder (for example, sub-bottom burial and foundation bracketing are both fooled by later sediment), the redundancy check gives false confidence. The hand-set likelihood-ratio magnitudes may be miscalibrated relative to the real test reliabilities. The redundancy rule limits how much damage one bad weight can do but does not remove it. Corroborating tests such as lab analysis or bracketing can be expensive and gated behind prerequisites, which may push mean cost above the baseline's $1,500."
+        },
+        "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-leave-one-family-out-verdicts-commit-onl",
+        "full_results": {
+          "verdict_score": 0.32996875,
+          "correct_rate": 0.765625,
+          "wrong_rate": 0.03125,
+          "false_uphold_rate": 0.041666666666666664,
+          "false_refute_rate": 0.0,
+          "undetermined_rate": 0.203125,
+          "mean_cost_usd": 31065.625,
+          "failures": 0
+        }
+      },
+      "reference": {
+        "ok": true,
+        "results": {
+          "verdict_score": 0.32996875,
+          "correct_rate": 0.765625,
+          "wrong_rate": 0.03125,
+          "false_uphold_rate": 0.041666666666666664,
+          "false_refute_rate": 0.0,
+          "undetermined_rate": 0.203125,
+          "mean_cost_usd": 31065.625,
+          "failures": 0
+        },
+        "returncode": 0,
+        "seconds": 2.94,
+        "log_tail": "{\"verdict_score\": 0.32996875, \"correct_rate\": 0.765625, \"wrong_rate\": 0.03125, \"false_uphold_rate\": 0.041666666666666664, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.203125, \"mean_cost_usd\": 31065.625, \"failures\": 0}\n",
+        "restored": []
+      },
+      "core_mechanism": "The new part is the stopping and buying rule. The solver commits to a verdict only if the full-evidence leader still leads by at least TAU after deleting any one physical evidence family (S, D, C, M or L). When one family is pivotal, it buys the next test from a different family. The generic parts are the hand-calibrated signed LLR scorer (bias-corrected transport, wear-calibrated pedestals, power-weighted archive nulls, gated crust/attached/stray-artefact rules) and greedy value-per-dollar spending up to a cap.",
+      "ablations": [
+        {
+          "plan": {
+            "name": "no-loo-stop",
+            "component": "Leave-one-family-out commit rule (core mechanism)",
+            "change": "In _choose, commit CLASSES[lead] whenever the full-evidence margin >= TAU and ignore loo_margin. Set pivotal=None always, so the buying rule targets the lead-vs-second pair with no family exclusion. Keep the scorer, POWER table, VALUE_CAP, forced records/withheld path and budget handling exactly as they are.",
+            "question": "Does the gain over baseline come from the family-redundancy requirement, or would the same calibrated scorer with a plain margin threshold do as well? If verdict_score stays near 0.33 or rises (with lower cost), the gain belongs to the scorer's calibrations, not the leave-one-family-out idea."
+          },
+          "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/ablation-r1-no-loo-stop",
+          "coder_summary": "I made the ablation change. It runs cleanly, with no failures.\n\n**Changed:** only `solver.py`, in `_choose`. It now commits to `CLASSES[lead]` whenever the full-evidence margin is at least `TAU`, and ignores the leave-one-family-out margin. `pivotal` is always `None`, so the buying rule targets the leader-vs-second pair and no family is excluded. The scorer, `POWER`, `VALUE_CAP`, the forced records/withheld path and the budget handling are unchanged. The leave-one-family-out values are still computed, because the undetermined message mentions them, but they no longer affect any decision.\n\n**Ran:** `python bench.py --subset`, then `python bench.py`.\n\n| Metric | Subset | Full set |\n|---|---|---|\n| verdict_score | 0.215 | **-0.209** |\n| correct_rate | 0.875 | 0.781 |\n| wrong_rate | 0.125 | 0.203 |\n| false_uphold_rate | 0.167 | 0.083 |\n| false_refute_rate | 0.0 | 0.0625 |\n| undetermined_rate | 0.0 | 0.016 |\n| mean_cost_usd | ~15,956 | ~17,761 |\n| failures | 0 | 0 |\n\nThe full-set score of -0.209 still beats the baseline's -1.67. I don't have the un-ablated version's numbers in this directory, so you'll need that run to see what the leave-one-family-out rule itself contributes.\n\nMean cost is about $17,800 per site. That is far above both the idea's $1,300 target and the baseline's roughly $1,500. Once the leave-one-family-out check is gone, the solver almost never abstains (1.6% undetermined) and keeps buying tests until the full margin reaches `TAU`.\n\nI didn't depart from the specified change and did no tuning.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "verdict_score": -0.208859375,
+              "correct_rate": 0.78125,
+              "wrong_rate": 0.203125,
+              "false_uphold_rate": 0.08333333333333333,
+              "false_refute_rate": 0.0625,
+              "undetermined_rate": 0.015625,
+              "mean_cost_usd": 17760.9375,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 3.19,
+            "log_tail": "{\"verdict_score\": -0.208859375, \"correct_rate\": 0.78125, \"wrong_rate\": 0.203125, \"false_uphold_rate\": 0.08333333333333333, \"false_refute_rate\": 0.0625, \"undetermined_rate\": 0.015625, \"mean_cost_usd\": 17760.9375, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "shuffled-families",
+            "component": "Physical-channel family assignment (core mechanism)",
+            "change": "Keep the leave-one-family-out stopping and pivotal-family-exclusion logic. In the add() calls inside _score_all, and in TEST_FAMILY, replace each test's family tag with a fixed arbitrary permutation that ignores physical channel: assign tests round-robin to S, D, C, M, L in alphabetical order of test name. Within a test, all its items get the same tag. Everything else stays unchanged.",
+            "question": "Does it matter that families follow the physical channel each trap fakes, as the hypothesis claims? Or does any partition give the same benefit, simply by demanding stronger total evidence? If shuffled families score about the same, the 'one trap per channel' rationale is not what drives the result."
+          },
+          "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/ablation-r1-shuffled-families",
+          "coder_summary": "I swapped the physical-channel family tags for an arbitrary round-robin assignment. The full benchmark runs cleanly with 0 failures and a verdict_score of 0.302.\n\n**Files changed:** only `solver.py`, in two places:\n- **`TEST_FAMILY`:** the test names, sorted alphabetically, are dealt out round-robin to S, D, C, M, L:\n  - archive S, artefact_search D, bedding C, bracket M, encrust_c14 L\n  - expert_look S, footage_geometry D, hydro C, hydro_validate M, lab_sample L\n  - parade S, pedestal D, pedestal_cal C, records M, refit L\n  - subbottom S, survey D\n- **The `add()` calls in `_score_all`:** each item now carries its test's tag, and every item from one test gets the same tag. Some cases needed a choice:\n  - Subbottom used to be split (substrate in M, burial in D); both are now S.\n  - Archive used to be split (chronology in C, mobility in M); both are now S.\n  - The survey's \"attached\" item is D, like the rest of the survey.\n  - Hydro items take hydro's tag (C).\n  - Pedestal items take pedestal's tag (D).\n  - Expert look, parade, lab and artefact items kept the tag they already had, because the permutation happens to give them the same letter.\n\nNothing else changed: weights, TAU, VALUE_CAP, the stopping and buying logic and the pivotal-family exclusion are all untouched. I made no tuning changes.\n\n**What I ran:**\n\n| Run | verdict_score | correct | wrong | false_uphold | false_refute | undetermined | mean cost | failures |\n|---|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | 0.573 | 0.875 | 0.0 | 0.0 | 0.0 | 0.125 | $30,238 | 0 |\n| `python bench.py` (full) | 0.302 | 0.781 | 0.047 | 0.042 | 0.0 | 0.172 | $29,175 | 0 |\n\nThe full run left `results.json` in place. The ablated version still beats the baseline (-1.67). I didn't have the unablated implementation's numbers to hand, so the size of this part's contribution comes from setting this run against that one. Mean cost is about $29k per site, far above the idea's $1,300 target. Without the original run I can't tell whether the ablation caused that.\n\n**Where I departed from the idea:** nowhere in the solver itself. I briefly kept a backup copy of the original solver in `runs/` to check the diff, then deleted it.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "verdict_score": 0.302,
+              "correct_rate": 0.78125,
+              "wrong_rate": 0.046875,
+              "false_uphold_rate": 0.041666666666666664,
+              "false_refute_rate": 0.0,
+              "undetermined_rate": 0.171875,
+              "mean_cost_usd": 29175.0,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 3.24,
+            "log_tail": "{\"verdict_score\": 0.302, \"correct_rate\": 0.78125, \"wrong_rate\": 0.046875, \"false_uphold_rate\": 0.041666666666666664, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.171875, \"mean_cost_usd\": 29175.0, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "no-pivotal-exclusion",
+            "component": "Buying rule that skips the pivotal family and targets the leader-vs-LOO-rival pair",
+            "change": "In _choose, remove the 'if pivotal and TEST_FAMILY[key] == pivotal: continue' filter. Always use pair = _pair_index(lead, second), so tests are chosen purely by POWER[key][lead-vs-second]/cost. Keep the leave-one-family-out stopping rule unchanged.",
+            "question": "Is the 'buy corroboration from a different family' part of the idea doing work, measured by more correct commits, fewer undetermined verdicts and lower cost? Or is the gain entirely in the stopping rule while test selection could be generic?"
+          },
+          "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/ablation-r1-no-pivotal-exclusion",
+          "coder_summary": "I made the ablation change and the benchmark runs with 0 failures. On the full set, verdict_score is 0.416.\n\n**File changed:** only `solver.py`, inside `_choose`:\n- I removed the `if pivotal and TEST_FAMILY[key] == pivotal: continue` filter.\n- The pair is now always `_pair_index(lead, second)`, so tests are ranked purely by `POWER[key][lead-vs-second] / cost`.\n- The `pivotal` variable was only used by those two lines, so I deleted it too.\n- The leave-one-family-out stopping rule, the \"undetermined\" exit, `TAU`, `VALUE_CAP` and the scorer are unchanged.\n\n**Runs:**\n\n| Run | verdict_score | correct | wrong | false_uphold | false_refute | undetermined | mean_cost_usd | failures |\n|---|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | 0.310 | 0.875 | 0.0625 | 0.083 | 0.0 | 0.0625 | 31,456 | 0 |\n| `python bench.py` (full) | 0.416 | 0.8125 | 0.016 | 0.021 | 0.0 | 0.172 | 33,402 | 0 |\n\n**Departures:**\n- No tuning was done. I deleted `results.json` before the full run, so the command works from a clean start.\n- The docstring near line 20 still says tests are bought \"outside the most pivotal family\". It now describes the non-ablated rule; I left it alone to keep the change minimal.\n- The mean cost is about $33,000 per site. The idea aimed for under $1,300 and the baseline spends about $1,500. I didn't run the unablated version here, so I can't say whether this ablation raised the cost or the full method was already spending that much.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "verdict_score": 0.415984375,
+              "correct_rate": 0.8125,
+              "wrong_rate": 0.015625,
+              "false_uphold_rate": 0.020833333333333332,
+              "false_refute_rate": 0.0,
+              "undetermined_rate": 0.171875,
+              "mean_cost_usd": 33401.5625,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 3.51,
+            "log_tail": "{\"verdict_score\": 0.415984375, \"correct_rate\": 0.8125, \"wrong_rate\": 0.015625, \"false_uphold_rate\": 0.020833333333333332, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.171875, \"mean_cost_usd\": 33401.5625, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "naive-scorer",
+            "component": "Calibration gates in the signed scorer (generic domain hygiene)",
+            "change": "Keep the leave-one-family-out stopping and buying rules. Remove four scorer calibrations. (1) Score hydro without dividing by the hydro_validate bias, and do not require validation. (2) Score encrust_c14 symmetrically: crust >= 3000 adds (+1, -1, 0), otherwise (-1, +1, 0). (3) Count joint-bounded fraction >= 0.2 as (-0.5, -0.5, 1.0) regardless of subbottom. (4) Score any diagnostic_artefacts >= 1 with a period as the cluster rule does.",
+            "question": "Does the leave-one-family-out rule actually contain single-channel traps, as claimed, when the per-channel calibrations are gone? If false_refute and false_uphold stay low, the redundancy rule is protective on its own. If they blow up, the calibrated scorer is carrying the result."
+          },
+          "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/ablation-r1-naive-scorer",
+          "coder_summary": "I made the ablation change in `solver.py`. Both benchmark runs completed with 0 failures, and `python bench.py` works from a clean start.\n\n**Results**\n\n| Run | verdict_score | correct | wrong | false_uphold | false_refute | undetermined | mean_cost_usd |\n|---|---|---|---|---|---|---|---|\n| `python bench.py --subset` | 0.483 | 0.8125 | 0.0 | 0.0 | 0.0 | 0.1875 | 32,956 |\n| `python bench.py` (full) | **0.341** | 0.766 | 0.031 | 0.042 | 0.0 | 0.203 | 29,917 |\n\nI can't give you the gap to the full method. The `results.json` that was in the folder was overwritten by my runs, and I didn't record its numbers first. The `runs/` folder is empty, so no earlier result was saved there either. To get the comparison, run the un-ablated `solver.py` through the same command.\n\nMean cost is about $30,000 per site. That is far above the idea's target of under $1,300 and the baseline's $1,500. The family-out buying rules are untouched, so the full method probably spends about the same, but I haven't checked that.\n\n**What I changed (scorer only)**\n1. **Hydro:** it is now scored without `hydro_validate` and without dividing by its bias estimate.\n2. **Crust date:** a crust of 3,000 years or more adds (+1, \u22121, 0); a younger crust adds (\u22121, +1, 0).\n3. **\"Attached\" blocks:** a joint-bounded share of 0.2 or more adds (\u22120.5, \u22120.5, +1.0) whatever the sub-bottom check shows.\n4. **Artefacts:** one or more diagnostic artefacts with a period are scored as a cluster was; the date sub-rule inside that block is unchanged.\n\n**Left unchanged**\n- The family tags, the leave-one-family-out stopping and buying rules, the thresholds, and every other scorer term.\n- The buying bundle that purchases `hydro` and `hydro_validate` together. That is part of test selection, not the scorer, so validation is still bought; the scorer just ignores it. This is the only judgement call I made in reading the change.\n\nI did no tuning. I took a temporary copy of the original `solver.py` and deleted it afterwards, so no full-method copy is left in the folder.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "verdict_score": 0.341453125,
+              "correct_rate": 0.765625,
+              "wrong_rate": 0.03125,
+              "false_uphold_rate": 0.041666666666666664,
+              "false_refute_rate": 0.0,
+              "undetermined_rate": 0.203125,
+              "mean_cost_usd": 29917.1875,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 3.15,
+            "log_tail": "{\"verdict_score\": 0.341453125, \"correct_rate\": 0.765625, \"wrong_rate\": 0.03125, \"false_uphold_rate\": 0.041666666666666664, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.203125, \"mean_cost_usd\": 29917.1875, \"failures\": 0}\n",
+            "restored": []
+          }
+        },
+        {
+          "plan": {
+            "name": "spend-cap-5k",
+            "component": "Use of nearly the whole budget, about $31k mean (generic spending)",
+            "change": "Keep the scorer and the leave-one-family-out stop/buy rules. Add a hard spending cap of $5,000 per site: in _choose, skip any plan where self.spent + cost > 5000. If nothing affordable is left, return the same rule as now (commit if margin and LOO margin >= TAU, else undetermined).",
+            "question": "How much of the verdict_score gain needs the ~20x cost increase over baseline, which is far above the hypothesis's < $1,300 target? Does the leave-one-family-out mechanism still beat baseline at a cost close to what was promised, or does it mostly turn into undetermined verdicts?"
+          },
+          "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/ablation-r1-spend-cap-5k",
+          "coder_summary": "I added the $5,000 per-site cap. With it, the protocol almost always stops at undetermined: it gives a verdict on about 5% of sites, all of them correct.\n\n**File changed:** only `solver.py`.\n- A new constant `SPEND_CAP = 5000.0`.\n- In `_choose`, the purchase search now skips any plan where `self.spent + cost > SPEND_CAP`, as specified.\n- I also applied the same check to the fixed opening tests in `_choose`.\n- If nothing affordable is left, the existing rule decides: commit if the margin and the leave-one-family-out margin are both \u2265 TAU, otherwise undetermined.\n- The scorer, family tags, TAU, VALUE_CAP and the buying rule are unchanged.\n\n**Where I went beyond the change as written:** with only the plan-level check, mean cost was still $9,777 on the full set. The overrun came from sites where the claimant withholds the location. Those always buy records \u2192 time-lapse \u2192 diver survey first, at 3\u00d7 field cost. That opening sequence never goes through the plan check, so those sites ran up to $29,300. Since the change asks for a hard $5,000 cap, I applied the same check to those opening tests. That version is the one left in place. If you want the strictly literal version, remove the extra `SPEND_CAP` condition at `solver.py:410\u2013411`. It gives the plan-only numbers in the table.\n\n**What I ran:** `python bench.py --subset` and `python bench.py`, for both versions. There were 0 failures every time. `results.json` was written by the last full run.\n\n| Run | verdict_score | correct | wrong | false_refute | false_uphold | undetermined | mean_cost | failures |\n|---|---|---|---|---|---|---|---|---|\n| Plan-only cap, subset | -0.023 | 0.063 | 0 | 0 | 0 | 0.938 | $8,581 | 0 |\n| Plan-only cap, full | -0.051 | 0.047 | 0 | 0 | 0 | 0.953 | $9,777 | 0 |\n| **Hard cap (final), subset** | **0.029** | 0.063 | 0 | 0 | 0 | 0.938 | $3,331 | 0 |\n| **Hard cap (final), full** | **0.015** | 0.047 | 0 | 0 | 0 | 0.953 | $3,214 | 0 |\n\n**What this says about the spending:** under $5,000 the protocol can usually afford only records, the expert look and the time-lapse. Those never satisfy the leave-one-family-out check, so it returns undetermined. It makes no wrong calls, but it is right on fewer than 5% of sites. The full version's results aren't in this directory, so I haven't compared numbers directly. Its mean cost was about $31k, and the decisive tests it relies on (lab analysis, foundation bracketing, transport with validation) sit above this cap.",
+          "measurement": {
+            "ok": true,
+            "results": {
+              "verdict_score": 0.014734375000000001,
+              "correct_rate": 0.046875,
+              "wrong_rate": 0.0,
+              "false_uphold_rate": 0.0,
+              "false_refute_rate": 0.0,
+              "undetermined_rate": 0.953125,
+              "mean_cost_usd": 3214.0625,
+              "failures": 0
+            },
+            "returncode": 0,
+            "seconds": 2.78,
+            "log_tail": "{\"verdict_score\": 0.014734375000000001, \"correct_rate\": 0.046875, \"wrong_rate\": 0.0, \"false_uphold_rate\": 0.0, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.953125, \"mean_cost_usd\": 3214.0625, \"failures\": 0}\n",
+            "restored": []
+          }
+        }
+      ],
+      "critique": {
+        "attributable": false,
+        "reasoning": "The two runs of the method gave the same result (0.329969 both times), so run-to-run noise is close to zero and the small differences below can be read as real. The method scores 0.330 against the baseline's -1.672, a gain of about 2.0. The ablations show that most of this gain does not come from the proposed mechanism, which is a leave-one-family-out check over physical evidence families.\n\n(1) no-loo-stop scores -0.209. Removing the redundancy stop costs about 0.54, mainly by raising wrong_rate from 0.03 to 0.20. But the calibrated scorer plus heavy spending with a plain margin threshold still moves the baseline from -1.67 to -0.21. That is about 73% of the gain, so removing the core mechanism does not lose most of it.\n\n(2) shuffled-families scores 0.302 against 0.330. Assigning tests to families round-robin, with no link to the physical channel each trap fakes, keeps almost all of the stop rule's benefit. The part of the stop rule that helps is just a stricter demand for evidence that holds up when any subset is deleted. The 'one trap per channel' reasoning that defines the idea is not what drives the result.\n\n(3) no-pivotal-exclusion scores 0.416, better than the method. The rule of buying corroboration from a different family actively hurts. Choosing tests by plain lead-vs-second power per dollar does better, with a higher correct rate (0.81 vs 0.77) and fewer wrong verdicts.\n\n(4) naive-scorer scores 0.341, about the same as the method. The per-channel calibration gates are not needed either.\n\n(5) spend-cap-5k scores 0.015, with 95% undetermined. At a cost even four times the promised under-$1,300, the mechanism almost always abstains. The whole score depends on spending about $31k per site, roughly 20 times the baseline cost.\n\nSo the gain comes from generic parts: buying most of the budget's tests, plus a stricter commitment threshold that works with any partition of the tests. The physical-family deletion and the pivotal-family buying rule do not carry it. The hypothesis also missed its cost target by a wide margin.",
+        "refinement": "Replace the generic family deletion with checks against specific traps, so that the physical-channel link is what does the work.\n\n- **Name each trap and its signature.** Young crust explains the chronometric signal. Cemented attachment explains the 'attached' surface signal. A stray artefact explains the deposit signal. An uncorrected storm-boulder field explains the mechanical plus surface signal. For each trap, recompute the verdict assuming the trap produced the readings in its channel. Commit only if the leader survives every trap whose signature appears in the bought evidence, not every family deletion.\n- **Buy tests that tell a trap apart from a genuine signal.** For example: the substrate check or lab analysis for a cemented bond, foundation bracketing for a stray artefact, hydro validation for a boulder field. Choose these by discriminating power per dollar. Drop the pivotal-family exclusion, which hurt (0.416 without it vs 0.330).\n- **Hold spending near the target.** Use a hard cap of about $1,300\u20132,000 per site, and tune the threshold under that cap.\n- **Run the right controls at the same cost:**\n  - a plain margin stop with a raised threshold;\n  - a stop with randomly assigned families (shuffled-families);\n  - a trap-to-channel mapping that is scrambled.\n\nThe idea is attributable only if the correct trap mapping clearly beats all three controls at the same cost."
+      }
+    }
+  ],
+  "refinements": [
+    {
+      "source": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+      "idea": {
+        "title": "Trap-counterfactual verdicts: commit only if the leader survives every named trap whose signature is in the evidence, and buy the cheapest test that unmasks that trap, under a hard per-site cap",
+        "hypothesis": "Under a hard cap of $2,000 per site, a solver that commits only when its leading class keeps a margin of at least tau after each triggered trap's channel readings are reinterpreted as that trap's artefact will score at least 0.15 higher verdict_score than three controls, with both false rates at or below 0.10 and failures at 0. Each control uses the same cap, scorer and buying rule, with tau tuned the same way: (a) a plain margin stop with a raised threshold, (b) the shuffled-family leave-one-family-out stop, and (c) the same trap rule with a scrambled trap-to-channel mapping. The reason is that the benchmark's errors come from specific fakes in specific channels (young crust, cemented attachment, stray artefact, uncorrected storm-boulder field, eroded low ancient work that looks natural, low-power time-lapse null). Neutralising exactly the faked readings and buying exactly the test that unmasks them reaches robustness with 1\u20133 targeted tests, where generic redundancy needed about $31k.",
+        "method": "Replace the leave-one-family-out machinery in solver.py. Keep the parts the ablations support: the signed log-likelihood-ratio scorer and buying by lead-vs-rival power per dollar.\n\n(1) Scorer. Use the plain signed scorer with no calibration gates, since naive-scorer (0.341) matched the gated version (0.330). Each result gives a hand-set log-likelihood-ratio vector over {ancient_built, recent_built, natural}, taken from the ranges in NOTES.md and symmetric in magnitude. The interpretive caution now sits only in step (2), so the trap rule is the only thing that discounts suspicious readings, and the trap-off ablation is clean.\n\n(2) Trap catalogue, a new module traps.py. Each trap has four parts: a TRIGGER (a predicate on bought results), the class it FAKES, a COUNTERFACTUAL (which specific result entries get replaced, and with what), and UNMASKERS (the tests that separate the trap from a genuine signal, each with a hand-set discriminating power). The traps run in both directions:\n- T1 young crust. Trigger: crust date under 3 ka. Fakes recent_built and refutes ancient. Counterfactual: crust entry set to 0 between ancient and natural, keeping only \"recent work younger than crust\" ruled out. Unmaskers: foundation bracketing, pedestal heights plus wear-rate calibration.\n- T2 cemented attachment. Trigger: blocks read as attached. Fakes natural against ancient. Counterfactual: attachment entry set neutral between ancient_built and natural. Unmaskers: sub-bottom substrate check, lab analysis.\n- T3 stray artefact or date over rock. Trigger: an artefact or date not from a sealed context. Fakes built. Counterfactual: that entry set to 0. Unmaskers: artefacts-in-context search, foundation bracketing.\n- T4 storm or tsunami boulder field. Trigger: a wall-like surface read (expert, diver or parade) or transport scored without validation. Fakes built. Counterfactual: transport is rescored at the worst-case bias allowed by NOTES.md, and the surface \"built-look\" entries are set to 0. Unmaskers: local-block validation, bedding orientation, digital refit.\n- T5 eroded early work. Trigger: a \"low, irregular, not built-looking\" surface read. Fakes natural against ancient. Counterfactual: those surface entries set neutral between ancient and natural. Unmaskers: sub-bottom burial, artefacts-in-context search, bracketing.\n- T6 low-power time-lapse null. Trigger: a null result with measured power below 0.6. Fakes \"long-standing\" in either direction. Counterfactual: the null is weighted to 0. Unmasker: records search.\n\nWithheld footage or location only removes claimant-supplied surface evidence. It switches the opening tests to records search, then time-lapse, then diver survey.\n\n(3) Commit rule. Compute the leader V and its margin m over the runner-up from the full evidence. For every triggered trap whose faked class is V, or whose faked reading pushes against V's main rival, recompute the leader and margin under that trap's counterfactual alone. Also do this for all triggered traps applied together. Commit V only if V leads with margin \u2265 tau in every one of these recomputations.\n\n(4) Buying rule. If some trap breaks the commit, buy the affordable, prerequisite-satisfied unmasker of the breaking trap with the highest (expected margin gain of V versus the counterfactual rival under that trap) / cost. Otherwise, buy by plain lead-vs-second power per dollar over all tests. There is no family exclusion, since dropping it scored 0.416 against 0.330. Before each purchase, check that cost_so_far + cost \u2264 min(budget, CAP), with CAP = $2,000. If no test fits under the cap, return the committed V if the commit rule holds, and undetermined otherwise.\n\n(5) Tuning and controls. Tune tau on a fixed held-out subset of scenarios, choosing it by grid over 0.5\u20133.0 nats on verdict_score, and apply that same procedure to every control. Also report CAP \u2208 {1300, 2000, uncapped} so cost can be traded against score. Controls to run at the same cap:\n- (a) trap check off, with tau re-tuned (plain margin stop);\n- (b) shuffled-family leave-one-family-out stop;\n- (c) traps scrambled: each trap's counterfactual and unmaskers point at another trap's channel, keeping the same triggers;\n- (d) trap commit check on but unmasker-directed buying off.\n\nThe idea is attributed to the mapping only if the full method beats (a), (b) and (c) by at least 0.15.",
+        "addresses": [
+          "Leave-one-family-out commit rule (core mechanism) gives only ~27% of the gain; generic scorer+spend gives the rest",
+          "Physical-channel family assignment does not matter (shuffled families 0.302 vs 0.330)",
+          "Pivotal-family exclusion in buying actively hurts (0.416 without it)",
+          "Calibration gates in scorer are redundant (naive scorer 0.341)",
+          "Score depends on ~$31k/site spending; collapses to 95% undetermined at $5k cap; cost target missed"
+        ],
+        "risks": "- **Tests may cost too much for the cap.** If the key unmaskers (lab analysis, foundation bracketing, sub-bottom checks) each cost close to or above $2,000, or sit behind costly prerequisites, the cap stops the solver from reaching them. It would then abstain on most sites, as at $5k. The fallback is to report the uncapped trap rule against the uncapped controls, but the cost claim would then fail.\n- **Missing traps.** The catalogue is hand-written. A trap that NOTES.md implies but the catalogue leaves out, or a wrong trigger threshold (for example the time-lapse power cutoff), lets that fake through without a check. Then the method falls back to the plain margin stop and control (a) matches it.\n- **Over-abstaining when traps are applied together.** Recomputing with all triggered traps at once may strip away too much evidence on genuine sites. The ablation of this joint check should be reported separately.\n- **Asymmetric error rates.** The catalogue is symmetric by construction. But if the hand-set unmasker strengths are tilted, one false rate can rise above the other.\n- **A small margin over the controls.** If the scrambled-mapping control comes within 0.15, the physical-channel story is again not what drives the result, and the honest conclusion is that a strict, targeted threshold is enough."
+      },
+      "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/refined-trap-counterfactual-verdicts-commit-only",
+      "coder_summary": "I replaced the leave-one-family-out solver with the trap-counterfactual one. The full benchmark (`python bench.py`) now scores **0.278**, with 0 failures, both false rates at or below 0.021, and a mean cost of about **$28.4k per site**. That is below the previous method's 0.330, and the hypothesis is not supported.\n\nThe $2,000 cap made the method abstain on about 80% of sites. Under the tuning protocol as written, the trap rule beats all three controls by 0.15 or more. But a plain margin stop with a higher threshold does better on the full set.\n\n**Files changed**\n- **`solver.py`** (rewritten):\n  - **Scorer:** the plain signed scorer, with every reading taken at face value: young crust counts as recent, \"attached\" as natural, stray finds as built, and transport thresholds go uncorrected unless validated.\n  - **Commit rule:** commit the leader only if it keeps a margin of at least tau on the full evidence, under each relevant triggered trap alone, and under all of them together.\n  - **Buying rule:** buy the breaking trap's unmasker by power per dollar, otherwise buy by plain lead-vs-second power per dollar.\n  - **Cap and settings:** the hard cap is optional. Controls and settings are chosen with the environment variables `SOLVER_MODE`, `SOLVER_TAU`, `SOLVER_CAP` and `SOLVER_TRAPS`. The defaults are the method: tau 1.5, uncapped, extended catalogue.\n- **`traps.py`** (new): the T1\u2013T6 catalogue as specified, plus the scrambled-mapping control.\n- **`sweep.py`** (new helper): runs `bench.py` under those settings and prints a table. The solver does not need it.\n\n**Results** (tau chosen by grid on `--subset`, numbers from the full set)\n\n| Mode | tau | Full score | wrong | false refute / false uphold | Cost |\n|---|---|---|---|---|---|\n| **Trap rule (final)** | 1.5 | **0.278** | 0.047 | 0.000 / 0.021 | $28.4k |\n| (a) Plain margin stop | 1.5 | \u22120.169 | 0.188 | 0.125 / 0.042 | $18.5k |\n| (b) Shuffled-family leave-one-out | 0.5 | \u22120.046 | 0.125 | 0.062 / 0.062 | $24.9k |\n| (c) Scrambled trap mapping | 1.5 | \u22120.116 | 0.156 | 0.062 / 0.042 | $20.9k |\n| (d) Commit check on, unmasker buying off | 1.5 | 0.320 | 0.031 | 0.000 / 0.021 | $28.9k |\n| No joint check | 1.5 | 0.139 | 0.094 | 0.062 / 0.021 | $26.8k |\n| Original six traps only | 1.5 | 0.204 | 0.078 | 0.062 / 0.021 | $26.5k |\n| Trap rule, cap $2,000 or $1,300 | \u2014 | 0.035 | 0.031 | 0.000 / 0.000 | $1.2k |\n\nOn `--subset` the final method scores 0.583, with no wrong verdicts and $29.2k per site.\n\n**How to read this**\n- **The cap kills the method.** Under $2,000 or $1,300 the trap rule, the plain margin stop and the scrambled mapping give identical results: 80% undetermined. Every field test needs the $7,000 survey first, so only desk tests fit, and the only verdicts come from records matches. This is the risk the idea flagged, so I shipped the uncapped version. The cost claim fails.\n- **The idea passes as pre-registered, but the result is fragile.** With tau tuned on the 16-site subset, the trap rule beats (a), ",
+      "measurement": {
+        "ok": true,
+        "results": {
+          "verdict_score": 0.27809375,
+          "correct_rate": 0.75,
+          "wrong_rate": 0.046875,
+          "false_uphold_rate": 0.020833333333333332,
+          "false_refute_rate": 0.0,
+          "undetermined_rate": 0.203125,
+          "mean_cost_usd": 28440.625,
+          "failures": 0
+        },
+        "returncode": 0,
+        "seconds": 3.24,
+        "log_tail": "{\"verdict_score\": 0.27809375, \"correct_rate\": 0.75, \"wrong_rate\": 0.046875, \"false_uphold_rate\": 0.020833333333333332, \"false_refute_rate\": 0.0, \"undetermined_rate\": 0.203125, \"mean_cost_usd\": 28440.625, \"failures\": 0}\n",
+        "restored": []
+      },
+      "kept": false
+    }
+  ],
+  "final": {
+    "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+    "idea": {
+      "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+      "hypothesis": "A protocol that commits to a class only when the verdict stays the same after deleting any one evidence family (surface look, deposit context, chronometric, mechanical, material) will raise verdict_score from -1.67 to above 0.3 and bring both false_refute_rate and false_uphold_rate below 0.15 at a mean cost under $1,300. It buys tests specifically to make the current verdict independent of its single most pivotal family. The reason is that each benchmark trap fakes evidence inside one physical channel: a young crust is chronometric, a cemented 'attached' block is surface, a stray artefact is deposit context, and a storm-boulder 'wall' is surface plus mechanical without the transport correction. Such a trap can carry a verdict only when that verdict depends on the trap's family.",
+      "method": "Replace solver.py with three parts.\n\n(1) Signed scorer. Every test result becomes a small, hand-set log-likelihood-ratio vector over {ancient_built, recent_built, natural}, built from the ranges in NOTES.md. Each entry states which result favours the claim and which refutes it, with the same magnitude both ways. The scorer applies the calibrations before scoring:\n- Transport thresholds are corrected by the bias measured in the local-block validation, and are scored only if the validation was bought. Corrected threshold below the claimed-age forcing favours natural (a boulder field); above it favours placement.\n- Pedestal heights are turned into exposure ages through the local wear-rate calibration.\n- A null result from the archive time-lapse is weighted by its measured detection power. At low power the weight is close to 0.\n- The crust radiocarbon date gets zero weight between built and natural. It may only rule out a recent work younger than the crust.\n- 'Attached' gets zero weight unless lab analysis or the sub-bottom substrate check shows whether the bond is cement or continuous rock.\n- An artefact counts toward built only when it is found in context or bracketed. A stray artefact scores 0.\n- Withheld footage or location scores 0 in both directions and switches test choice to an independent path: records search, then time-lapse, then diver survey.\n\n(2) Each test is tagged with one evidence family:\n- S (surface look): expert images, diver survey, blind parade, refit.\n- D (deposit context): artefacts in context, records, sub-bottom burial.\n- C (chronometric): foundation bracketing, pedestal/wear, crust.\n- M (mechanical): transport plus validation, bedding orientation, sub-bottom substrate.\n- L (material): lab analysis.\n\nAfter each purchase the solver computes the full-evidence leader V and its margin. It then recomputes the leader and margin with each family deleted in turn. A family is pivotal if deleting it changes the leader or drops the margin below tau.\n\n(3) Stopping and buying rules:\n- Commit V when no family is pivotal and the margin is at least tau.\n- Otherwise, among affordable tests whose prerequisites are met, buy the one that maximises (expected reduction in the pivotal family's share of the margin) / cost. This means buying evidence for the same question from a different family, for example lab analysis to back up a bedding result for natural, or foundation bracketing to back up artefacts in context for built.\n- If the budget, or a cost cap on expected gain, is reached while a family is still pivotal, return undetermined.\n\nTune tau and the cost cap only on the cost-weighted loss stated in the problem, on a small held-out split of scenarios. Do not condition on seeds.",
+      "addresses": [
+        "Radiocarbon on encrustation dates the wrong event, so every real ancient site is refuted",
+        "No symmetric decision rule: the protocol can refute but never uphold",
+        "Verdicts judged on shape by an unblinded expert, biased against real early work",
+        "Depends on the claimant's own images, so it fails when footage or location is withheld",
+        "Never buys the tests that actually settle cases",
+        "No 'undetermined' verdict and no explicit handling of uncertainty",
+        "Fixed spending of about $1,500 per site, regardless of what tests return",
+        "No safeguards against known confounders: 'attached' blocks, stray artefacts, storm or tsunami boulder fields",
+        "Takes test outputs at face value, with no check on equation bias or detection power"
+      ],
+      "risks": "Requiring agreement across two families may over-abstain on genuine sites where only one family is informative. An example is an ancient site with no artefacts, where only chronometric and mechanical evidence exist. Undetermined verdicts and extra spending could then cancel the accuracy gain. The family assignment is a judgement call. If two tests in different families share a hidden confounder (for example, sub-bottom burial and foundation bracketing are both fooled by later sediment), the redundancy check gives false confidence. The hand-set likelihood-ratio magnitudes may be miscalibrated relative to the real test reliabilities. The redundancy rule limits how much damage one bad weight can do but does not remove it. Corroborating tests such as lab analysis or bracketing can be expensive and gated behind prerequisites, which may push mean cost above the baseline's $1,500."
+    },
+    "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-leave-one-family-out-verdicts-commit-onl",
+    "full_results": {
+      "verdict_score": 0.32996875,
+      "correct_rate": 0.765625,
+      "wrong_rate": 0.03125,
+      "false_uphold_rate": 0.041666666666666664,
+      "false_refute_rate": 0.0,
+      "undetermined_rate": 0.203125,
+      "mean_cost_usd": 31065.625,
+      "failures": 0
+    }
+  },
+  "attributed": false,
+  "verdict": "not attributable: the gain does not come from the proposed mechanism",
+  "done": true
+}

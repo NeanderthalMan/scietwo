@@ -1,0 +1,234 @@
+{
+ "as built": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.33,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.203,
+   "mean_cost_usd": 31065.625
+  },
+  "gated": {
+   "verdict_score": 0.425,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.234,
+   "mean_cost_usd": 34096.875
+  }
+ },
+ "age windows wider": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.329,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.203,
+   "mean_cost_usd": 31206.25
+  },
+  "gated": {
+   "verdict_score": 0.423,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.234,
+   "mean_cost_usd": 34237.5
+  }
+ },
+ "sand cover 15%": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.355,
+   "correct_rate": 0.781,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.188,
+   "mean_cost_usd": 30151.562
+  },
+  "gated": {
+   "verdict_score": 0.448,
+   "correct_rate": 0.781,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.219,
+   "mean_cost_usd": 33323.438
+  }
+ },
+ "lab finds concretions 75%": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.314,
+   "correct_rate": 0.75,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.219,
+   "mean_cost_usd": 31065.625
+  },
+  "gated": {
+   "verdict_score": 0.409,
+   "correct_rate": 0.75,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.25,
+   "mean_cost_usd": 34096.875
+  }
+ },
+ "fewer finds, more strays": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.33,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.203,
+   "mean_cost_usd": 31065.625
+  },
+  "gated": {
+   "verdict_score": 0.425,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.234,
+   "mean_cost_usd": 34096.875
+  }
+ },
+ "more cementing of placed blocks": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.37,
+   "correct_rate": 0.797,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.172,
+   "mean_cost_usd": 30175.0
+  },
+  "gated": {
+   "verdict_score": 0.461,
+   "correct_rate": 0.797,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.203,
+   "mean_cost_usd": 33612.5
+  }
+ },
+ "pedestal distortion sd 0.6": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.33,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.203,
+   "mean_cost_usd": 31042.188
+  },
+  "gated": {
+   "verdict_score": 0.427,
+   "correct_rate": 0.766,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.234,
+   "mean_cost_usd": 33885.938
+  }
+ },
+ "all of the above": {
+  "baseline": {
+   "verdict_score": -1.672,
+   "correct_rate": 0.469,
+   "wrong_rate": 0.531,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 1.0,
+   "undetermined_rate": 0.0,
+   "mean_cost_usd": 1531.25
+  },
+  "selected": {
+   "verdict_score": 0.351,
+   "correct_rate": 0.781,
+   "wrong_rate": 0.031,
+   "false_uphold_rate": 0.042,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.188,
+   "mean_cost_usd": 30557.812
+  },
+  "gated": {
+   "verdict_score": 0.451,
+   "correct_rate": 0.781,
+   "wrong_rate": 0.0,
+   "false_uphold_rate": 0.0,
+   "false_refute_rate": 0.0,
+   "undetermined_rate": 0.219,
+   "mean_cost_usd": 33073.438
+  }
+ }
+}

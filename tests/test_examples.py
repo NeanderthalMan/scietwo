@@ -107,3 +107,100 @@ def test_lenr_sim_truth_is_deterministic_and_hidden():
     finally:
         sys.path.remove(str(LENR_SIM))
         sys.modules.pop("sim", None)
+
+
+ARCH_SIMS = {  # problem file -> (dir, primary metric, the class solver.py exports)
+    "submerged-claims-sim.yaml": ("submerged-claims-sim", "verdict_score", "Investigator"),
+    "trawl-survey-sim.yaml": ("trawl-survey-sim", "survey_score", "Surveyor"),
+}
+
+
+@pytest.mark.parametrize("yaml_name", sorted(ARCH_SIMS))
+def test_archaeology_sims_load(yaml_name):
+    d, metric, _ = ARCH_SIMS[yaml_name]
+    p = Problem.load(EXAMPLES / yaml_name)
+    assert (p.baseline_dir / "bench.py").exists() and (p.baseline_dir / "sim.py").exists()
+    assert p.primary_metric.name == metric and p.primary_metric.goal == "max"
+    assert set(p.protected_files) == {"bench.py", "sim.py"}
+
+
+def _bench(tmp_path, d, solver_src=None):
+    import json
+    import shutil
+    import subprocess
+
+    for f in ("bench.py", "sim.py", "solver.py"):
+        shutil.copy(EXAMPLES / d / f, tmp_path / f)
+    if solver_src is not None:
+        (tmp_path / "solver.py").write_text(solver_src)
+    subprocess.run([sys.executable, "bench.py", "--subset"], cwd=tmp_path, check=True,
+                   capture_output=True, timeout=120)
+    return json.loads((tmp_path / "results.json").read_text())
+
+
+def test_submerged_claims_sim_baseline_refutes_every_ancient_site(tmp_path):
+    r = _bench(tmp_path, "submerged-claims-sim")
+    assert r["failures"] == 0
+    assert r["false_refute_rate"] == 1.0  # the crust date measures the wrong event
+    assert r["verdict_score"] < 0
+
+
+def test_trawl_survey_sim_baseline_is_wrong_often(tmp_path):
+    r = _bench(tmp_path, "trawl-survey-sim")
+    assert r["failures"] == 0 and r["mean_cost_usd"] == 0
+    assert r["wrong_rate"] >= 0.3 and r["survey_score"] < 0
+
+
+@pytest.mark.parametrize("yaml_name", sorted(ARCH_SIMS))
+def test_archaeology_sims_score_a_crashing_solver_as_failures(tmp_path, yaml_name):
+    d, metric, cls = ARCH_SIMS[yaml_name]
+    src = (f"class {cls}:\n"
+           "    def __init__(self, info): pass\n"
+           "    def next_test(self, d): raise RuntimeError\n"
+           "    def next_action(self, d): raise RuntimeError\n"
+           "    def conclude(self): return {}\n")
+    r = _bench(tmp_path, d, src)
+    n = 16 if d == "submerged-claims-sim" else 12
+    assert r["failures"] == n and r["wrong_rate"] == 1.0 and r[metric] <= -4.0
+
+
+def test_submerged_claims_sim_undetermined_everywhere_scores_zero(tmp_path):
+    src = ("class Investigator:\n"
+           "    def __init__(self, info): pass\n"
+           "    def next_test(self, d): return None\n"
+           "    def conclude(self): return {'verdict': 'undetermined', 'reason': ''}\n")
+    assert _bench(tmp_path, "submerged-claims-sim", src)["verdict_score"] == 0.0
+
+
+@pytest.mark.parametrize("d", ["submerged-claims-sim", "trawl-survey-sim"])
+def test_archaeology_sim_truth_is_deterministic_and_hidden(d):
+    sys.path.insert(0, str(EXAMPLES / d))
+    try:
+        sim = importlib.import_module("sim")
+        if d == "submerged-claims-sim":
+            a, b = sim.Scenario(1, "ancient"), sim.Scenario(1, "ancient")
+            info = sim.Site(a).info()
+            hidden = {"origin", "age", "bias", "buried_transgression", "wear", "blocks", "mobile",
+                      "u_storm", "u_1755", "u_breaker", "noise_seed", "seed"}
+        else:
+            a, b = sim.Scenario(1, "even"), sim.Scenario(1, "even")
+            info = sim.Shelf(a).info()
+            hidden = {"kind", "band_ratio", "density", "thickness", "bones", "p_report", "fp_rate",
+                      "retention", "effort", "noise_seed", "seed"}
+        assert vars(a) == vars(b)
+        assert hidden <= set(vars(a)) and not hidden & set(info)
+    finally:
+        sys.path.remove(str(EXAMPLES / d))
+        sys.modules.pop("sim", None)
+
+
+def test_trawl_sim_truth_classes_are_separated():
+    sys.path.insert(0, str(EXAMPLES / "trawl-survey-sim"))
+    try:
+        sim = importlib.import_module("sim")
+        for i in range(20):
+            assert sim.Scenario(i, "even").true_ratio() > 0.7 * 0.999
+            assert sim.Scenario(i, "sparse").true_ratio() < 0.35 * 1.001
+    finally:
+        sys.path.remove(str(EXAMPLES / "trawl-survey-sim"))
+        sys.modules.pop("sim", None)

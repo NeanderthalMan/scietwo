@@ -1,0 +1,66 @@
+name: An effort-corrected trawl bycatch survey of a simulated drowned shelf
+statement: 'Design a survey (solver.py) that uses fishers'' reports of artefacts caught
+  by bottom trawlers to estimate how densely the deep part of a drowned shelf (band
+  C, 60-80 m) was occupied compared with the shallow part (band A, 20-40 m), counting
+  buried artefacts, and to call whether the deep band really was emptier. Each simulated
+  shelf (sim.py) hides the true densities and every reason the reports might mislead:
+  fishing effort that differs by cell and fleet (known from VMS with error), fleets
+  that report most, some or none of what they catch, Holocene sand that buries the
+  deep band in some shelves, depletion of the stock by fishing, natural stones reported
+  as artefacts, reports logged in the wrong cell, and Pleistocene bones on the same
+  path. The surveyor starts with five years of reports by cell, fleet and year, and
+  can buy replica seeding, sediment cores, verification of reports, onboard observers
+  and ROV transects within a budget. A wrong call costs four times a right one gains;
+  spending costs too; undetermined is allowed.
+
+  '
+sota: 'The baseline (solver.py) reads the reports as a find-spot map, as is usual:
+  raw reports per km2 in the deep band against the shallow band, with no correction
+  for effort, reporting, burial or false reports, and calls the deep band emptier
+  when the ratio is below 0.5. Full set: survey_score -0.98 (correct 0.60, wrong 0.40),
+  median |log error| 0.80, interval coverage 0.31, at no cost; subset -1.08.
+
+  '
+baseline_dir: examples/trawl-survey-sim
+subset_cmd: python bench.py --subset
+full_cmd: python bench.py
+results_file: results.json
+metrics:
+- name: survey_score
+  goal: max
+  primary: true
+- name: correct_rate
+  goal: max
+  primary: false
+- name: wrong_rate
+  goal: min
+  primary: false
+- name: ratio_log_error
+  goal: min
+  primary: false
+- name: ci_coverage
+  goal: max
+  primary: false
+- name: mean_cost_usd
+  goal: min
+  primary: false
+- name: failures
+  goal: min
+  primary: false
+rules:
+- Change only solver.py (and new modules it imports). Never edit bench.py or sim.py,
+  the scenarios, seeds or scoring.
+- The surveyor runs in its own process and must decide from the data it is given and
+  buys. Do not read, import or reconstruct sim.py's hidden scenario parameters, seeds
+  or random streams.
+- Stay within the budget and send only well-formed requests; a scenario that breaks
+  these, raises or times out is scored as a failure. failures must stay 0.
+- Python standard library only.
+- The method must work on unseen shelves; nothing keyed to the benchmark's seeds or
+  scenario order.
+- The call must be fair both ways; do not presume the deep shelf was empty or occupied.
+context_files:
+- NOTES.md
+protected_files:
+- bench.py
+- sim.py

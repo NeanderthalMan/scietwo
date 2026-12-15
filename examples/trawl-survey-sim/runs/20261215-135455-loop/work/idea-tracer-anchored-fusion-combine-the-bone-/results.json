@@ -1,0 +1,10 @@
+{
+  "survey_score": 0.34565833333333335,
+  "correct_rate": 0.6875,
+  "wrong_rate": 0.0625,
+  "undetermined_rate": 0.25,
+  "ratio_log_error": 0.4003585201691572,
+  "ci_coverage": 0.8541666666666666,
+  "mean_cost_usd": 18368.333333333332,
+  "failures": 0
+}

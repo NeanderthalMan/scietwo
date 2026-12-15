@@ -91,8 +91,18 @@ re-founded by people displaced by the rising sea
 submerged ruins fairly ([examples/submerged-claims/](examples/submerged-claims/), Atlantica
 first). All three are written up in
 [drowned-coasts-research-directions.pdf](examples/sunken-coastlines/drowned-coasts-research-directions.pdf),
-and the first steps of the Atlantica protocol are drafted as a pre-registration in
+and the Atlantica protocol is drafted as a pre-registration in
 [protocol.md](examples/submerged-claims/protocol.md).
+Two of them also have runnable simulators, calibrated on a catalogue of 53 real drowned sites,
+each taken through a full loop run. [examples/trawl-survey-sim/](examples/trawl-survey-sim/)
+asks where to look on a drowned shelf from what trawlers bring up; its run
+([README](examples/trawl-survey-sim/runs/20261215-135455-loop/README.md)) became the
+field protocol [trawl-survey-protocol.md](examples/sunken-coastlines/trawl-survey-protocol.md).
+[examples/submerged-claims-sim/](examples/submerged-claims-sim/) asks for a fair verdict on a
+claimed submerged structure; its run
+([README](examples/submerged-claims-sim/runs/20261215-145916-loop/README.md)) raised the score
+from −1.67 to +0.33, and to +0.42 with no wrong verdicts after one gate we added. It supplies Steps 2–3 and the verdict rule of
+the Atlantica protocol.
 
 **How to read the results:**
 
