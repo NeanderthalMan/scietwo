@@ -1,0 +1,89 @@
+{
+  "metric": "survey_score",
+  "goal": "max",
+  "baseline": -0.9791666666666666,
+  "best": {
+    "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+    "origin": "seed",
+    "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-pleistocene-bones-as-an-internal-tracer-",
+    "value": 0.45427083333333335,
+    "full_results": {
+      "survey_score": 0.45427083333333335,
+      "correct_rate": 0.625,
+      "wrong_rate": 0.041666666666666664,
+      "undetermined_rate": 0.3333333333333333,
+      "ratio_log_error": 0.4944532189572227,
+      "ci_coverage": 0.9375,
+      "mean_cost_usd": 812.5,
+      "failures": 0
+    }
+  },
+  "ranking": [
+    {
+      "title": "Pleistocene bones as an internal tracer: an artefact-to-bone ratio-of-ratios estimator with a verification-classified composition model",
+      "origin": "seed",
+      "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-pleistocene-bones-as-an-internal-tracer-",
+      "value": 0.45427083333333335,
+      "full_results": {
+        "survey_score": 0.45427083333333335,
+        "correct_rate": 0.625,
+        "wrong_rate": 0.041666666666666664,
+        "undetermined_rate": 0.3333333333333333,
+        "ratio_log_error": 0.4944532189572227,
+        "ci_coverage": 0.9375,
+        "mean_cost_usd": 812.5,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Covariance-intersection fusion of the bone tracer and the effort-corrected CPUE ratio, with a veto when they disagree and only cheap verification top-ups",
+      "origin": "evolved",
+      "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-covariance-intersection-fusion-of-the-bo",
+      "value": 0.40915833333333335,
+      "full_results": {
+        "survey_score": 0.40915833333333335,
+        "correct_rate": 0.5625,
+        "wrong_rate": 0.020833333333333332,
+        "undetermined_rate": 0.4166666666666667,
+        "ratio_log_error": 0.4710431340896222,
+        "ci_coverage": 1.0,
+        "mean_cost_usd": 14001.666666666666,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Tracer-anchored fusion: combine the bone ratio-of-ratios with an effort-corrected CPUE ratio, gated by a consistency check, and spend only where it can flip abstain to call",
+      "origin": "evolved",
+      "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-tracer-anchored-fusion-combine-the-bone-",
+      "value": 0.34565833333333335,
+      "full_results": {
+        "survey_score": 0.34565833333333335,
+        "correct_rate": 0.6875,
+        "wrong_rate": 0.0625,
+        "undetermined_rate": 0.25,
+        "ratio_log_error": 0.4003585201691572,
+        "ci_coverage": 0.8541666666666666,
+        "mean_cost_usd": 18368.333333333332,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Fleet-as-own-control depletion contrast with sequential value-of-information purchases",
+      "origin": "seed",
+      "workspace": "examples/trawl-survey-sim/runs/20261215-135455-loop/work/idea-fleet-as-own-control-depletion-contrast-",
+      "value": 0.2663125,
+      "full_results": {
+        "survey_score": 0.2663125,
+        "correct_rate": 0.625,
+        "wrong_rate": 0.0625,
+        "undetermined_rate": 0.3125,
+        "ratio_log_error": 0.6545857495568453,
+        "ci_coverage": 0.9375,
+        "mean_cost_usd": 21737.5,
+        "failures": 0
+      }
+    }
+  ],
+  "evaluated": 4,
+  "stopped": "reached 4 good ideas"
+}

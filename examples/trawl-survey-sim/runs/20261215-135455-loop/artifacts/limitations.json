@@ -1,0 +1,54 @@
+{
+  "limitations": [
+    {
+      "title": "No correction for fishing effort",
+      "description": "The baseline divides raw reports by area (km2), not by trawl effort. Effort differs by cell and by fleet, so the deep-to-shallow ratio partly measures where boats fished rather than where people lived. If deep cells are fished less, they look emptier than they were.",
+      "evidence": "The problem statement says effort varies by cell and fleet and is known from VMS with error. The baseline uses reports per km2 only. Its median |log error| is 0.80, meaning the estimated ratio is typically off by a factor of about 2.2."
+    },
+    {
+      "title": "Ignores differences in how much each fleet reports",
+      "description": "Some fleets report most of what they catch, some report part of it, and some report nothing. Pooling all reports mixes fleets that report at different rates. If those fleets work the two bands in different proportions, the ratio is biased. Fleets that report nothing should be dropped or estimated from observer data, not counted as zero finds.",
+      "evidence": "The sim includes fleets that report 'most, some or none'. The baseline makes no per-fleet adjustment and never buys onboard observers or replica seeding, which measure reporting and catch rates directly."
+    },
+    {
+      "title": "Does not count buried artefacts (Holocene sand in the deep band)",
+      "description": "The target counts buried artefacts. In some shelves sand covers the deep band, so trawls bring up fewer finds there. The baseline reads that as low occupation, which biases its calls towards 'deep band emptier' exactly on buried shelves.",
+      "evidence": "Burial only affects the deep band and only on some shelves, so the baseline's 0.40 wrong rate is plausibly concentrated in buried-shelf scenarios. Sediment cores and ROV transects, which could measure burial depth or the hidden fraction, are never bought."
+    },
+    {
+      "title": "Assumes finds per year stay constant (no depletion)",
+      "description": "Trawling removes artefacts from the seabed over time. Heavily fished cells therefore show falling yields across the five years. Pooling all years without modelling this decay underestimates the original density wherever effort was high.",
+      "evidence": "Reports are given by cell, fleet and year, but the baseline throws away the year dimension. The sim explicitly includes stock depletion by fishing. A removal (catch-vs-cumulative-effort) estimator could use the yearly trend."
+    },
+    {
+      "title": "False positives (natural stones, Pleistocene bones) are counted as artefacts",
+      "description": "Every report is treated as a real artefact. Natural stones reported as artefacts and Pleistocene bones on the same trawl path inflate the counts. If their rate differs between the bands, they shift the ratio, and they push both bands' densities up.",
+      "evidence": "The sim includes stones misreported as artefacts and Pleistocene bones. The baseline buys no verification of reports, so it cannot estimate a true-positive rate per band or per fleet."
+    },
+    {
+      "title": "Reports logged in the wrong cell are not accounted for",
+      "description": "Some reports are logged in the wrong cell. Near the band boundaries this moves counts between bands or into intermediate band B, which blurs the contrast between A and C. The baseline does not model this spatial misattribution or trim cells near the boundaries.",
+      "evidence": "The sim includes mislocated reports. The baseline maps report counts directly to cells, and its poor ratio error (0.80) is consistent with uncorrected biases of this kind."
+    },
+    {
+      "title": "Fixed 0.5 cutoff makes the call ignore uncertainty, and it never answers 'undetermined'",
+      "description": "The baseline calls 'deep emptier' whenever the point ratio falls below 0.5. It never abstains, even though a wrong call costs four times what a right call gains. When the evidence is ambiguous, abstaining has higher expected value than a coin-flip call. The rule should be based on the posterior probability that the ratio is below the threshold, with an abstain region set by the 4:1 payoff.",
+      "evidence": "Correct 0.60 and wrong 0.40 give 0.60 \u2212 4\u00d70.40 = \u22121.00, matching the reported survey_score of \u22120.98. Abstaining everywhere would score about 0, so the baseline is worse than never calling."
+    },
+    {
+      "title": "Intervals are badly calibrated",
+      "description": "The baseline's intervals ignore the main sources of uncertainty: error in the VMS effort data, uncertainty in reporting rates, burial fraction, the false-report rate and overdispersed counts. As a result the intervals are far too narrow and/or biased.",
+      "evidence": "Interval coverage is 0.31, far below the nominal level. A method that propagates these uncertainties, for example with a parametric bootstrap or a Bayesian model, could be measured directly on ci_coverage."
+    },
+    {
+      "title": "Budget unused: diagnostic purchases are never made",
+      "description": "The baseline spends nothing. It does not buy replica seeding (to calibrate catch-and-report probability per fleet and band), cores (to measure burial), verification (to measure the false-report rate), observers (to measure reporting rates) or ROV transects (direct density checks). It also has no rule for deciding which purchase is worth its cost in a given scenario, such as buying cores only when deep-band yields look suspiciously low.",
+      "evidence": "The baseline's mean_cost_usd is 0, while its score is \u22120.98. Even a moderate spend that cuts the wrong rate would raise the net score, because a single avoided wrong call is worth 4 units."
+    },
+    {
+      "title": "Does not adapt to the scenario: one fixed rule for every shelf",
+      "description": "Every shelf gets the same raw ratio regardless of what the data suggest, whether that is burial, a non-reporting fleet dominating one band, or strong depletion trends. It performs worse on the harder subset.",
+      "evidence": "The baseline scores \u22121.08 on the subset versus \u22120.98 on the full set, which suggests its errors grow with the confounders the subset emphasises."
+    }
+  ]
+}
