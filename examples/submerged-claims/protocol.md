@@ -1,12 +1,17 @@
-# Atlantica: pre-registration for Steps 0 and 1
+# Atlantica: pre-registration for Steps 0–3 and the verdict rule
 
-**Status: draft, for agreement with the claimant. Nothing here has been measured.**
-This is the first concrete piece of the staged protocol in Part 3 of
-[drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf),
-assembled from the seeds run
+**Status: draft, for agreement with the claimant. Nothing at the site has been measured.**
+This is the staged protocol from Part 3 of
+[drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
+Steps 0–1 come from the seeds run
 [runs/20261214-213146-seeds/](runs/20261214-213146-seeds/) (ideas "Archive time-lapse",
 6.0, and "Hydrodynamic survival filter", 6.0; full methods and risks in
-`artifacts/seed_ideas.json`). Steps 2 (blind evidence) and 3 (fieldwork) are not drafted yet.
+`artifacts/seed_ideas.json`). Steps 2–3 and the verdict rule come from a full loop run on a
+simulated benchmark of 64 claimed sites
+([../submerged-claims-sim/](../submerged-claims-sim/), run
+[20261215-145916-loop](../submerged-claims-sim/runs/20261215-145916-loop/README.md)), plus one
+gate we added afterwards. The simulator was calibrated on a catalogue of 53 real drowned sites
+and claims. It is a toy: it shows which rules fail and why, not what the Salmedina blocks are.
 
 Its aim is a test the claim can win. Every row below fixes, before any data is looked at,
 the result that favours the claim, the result that refutes it, and when the answer is
@@ -111,7 +116,7 @@ the claimed wall's width and depth below water at the image's tide.
 
 | Result | Verdict on P2 (and P1 where stated) |
 |---|---|
-| A listed wall is **absent** in ≥2 independent images where its detection probability is ≥0.9, **or** moves or rotates between images by more than 3× the georeferencing error | **Refutes P2** for that wall: it is younger than, or has moved since, that image. A moved wall goes to 1b and Step 3 as possibly mobile |
+| The power-weighted likelihood of the wall's record of detections and absences is **>20 times** higher if the wall postdates the earliest absent image than if it predates every image (see below), **or** it moves or rotates between images by more than 3× the georeferencing error | **Refutes P2** for that wall: it is younger than, or has moved since, that image. A moved wall goes to 1b and Step 3 as possibly mobile |
 | The wall is **present with stable geometry** in every image with detection probability ≥0.9, back to the earliest | **Favours P2 (necessary condition met)**: the wall is older than the earliest such image. Passes on to 1b and Step 3 |
 | The wall's outline overlaps a documented corral, beacon or harbour work by >70% | **P1: anthropogenic, historic**, naming the archive record. P2 refuted for that wall |
 | No image reaches 0.9 detection power at the registered depth | **Undetermined: insufficient optical power at depth D.** Goes to Step 3 |
@@ -122,8 +127,21 @@ value is in fixing the target and checking the archives. The intertidal version 
 1a has real power. Presence back to 1945 only rules out a modern origin: it cannot tell
 Roman from 11 ka.
 
-Two non-detections are required, not one, because sand can bury a feature and uncover it
-again. The controls' own visibility in the same frame checks for that.
+**Why not a fixed count of absences.** An earlier draft refuted a wall absent from two
+images with detection power ≥0.9. On the simulated benchmark that rule refuted real ancient
+sites: sand covers a feature in some years and uncovers it in others, so two absences turn up
+by chance across a dozen images. The rule now weighs every image, comparing two accounts:
+"the wall predates every image" and "the wall was built after image t", for each t.
+
+- Under "predates", an image with detection probability p gives a detection the likelihood
+  (1 − s)·p and an absence s + (1 − s)(1 − p). Here s is the chance of temporary sand cover:
+  the share of the frame's controls that drop out between neighbouring images.
+- Under "built after t", images up to t must show nothing (likelihood 1 for an absence,
+  and a detection there rules this account out). Later images are scored as under
+  "predates".
+
+Twenty to one is about 3 nats. An absence between two detections never supports "built
+after", so one gap in a run of sightings cannot refute a wall.
 
 ## Step 1b — Could the arrangement have survived? (budget: US$8k cap, no sampling)
 
@@ -191,17 +209,96 @@ arrangement must have survived ~6–7 ka in the surf zone plus 1755. At ~20 m, p
 and 1755 flows near the bed are weaker, and breaker-zone passage (~9–8.5 ka, if local motion
 is small) carries most of the weight, so the local sea-level curve matters most.
 
-## Summary of what Steps 0–1 can and cannot settle
+## Step 2 — What the blocks are and what they stand on (fieldwork; survey permit, one sample permit)
 
-| Proposition | Can be refuted at Step 1 | Can be supported at Step 1 |
+**What it tests.** P1, and whether the blocks are even candidates for P2. Every test here was
+on offer in the simulator, and the rules below are the ones that kept the selected method
+from being fooled there. Step 2 starts with a scaled diver survey of the listed blocks. In
+the simulator it cost about US$7k, or three times that when the claimant had not fixed the
+location and every published location had to be surveyed.
+
+| Test | What it decides | Rule fixed in advance |
 |---|---|---|
-| P1 made by people | Only by matching a historic work (which makes it human-made but recent) | No; goes to Step 2 (blind parade) and Step 3 (bedding) |
-| P2 older than 11 ka | Yes: young or mobile in images (1a), or broken up by forcing it must have met (1b) | Only as "necessary condition met" |
-| P3 violent displacement | No | Partly: which events could have moved the blocks |
+| Survey: block axes, contact (free, interlocked, joint-bounded), displaced blocks | The block list for every later test | A joint-bounded or "attached" block is **not** evidence of natural rock on its own. In the simulator, placed blocks cemented to the floor read the same way. It counts toward natural only once the sub-bottom profile shows the block continuous with bedrock |
+| Sub-bottom profile | What the blocks rest on, and past burial | "Rests on sediment" over postglacial sediment favours placement (the test that settled Lake Constance; Perler et al. 2024). "Continuous with bedrock" favours natural. Evidence of past burial is what the 1b burial objection needs |
+| Bedding: dip and strike of each block against the adjacent bedrock | Bedrock cracked in place against laid slabs and boulders | Bedrock: dip and strike both match. Laid slabs: dip often matches, strike is random. Boulders and concretions: both random. Threshold angles are set from the local outcrop before the blocks are measured |
+| Refit of each "displaced" block to its gap | P3: collapse against wave transport | Near its gap and downslope: collapse. Far and along the W–SW wave approach: transport. This is the test 1b handed on |
+| Lab sample: thin section, XRD, stable isotopes on one or two blocks | Concretion against worked stone | Authigenic carbonate concretions (the Zakynthos case; Andrews et al. 2016) are **natural**. Local bedrock does **not** tell built from natural, because builders used the local stone. Tool marks count only if a blind second analyst finds them |
+| Blind identification parade: six raters, the claimed blocks mixed with dated local foils, built and natural | Whether "looks built" carries information at this site | Weak evidence either way. Real early stone works were first called natural (Lake Constance, the Alpena–Amberley drive lane), so a "looks natural" result cannot refute P1. Each rater's call is weighted by their hit rate on the foils |
+
+**Stray finds count for nothing.** Artefacts lying on or between the blocks are not evidence of
+P1. On real coasts they come from boats, ballast and offerings over natural rock (Khoa Reef). Only
+finds sealed in context under or between the blocks count, at Step 3.
+
+## Step 3 — When were the blocks placed? (fieldwork; excavation permit)
+
+**What it tests.** P2. This is the step the earlier steps cannot replace: archives (1a) and wave
+survival (1b) give only necessary conditions, and a Roman work that survived 1755 passes both.
+The crust date is **not** a dating line. It dates the marine growth on the block, not its
+placement, and in the simulator it refuted every real ancient site.
+
+Three dating lines, bought in this order of cost:
+
+| Line | What it measures | Rule fixed in advance |
+|---|---|---|
+| Pedestal clock: height of the wear pedestal under each block, divided by a local wear rate | Time the block has sat in the marine wear window | The wear rate is measured on blocks of **known date at this site and depth**. A rate from elsewhere, or an uncalibrated pedestal, is not used. Scour and burial change the clock in ways a calibration on other blocks may not see, so this line can support an age; it alone cannot refute one |
+| Artefact search: test pits in sediment sealed against or under the blocks | Diagnostic finds in context, and dated organic material | Diagnostic finds of the claimed period, sealed in context, support P1 and the period. Undiagnostic or unsealed finds and loose organic dates do not (natural bone beds and driftwood carry dates too) |
+| Foundation bracket: dates on material sealed directly under a block (maximum age) and on deposits built up against it (minimum age) | When the block was set down | The minimum age is the bound that counts for P2. "No datable material" is undetermined, never a refutation |
+
+## The verdict rule
+
+This is the rule the loop selected, with one gate we added after it. On the simulated benchmark
+the combination made **no wrong verdict** on 64 sites. That held under every misspecification
+in the stress test, including all of them at once. It answered undetermined on about a quarter
+of sites, at about US$34k per site. The baseline it replaced (an unblinded expert look plus a
+crust date) refuted every real ancient site.
+
+1. **Every result becomes evidence for or against three accounts: built before the site drowned,
+   built since, and natural.** The weights are set before signature, from the published
+   performance of each test and the local controls. Calibrations come first: transport
+   thresholds count only after the 1b validation and are corrected by its measured bias,
+   pedestals only after the local wear-rate calibration, archive absences only by measured
+   detection power.
+2. **Every result belongs to one family**: surface look (parade, survey shape), deposit context
+   (sub-bottom, finds in context), chronometric (archive, pedestal, bracket), mechanical (1b,
+   refit) or material (lab sample, bedding).
+3. **Commit only to a verdict that survives losing any one family.** The leading account must
+   stay ahead by a margin fixed at signature (0.8 nats, about 2.2 to 1, in the simulator) when any
+   single family is deleted. Otherwise buy the test with the most expected discrimination per
+   dollar. If nothing affordable can change the verdict, it is **undetermined**. In the
+   simulator, removing this rule took the score from +0.33 to −0.21: the plain margin committed
+   on one strong family that happened to be wrong.
+4. **The gate: uphold "built before the site drowned" only on a dating line that measures it.**
+   That means a calibrated pedestal clock, diagnostic finds sealed in context, or a foundation
+   bracket. Elimination is not enough: no historic record, present in the earliest image, and
+   looking built can all hold for a Roman work. Without a dating line, the verdict is
+   undetermined. In the simulator this gate removed the selected method's two false
+   upholdings (Roman works called ancient) and cost nothing in correct verdicts.
+5. **P2 needs more than "built before drowning".** The Salmedina flank at −20 m drowned around
+   9–8.5 ka, before local land movement. So a site built before it drowned may still be younger
+   than 11 ka. P2 is upheld only if the dating line's lower bound is older than 11 ka. A bound
+   between the local drowning age and 11 ka is reported as **"built before drowning; P2
+   undetermined"**. A bound younger than the drowning age refutes P2.
+
+**Expected outcome, stated in advance.** If the walls are natural, the likely verdict is
+natural from material and bedding evidence at Step 2, as at Zakynthos. If they are a historic
+work, it is a records match (1a) or a bracket. If they are early and built, the protocol can
+say so only through Step 3. In the simulator, 4 of the 16 truly ancient sites ended
+undetermined: no dating line was affordable or none returned datable material. An undetermined
+verdict is the protocol working, not failing.
+
+## Summary of what each step can settle
+
+| Proposition | Can be refuted | Can be supported |
+|---|---|---|
+| P1 made by people | By a historic-work match (1a: human-made but recent), or by material and bedding evidence of natural rock (Step 2), with no family dissenting | By finds sealed in context (Step 3), with Step 2 evidence of placement (resting on sediment, laid bedding). Not by shape alone |
+| P2 older than 11 ka | Young or mobile in images (1a); broken up by forcing it must have met (1b); a dating line younger than the local drowning age (Step 3) | Only by a Step 3 dating line whose lower bound is older than 11 ka. Steps 1a and 1b give necessary conditions only |
+| P3 violent displacement | By the refit (Step 2): displaced blocks lie near their gaps, downslope | Partly: 1b says which events could move the blocks, the refit says whether they did |
 | P4 Atlantis | Not tested | Not tested |
 
-Total for Steps 0–1: under about US$11k and no sampling permit, plus 1–2 dive days only
-if the claimant's footage has no scale.
+Steps 0–1 cost under about US$11k with no sampling permit, plus 1–2 dive days if the
+claimant's footage has no scale. Steps 2–3 need survey, sampling and excavation permits. In
+the simulator, the whole protocol averaged about US$34k per site, against a cap of US$60k.
 
 ## Still to do before this can be signed
 
@@ -211,10 +308,22 @@ if the claimant's footage has no scale.
   references checked.
 - Transcribe the Nandasena et al. (2011) equations from the paper and find published
   density values for local calcarenite and beachrock.
-- Draft Step 2 (identification parade; sealed rival forecasts) and Step 3 (pedestal clock,
-  bedding, refit, foundation bracketing).
+- Set the verdict-rule weights for each test, the bedding angle thresholds and the
+  commitment margin from published test performance and local controls, and have both
+  sides sign them.
+- Find blocks of known date at Salmedina's depths for the pedestal wear-rate calibration, or
+  record that the pedestal line is unavailable.
+- Fix the local drowning age of each registered depth from the chosen sea-level curve.
+- Name the laboratory for the material analyses and the dating methods for the bracket.
+- The simulator does not model the low real-world prior for architecture deeper than ~15 m.
+  Decide whether the verdict rule starts from that prior or from even odds, and say so.
 
-## References (checked against Crossref, 2026-12-14)
+## References (checked against Crossref, 2026-12-14; the two added on 2026-12-15 checked that day)
+
+- Andrews, J.E., Stamatakis, M.G., Marca-Bell, A., Stewart, C. & Millar, I.L. (2016). Exhumed
+  hydrocarbon-seep authigenic carbonates from Zakynthos Island (Greece): concretions not
+  archaeological remains. *Marine and Petroleum Geology* 76:16–25.
+  doi:10.1016/j.marpetgeo.2016.05.022
 
 - Cox, R. et al. (2020). Systematic review shows that work done by storm waves can be
   misinterpreted as tsunami-related because commonly used hydrodynamic equations are flawed.
@@ -239,3 +348,6 @@ if the claimant's footage has no scale.
 - Nott, J. (2003). Waves, coastal boulder deposits and the importance of the pre-transport
   setting. *Earth and Planetary Science Letters* 210:269–276.
   doi:10.1016/S0012-821X(03)00104-3
+- Perler, J. et al. (2024). Postglacial evolution of the Lake Constance shelf and its relation
+  to a 10-km long chain of submerged Neolithic mounds. *Journal of Paleolimnology* 72:221–239.
+  doi:10.1007/s10933-024-00322-2

@@ -1,0 +1,89 @@
+{
+  "metric": "verdict_score",
+  "goal": "max",
+  "baseline": -1.6715625,
+  "best": {
+    "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+    "origin": "seed",
+    "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-leave-one-family-out-verdicts-commit-onl",
+    "value": 0.32996875,
+    "full_results": {
+      "verdict_score": 0.32996875,
+      "correct_rate": 0.765625,
+      "wrong_rate": 0.03125,
+      "false_uphold_rate": 0.041666666666666664,
+      "false_refute_rate": 0.0,
+      "undetermined_rate": 0.203125,
+      "mean_cost_usd": 31065.625,
+      "failures": 0
+    }
+  },
+  "ranking": [
+    {
+      "title": "Leave-one-family-out verdicts: commit only when the verdict still stands after deleting any one family of evidence channels, and spend budget to remove the pivotal family",
+      "origin": "seed",
+      "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-leave-one-family-out-verdicts-commit-onl",
+      "value": 0.32996875,
+      "full_results": {
+        "verdict_score": 0.32996875,
+        "correct_rate": 0.765625,
+        "wrong_rate": 0.03125,
+        "false_uphold_rate": 0.041666666666666664,
+        "false_refute_rate": 0.0,
+        "undetermined_rate": 0.203125,
+        "mean_cost_usd": 31065.625,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Verdict-quotient lookahead planning for the event-chronology solver: value tests only by how they split the four verdicts, value calibration and measurement as a pair, and stop when no plan pays for itself",
+      "origin": "evolved",
+      "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-verdict-quotient-lookahead-planning-for-",
+      "value": 0.320046875,
+      "full_results": {
+        "verdict_score": 0.320046875,
+        "correct_rate": 0.703125,
+        "wrong_rate": 0.046875,
+        "false_uphold_rate": 0.020833333333333332,
+        "false_refute_rate": 0.0,
+        "undetermined_rate": 0.25,
+        "mean_cost_usd": 19557.8125,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Leave-one-family-out commit rule at verdict level, with buying by paired lookahead that values only steps toward a robust verdict, and a chronology consistency veto",
+      "origin": "evolved",
+      "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-leave-one-family-out-commit-rule-at-verd",
+      "value": 0.28825,
+      "full_results": {
+        "verdict_score": 0.28825,
+        "correct_rate": 0.703125,
+        "wrong_rate": 0.03125,
+        "false_uphold_rate": 0.020833333333333332,
+        "false_refute_rate": 0.0,
+        "undetermined_rate": 0.265625,
+        "mean_cost_usd": 28987.5,
+        "failures": 0
+      }
+    },
+    {
+      "title": "Event-chronology constraint solver: each origin class is a required ordering of datable events, and the verdict is whichever class's timeline is still consistent",
+      "origin": "seed",
+      "workspace": "examples/submerged-claims-sim/runs/20261215-145916-loop/work/idea-event-chronology-constraint-solver-each-",
+      "value": -0.310109375,
+      "full_results": {
+        "verdict_score": -0.310109375,
+        "correct_rate": 0.546875,
+        "wrong_rate": 0.109375,
+        "false_uphold_rate": 0.020833333333333332,
+        "false_refute_rate": 0.0625,
+        "undetermined_rate": 0.34375,
+        "mean_cost_usd": 41948.4375,
+        "failures": 0
+      }
+    }
+  ],
+  "evaluated": 4,
+  "stopped": "reached 4 good ideas"
+}

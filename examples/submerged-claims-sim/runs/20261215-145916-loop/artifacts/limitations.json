@@ -1,0 +1,49 @@
+{
+  "limitations": [
+    {
+      "title": "Radiocarbon on encrustation dates the wrong event, so every real ancient site is refuted",
+      "description": "The age verdict rests on a radiocarbon date from the crust on the blocks. That crust grows after the blocks are placed, and for a drowned site after the sea covers them. It sets a minimum age for submergence, not a date of construction. Applying the rule 'crust under 3,000 years means recent work' turns a young crust, which is expected on genuinely ancient drowned work, into a refutation. A better protocol would date construction directly: foundation bracketing, artefacts in sealed context, or sub-bottom evidence of past burial. It would treat a young crust as uninformative about whether people placed the blocks.",
+      "evidence": "The stated result is false_refute_rate 1.0: every ancient_built site was wrongly refuted. The problem statement says outright that the crust date 'dates the wrong event'."
+    },
+    {
+      "title": "No symmetric decision rule: the protocol can refute but never uphold",
+      "description": "The baseline's only age test points one way. It can move a site to recent_built, but nothing it does can positively support ancient_built. This breaks the fairness requirement that every rule state which result favours the claim and which refutes it. A false uphold rate of 0.0 here reflects a one-sided rule, not accuracy. A fair protocol needs paired criteria for each class, for example: lab analysis showing in-place fracture or concretion means natural; artefacts in context plus a bracketing date means built.",
+      "evidence": "false_uphold_rate is 0.0 while false_refute_rate is 1.0. The overall verdict_score is -1.67 because wrongly refuting a real site costs as much as wrongly upholding a natural one."
+    },
+    {
+      "title": "Verdicts judged on shape by an unblinded expert, biased against real early work",
+      "description": "One expert who knows the claim looks at the images and judges whether the structure is built or natural. Real early stonework is low and looks less built than recent works, so shape-based judgment will tend to call ancient sites natural or recent and to call neat-looking recent works built. Being unblinded adds confirmation bias. The simulator offers a blind identification parade and digital refitting of displaced blocks, which give a controlled test of how well the expert discriminates. The baseline uses neither.",
+      "evidence": "The problem notes that verdicts that held up in real disputes 'never [came] from shape alone' and that early work 'looks less built than recent works do'. The baseline's correct rate is only 0.47."
+    },
+    {
+      "title": "Depends on the claimant's own images, so it fails when footage or location is withheld",
+      "description": "The expert judges from images the claimant supplies. When the claimant withholds footage or location, the protocol has nothing to work from, or only the claimant's selected framing. It has no fallback, such as records searches, an archive time-lapse, or a diver survey to find or check the site independently. It also never weighs a refusal to share as information in either direction.",
+      "evidence": "The subset score is -1.83, worse than the full-set -1.83 vs -1.67 gap would suggest by chance. The problem states that some claimants withhold location or footage, and the baseline has no path for those cases."
+    },
+    {
+      "title": "Never buys the tests that actually settle cases",
+      "description": "Lab analysis of samples, which can show a site is natural, and artefacts in context plus foundation bracketing, which can show it is built, are the evidence that settled real disputes. The baseline buys neither. It also ignores bedding orientation and the sub-bottom check of what the blocks rest on. Those tests separate bedrock cracked in place, exhumed concretions, and placed blocks.",
+      "evidence": "The problem statement says that in real disputes the verdicts that held came from 'lab analysis of samples (shown natural) or from artefacts in context plus a date (shown built)'. The baseline's two inputs are imagery and a crust date."
+    },
+    {
+      "title": "No 'undetermined' verdict and no explicit handling of uncertainty",
+      "description": "The protocol always commits to a class, even when the evidence cannot tell them apart. Wrong verdicts are penalised and undetermined is a legal answer, so a protocol that holds back when the evidence is weak or conflicting should beat forced guessing. The baseline has no stopping or confidence rule.",
+      "evidence": "wrong_rate is 0.53, higher than correct_rate at 0.47. This suggests many verdicts were forced on weak evidence where undetermined would have cost less."
+    },
+    {
+      "title": "Fixed spending of about $1,500 per site, regardless of what tests return",
+      "description": "Every site gets the same expert review plus radiocarbon, whatever the early results show. The protocol never chooses its next test based on the last result, never stops early when one result is decisive (for example, lab analysis showing concretion), and never puts more budget into ambiguous cases. A sequential protocol that maximises information per dollar could cut mean_cost_usd and improve accuracy together.",
+      "evidence": "mean_cost is about $1,500 per site, with a single static recipe. The metrics charge for spending and reward correctness, which favours adaptive test selection."
+    },
+    {
+      "title": "No safeguards against known confounders: 'attached' blocks, stray artefacts, storm or tsunami boulder fields",
+      "description": "Old placed blocks can be cemented to the rock floor, so 'attached to bedrock' does not mean natural. Stray artefacts and dates can lie on top of natural rock, so an artefact without context does not mean built. Storm or tsunami boulder fields can look like arranged walls. The baseline has none of these checks. Any simple fix that adds artefacts or attachment as single-test rules would bring in new false upholds or refutes. The protocol should require artefacts in context (foundation bracketing, burial evidence from sub-bottom checks). For boulder fields it should compare transport thresholds against the forcing the claimed age requires.",
+      "evidence": "The problem lists cemented placed blocks, stray artefacts and dates over natural rock, and storm or tsunami boulder fields as distractors. None of the baseline's tests can tell these apart."
+    },
+    {
+      "title": "Takes test outputs at face value, with no check on equation bias or detection power",
+      "description": "Some tests carry known systematic errors. Boulder-transport thresholds carry a bias shared across the whole scenario, which can be corrected using validation on local blocks of known history. Pedestal heights need a local wear-rate calibration to convert into ages. The archive time-lapse comes with a measured detection power, so a failure to detect something is only weak evidence when that power is low. The baseline does no calibration. Its radiocarbon cut-off of 3,000 years is a fixed threshold with no check against local conditions.",
+      "evidence": "The problem specifies a scenario-wide bias in the transport equations, a validation test, a wear-rate calibration, and measured detection power. Each implies raw readings are miscalibrated unless corrected. The baseline uses a hard-coded crust-age cut-off."
+    }
+  ]
+}

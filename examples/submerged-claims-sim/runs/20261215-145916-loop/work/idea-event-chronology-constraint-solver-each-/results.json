@@ -1,0 +1,10 @@
+{
+  "verdict_score": -0.310109375,
+  "correct_rate": 0.546875,
+  "wrong_rate": 0.109375,
+  "false_uphold_rate": 0.020833333333333332,
+  "false_refute_rate": 0.0625,
+  "undetermined_rate": 0.34375,
+  "mean_cost_usd": 41948.4375,
+  "failures": 0
+}
