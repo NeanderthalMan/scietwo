@@ -19,3 +19,7 @@ A readable write-up of all three archaeology runs, with references checked by ha
 
 The first two steps of the protocol (commitment and desk tests) are drafted as a
 pre-registration, with decision tables, in [protocol.md](protocol.md).
+
+A plain-language PDF of the protocol, for non-specialists, with protocol.md word for word as
+Part 2: [Atlantica-protocol-plain-language.pdf](Atlantica-protocol-plain-language.pdf).
+Rebuild it with `examples/submerged-claims/report/build.sh` after any change to protocol.md.
