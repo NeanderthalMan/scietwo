@@ -20,3 +20,7 @@ A readable write-up of all three archaeology runs, with references checked by ha
 The protocol (Steps 0–3 and the verdict rule) is drafted as a pre-registration, with decision
 tables, in [protocol.md](protocol.md). It is at draft 2; the changes from draft 1 are listed at
 its end.
+
+A plain-language PDF of the protocol, for non-specialists, with protocol.md word for word as
+Part 2: [Atlantica-protocol-plain-language.pdf](Atlantica-protocol-plain-language.pdf).
+Rebuild it with `examples/submerged-claims/report/build.sh` after any change to protocol.md.
