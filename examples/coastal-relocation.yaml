@@ -1,0 +1,55 @@
+name: Were the "first cities" re-founded settlements displaced by rising seas?
+statement: 'Major post-glacial sea-level rise would have forced any coastal communities
+  to move inland and re-establish themselves. It is possible, maybe likely, that some
+  of what archaeology labels the "first" cities or first complex settlements, which
+  appear remarkably well organised and planned, are in fact re-established centres
+  whose earlier phases (and the learning that produced that organisation) lie on now-drowned
+  coasts. Survivorship bias would then make urbanism look like it appears suddenly
+  inland. Propose research directions that would test this: what traces a displaced
+  and re-founded community should leave inland (and offshore), how to tell relocation
+  from local development, and which regions and periods could give a decisive answer.
+  A good idea must say what result would count against the hypothesis.
+
+  '
+sota: 'Conventional chronology: sea level rose fastest between ~16 and ~8 ka (including
+  meltwater pulse 1A around 14.5 ka, ~15-20 m in a few centuries) and was close to present
+  by ~7-6 ka; some coasts then had a mid-Holocene highstand (the head of the Persian
+  Gulf reached far inland near Ur and Eridu ~6-5 ka before retreating). The earliest
+  cities in the usual sense (Uruk and other southern Mesopotamian centres, ~4000-3100
+  BCE; Indus, Egyptian and Chinese centres later) postdate sea-level stabilisation
+  by one to two thousand years, and are usually explained by a long inland, documented
+  sequence: Natufian sedentism, PPN villages and monuments (Jericho, Gobekli Tepe ~9.5
+  ka BCE, Catalhoyuk), Ubaid settlements from ~6500 BCE whose earliest levels in the
+  south are deeply buried in alluvium and below the water table. Counterpoints that
+  keep the question open: the Gulf Oasis hypothesis (Rose 2010) argues for populations
+  in the drowned Gulf basin who appear abruptly on the new shoreline ~7.5 ka; submerged
+  Neolithic villages exist (Atlit Yam ~9 ka); coastal and deltaic early phases (e.g.
+  Eridu''s lowest levels, Nile delta, Yangtze delta) are under sediment or water; and
+  flood traditions are widespread. No study has systematically tested whether early
+  complex settlements show founder signatures of an organised coastal population (sudden
+  arrival of a mature planned layout, imported maritime technology or diet, coastal
+  ancestry in aDNA) rather than gradual local growth.
+
+  '
+baseline_dir: coastal-relocation
+subset_cmd: python -c "raise SystemExit('seeds-only problem, no runnable benchmark')"
+full_cmd: python -c "raise SystemExit('seeds-only problem, no runnable benchmark')"
+results_file: results.json
+metrics:
+- name: discriminating_tests_completed
+  goal: max
+  primary: true
+- name: regions_with_relocation_vs_local_growth_verdict
+  goal: max
+rules:
+- Every idea must name the observation that would support coastal re-founding AND the
+  one that would support local inland development, and say how the two differ.
+- "Respect the dating: an idea that needs urban-scale settlements before ~10 ka must
+  say what evidence of that would look like and why it has not been seen inland either."
+- Do not treat speculative or popular claims (lost advanced civilisations, Atlantis,
+  unverified "underwater cities") as established; use them only as hypotheses to test.
+- Use real, available evidence types (stratigraphy and coring, radiocarbon/OSL, ancient
+  DNA and isotopes, settlement-layout analysis, palaeo-shoreline modelling, offshore
+  survey) and say which archives or sites would be sampled.
+- Work within cultural heritage law and the consent of descendant communities.
+context_files: []
