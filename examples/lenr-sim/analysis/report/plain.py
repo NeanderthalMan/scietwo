@@ -1,8 +1,8 @@
 """Plain-language front part of LENR-workpackage-analysis.pdf.
 
 Writes plain.html and fig_claims.svg next to this file. build.sh renders it with
-headless Chrome and puts it in front of the technical report (technical.pdf, the
-report as merged in PR #11, unchanged).
+headless Chrome and puts it in front of the technical report (technical/, built
+from its own sources and data).
 
 Every number here is a rounding of one in the technical part; do not add new ones.
 """
