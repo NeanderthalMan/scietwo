@@ -83,6 +83,16 @@ no false claims on the benchmark's nulls, and the meta-reviewer accepted its pap
 workpackage, with independent re-scoring and a stress test of the result, is analysed in
 [LENR-workpackage-analysis.pdf](examples/lenr-sim/LENR-workpackage-analysis.pdf). It opens with
 a three-page plain-language summary; the technical analysis follows as Part 2.
+Three more seeds-only problems come from archaeology: whether the coasts drowned after the
+last Ice Age were ever searched properly
+([examples/sunken-coastlines/](examples/sunken-coastlines/)), whether the first cities were
+re-founded by people displaced by the rising sea
+([examples/coastal-relocation/](examples/coastal-relocation/)), and how to test a claim of
+submerged ruins fairly ([examples/submerged-claims/](examples/submerged-claims/), Atlantica
+first). All three are written up in
+[drowned-coasts-research-directions.pdf](examples/sunken-coastlines/drowned-coasts-research-directions.pdf),
+and the first steps of the Atlantica protocol are drafted as a pre-registration in
+[protocol.md](examples/submerged-claims/protocol.md).
 
 **How to read the results:**
 

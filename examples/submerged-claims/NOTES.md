@@ -16,3 +16,6 @@ The problem was corrected and the run replaced by 20261214-213146.
 
 A readable write-up of all three archaeology runs, with references checked by hand:
 [../sunken-coastlines/drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
+
+The first two steps of the protocol (commitment and desk tests) are drafted as a
+pre-registration, with decision tables, in [protocol.md](protocol.md).
