@@ -62,7 +62,7 @@ penalty for a wrong call.
 
 The method rests on bones being a fair tracer: about as dense in the deep band as in the shallow
 one, and buried and recovered the same way as artefacts. The simulator builds both in. We reran the
-selected solver on copies of `sim.py` with each assumption loosened (the benchmark itself is
+selected solver on copies of `sim.py` with each assumption loosened ([`../../analysis/stress.py`](../../analysis/stress.py) reproduces this; the benchmark itself is
 unchanged):
 
 | Variant of the simulator | survey_score | wrong |
