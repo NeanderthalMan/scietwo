@@ -157,7 +157,7 @@ class Shelf:
         Y = HISTORY_YEARS
         rep = {c: {f: {"artefact_reports_by_year": [0] * Y, "bone_reports_by_year": [0] * Y}
                    for f in FLEETS} for c in cell_ids()}
-        self.truth_reports = {c: {"true": 0, "false": 0} for c in cell_ids()}
+        self.truth_reports = {c: {"true": 0, "false": 0, "later": 0} for c in cell_ids()}
         for y in range(Y):
             for c in cell_ids():
                 for f in FLEETS:
@@ -165,7 +165,8 @@ class Shelf:
                     a, b = self._catch(c, h)
                     ra, rb = _binom(r, a, sc.p_report[f]), _binom(r, b, sc.p_report[f])
                     fa = _pois(r, h * sc.fp_rate[f])
-                    for kind, n in (("true", ra), ("bone", rb), ("false", fa)):
+                    la = _binom(r, fa, 0.3)  # genuine but later: ship losses, offerings, ballast
+                    for kind, n in (("true", ra), ("bone", rb), ("false", fa - la), ("later", la)):
                         for _ in range(n):
                             where = _neighbour(r, c) if r.random() < 0.2 else c
                             key = "bone_reports_by_year" if kind == "bone" else "artefact_reports_by_year"
@@ -224,11 +225,12 @@ class Shelf:
             if c not in ids or n < 1:
                 raise ValueError("bad verify request")
             t = self.truth_reports[c]
-            pool = ["t"] * t["true"] + ["f"] * t["false"]
+            pool = ["t"] * t["true"] + ["f"] * t["false"] + ["l"] * t["later"]
             self.r.shuffle(pool)
             pick = pool[:n]
             self.cost += COSTS["verify_report"] * len(pick)
             res = {"action": a, "cell": c, "checked": len(pick), "genuine": pick.count("t"),
+                   "later_period": pick.count("l"),
                    "false": pick.count("f")}
         elif a == "observer":
             f, b, days = req["fleet"], req["band"], int(req["days"])

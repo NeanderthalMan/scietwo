@@ -23,7 +23,7 @@ The shelf has three depth bands (A 20–40 m, B 40–60 m, C 60–80 m), each of
 | reporting | fleet A (scheme members) reports 30–60% of what it catches, B 5–20%, C 0–2% | the deep band may be fished by people who never report |
 | retention | 10–40% of artefacts on a swept path stay in the net and are noticed (scenario-wide); swept area is 0.05 km²/h | detection per hour |
 | depletion | each catch removes the artefact; five years of fishing can strip a heavily trawled cell | reports decline year on year |
-| false reports | natural stones reported as artefacts: 0.0001–0.0005 per hour for fleet A, half that for B, none for C | inflates shallow, keen-reporter grounds |
+| false reports | 0.0001–0.0005 per hour for fleet A, half that for B, none for C. 70% are natural stones; 30% are genuine but later objects (ship losses, ballast, offerings) that say nothing about the drowned landscape | inflates shallow, keen-reporter grounds |
 | misplacement | 20% of reports are logged in a neighbouring cell, possibly the next band | |
 | fauna | Pleistocene bones on the same taphonomic path; their own density differs by band (0.7–1.4) | a survival/detection control, but not a perfect one |
 
@@ -36,7 +36,7 @@ per cell, per fleet and per year (all unverified).
 |---|---|---|
 | `seed` (cell, n replicas) | 1,500 + 60 each | after one season, replicas reported by each fleet |
 | `core` (cell) | 2,000 | Holocene thickness (±20%) |
-| `verify` (cell, n) | 40 per report | how many of n sampled historic artefact reports in that cell are genuine |
+| `verify` (cell, n) | 40 per report | of n sampled historic artefact reports in that cell: `genuine` (of the drowned landscape), `later_period`, `false` |
 | `observer` (fleet, band, days) | 600/day | 12 h/day aboard that fleet in that band, effort-weighted over its cells: hours per cell, every artefact and bone caught (counted perfectly) |
 | `rov` (cell) | 8,000 | surface artefacts seen on a 1 km² transect (buried ones are invisible; 80% detection) |
 
@@ -53,12 +53,17 @@ everything undetermined scores 0. Also reported: median |ln(estimate/truth)| and
 ## Sanity check
 
 The baseline (a find-spot map: raw report counts per km², deep vs shallow, call sparse below 0.5)
-scores −1.08 on the full set, wrong on 42% of shelves. A rough hand-written design scored
-−0.10 on the full set at ~US$45k. It used cores, replica seeding and verification in the most
+scores −0.98 on the full set, wrong on 40% of shelves. A rough hand-written design scored
+−0.04 on the full set at ~US$45k. It used cores, replica seeding and verification in the most
 fished cells, corrected for effort, reporting, burial and false reports, and declined to call when
-the deep band could not have produced enough genuine reports. It was wrong on 4% of shelves but
-undetermined on two-thirds, so the benchmark rewards care and has headroom. That design is
+the deep band could not have produced enough genuine reports. It was wrong on 2% of shelves but
+undetermined on 71%, so the benchmark rewards care and has headroom. That design is
 deliberately not in the repo.
+
+The literature catalogue behind the claims simulator (see
+[../submerged-claims-sim/NOTES.md](../submerged-claims-sim/NOTES.md)) fits this design: deep
+confirmed finds are lone tools or remains, not sites, so a per-km² find rate is the right currency
+on a deep shelf.
 
 ## Not modelled
 

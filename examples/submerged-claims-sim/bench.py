@@ -42,7 +42,8 @@ WRONG_WEIGHT = 4.0
 COST_SCALE = 100000.0
 CALL_TIMEOUT_S = 30.0
 MAX_TESTS = 40
-CYCLE = ("ancient", "bedrock", "ancient", "boulders", "roman", "bedrock", "corral", "modern")
+CYCLE = ("ancient", "bedrock", "concretion", "ancient", "roman", "boulders", "corral", "bedrock",
+         "ancient", "modern", "concretion", "boulders", "ancient", "bedrock", "roman", "modern")
 
 DRIVER = r"""
 import json, sys
@@ -64,8 +65,8 @@ for line in sys.stdin:
 
 def scenarios(subset: bool) -> list[sim.Scenario]:
     if subset:
-        return [sim.Scenario(2000 + i, CYCLE[i % 8]) for i in range(16)]
-    return [sim.Scenario(7000 + 11 * i, CYCLE[i % 8]) for i in range(64)]
+        return [sim.Scenario(2000 + i, CYCLE[i % 16]) for i in range(16)]
+    return [sim.Scenario(7000 + 11 * i, CYCLE[i % 16]) for i in range(64)]
 
 
 class Session:

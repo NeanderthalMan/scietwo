@@ -5,24 +5,27 @@ name: A cheap, fair protocol for verdicts on simulated claims of submerged ruins
 statement: >
   Design a protocol (solver.py) that reaches a verdict on a claimed submerged "walled" seabed
   structure: ancient_built (placed by people before the site drowned, as the claimant says),
-  recent_built (Roman, a tidal fish trap, or modern), natural (bedrock cracked in place, or a
-  storm or tsunami boulder field), or undetermined. Each simulated site (sim.py) hides its true
-  origin. The investigator buys tests one at a time within a budget and sees only what they return:
-  an archive time-lapse with measured detection power, records searches, a diver survey,
-  boulder-transport thresholds against the forcing the claimed age requires (with a scenario-wide
-  bias in the equations), a validation of those equations on local blocks of known history,
-  pedestal heights and a local wear-rate calibration, bedding orientation, digital refit of
-  displaced blocks, a blind identification parade, sub-bottom checks for past burial, and
-  foundation bracketing. Some claimants withhold the location or the footage. The verdict must be
-  fair both ways: wrongly refuting a real ancient site costs as much as wrongly upholding a natural
-  one, and spending costs too.
+  recent_built (Roman, a tidal fish trap, or modern), natural (bedrock cracked in place, exhumed
+  concretions, or a storm or tsunami boulder field), or undetermined. Each simulated site
+  (sim.py) hides its true origin. The investigator buys tests one at a time within a budget and
+  sees only what they return: an archive time-lapse with measured detection power, records
+  searches, a diver survey, boulder-transport thresholds against the forcing the claimed age
+  requires (with a scenario-wide bias in the equations), a validation of those equations on local
+  blocks of known history, pedestal heights and a local wear-rate calibration, bedding
+  orientation, digital refit of displaced blocks, a blind identification parade, sub-bottom checks
+  for past burial and for what the blocks stand on, lab analysis of samples, a search for
+  artefacts in context, and foundation bracketing. Real early stone work is low and looks less
+  built than recent works do; stray artefacts and dates can lie over natural rock. Some claimants
+  withhold the location or the footage. The verdict must be fair both ways: wrongly refuting a
+  real ancient site costs as much as wrongly upholding a natural one, and spending costs too.
 sota: >
   There is no standard protocol. The baseline (solver.py) follows how such disputes are usually
   argued: one unblinded expert looks at the claimant's images, and a radiocarbon date on the
   block encrustation decides the age (a crust under 3,000 years means a recent work). That dates
-  the wrong event, so it refutes every real ancient site. Full set: verdict_score -1.52
-  (correct 0.50, wrong 0.50, false_refute_rate 1.0, false_uphold_rate 0.0) at about $1,500 per
-  site; subset -0.89.
+  the wrong event, so it refutes every real ancient site. Full set: verdict_score -1.36
+  (correct 0.53, wrong 0.47, false_refute_rate 1.0, false_uphold_rate 0.0) at about $1,400 per
+  site; subset -1.51. In real disputes, the verdicts that held came from lab analysis of samples
+  (shown natural) or from artefacts in context plus a date (shown built), never from shape alone.
 baseline_dir: submerged-claims-sim
 subset_cmd: python bench.py --subset
 full_cmd: python bench.py

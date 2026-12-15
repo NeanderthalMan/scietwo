@@ -18,8 +18,8 @@ sota: >
   The baseline (solver.py) reads the reports as a find-spot map, as is usual: raw reports per km2
   in the deep band against the shallow band, with no correction for effort, reporting, burial or
   false reports, and calls the deep band emptier when the ratio is below 0.5. Full set:
-  survey_score -1.08 (correct 0.58, wrong 0.42), median |log error| 0.93, interval coverage 0.27,
-  at no cost; subset also -1.08.
+  survey_score -0.98 (correct 0.60, wrong 0.40), median |log error| 0.80, interval coverage 0.31,
+  at no cost; subset -1.08.
 baseline_dir: trawl-survey-sim
 subset_cmd: python bench.py --subset
 full_cmd: python bench.py

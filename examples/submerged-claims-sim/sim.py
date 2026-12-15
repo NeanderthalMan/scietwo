@@ -12,8 +12,9 @@ Truth, per scenario (never sent to the investigator):
                modern    20th-century debris or works
                bedrock   jointed tabular outcrop or beachrock, cracked in place
                boulders  a storm or tsunami boulder field
+               concretion  authigenic concretions exhumed from their host rock (Zakynthos type)
   verdict class: ancient -> "ancient_built"; roman, corral, modern -> "recent_built";
-                 bedrock, boulders -> "natural"
+                 bedrock, boulders, concretion -> "natural"
 
 Hidden nuisances: a scenario-wide bias in the boulder-transport equations (the Cox et al. 2020
 critique), the local pedestal wear rate, burial of a deep site during the sea-level rise, sand
@@ -28,9 +29,11 @@ BUDGET_USD = 60000.0
 IMAGE_YEARS = (1946, 1957, 1977, 1984, 1997, 2004, 2008, 2011, 2014, 2017, 2020, 2023)
 NOW = 2025
 DEPTHS = (0.0, 8.0, 20.0)  # intertidal, shallow, deep (m below present low water)
-ORIGINS = ("ancient", "roman", "corral", "modern", "bedrock", "boulders")
+ORIGINS = ("ancient", "roman", "corral", "modern", "bedrock", "boulders", "concretion")
 VERDICT_OF = {"ancient": "ancient_built", "roman": "recent_built", "corral": "recent_built",
-              "modern": "recent_built", "bedrock": "natural", "boulders": "natural"}
+              "modern": "recent_built", "bedrock": "natural", "boulders": "natural",
+              "concretion": "natural"}
+BUILT = ("ancient", "roman", "corral", "modern")
 VERDICTS = ("ancient_built", "recent_built", "natural", "undetermined")
 # Years since the site entered the marine wear window (sea level reached it), by depth.
 DROWNED_YEARS = {0.0: 6500, 8.0: 8000, 20.0: 9000}
@@ -50,10 +53,13 @@ COSTS = {
     "refit": 3000.0,          # digital refit of displaced blocks to their gaps
     "parade": 6000.0,         # blind identification parade with local foils
     "bracket": 12000.0,       # foundation-contact bracketing (permit, cores, OSL/14C)
+    "lab_sample": 5000.0,     # sampled blocks: petrography, XRD, stable and Sr isotopes, tool marks
+    "artefact_search": 10000.0,  # test pits / airlift at the structure's base, finds in context
 }
 TESTS = tuple(COSTS)
-NEEDS_SURVEY = ("subbottom", "pedestal", "bedding", "refit", "bracket")
-FIELD = ("archive", "survey", "subbottom", "bracket")  # cost x3 if the site is not located
+NEEDS_SURVEY = ("subbottom", "pedestal", "bedding", "refit", "bracket", "lab_sample",
+                "artefact_search")
+FIELD = ("archive", "survey", "subbottom", "bracket", "artefact_search")  # x3 if not located
 NOMINAL = {  # what the literature says, given to the investigator (truth is drawn within)
     "wear_rate_mm_per_yr": {"0": [0.06, 0.25], "8": [0.02, 0.08], "20": [0.006, 0.025]},
     "drowned_years_ago": {"0": 6500, "8": 8000, "20": 9000},
@@ -75,7 +81,12 @@ class Scenario:
     def __init__(self, seed: int, origin: str):
         r = random.Random(seed)
         self.seed, self.origin = seed, origin
-        self.depth = 0.0 if origin == "corral" else r.choice(DEPTHS)
+        if origin == "corral":
+            self.depth = 0.0
+        elif origin == "concretion":  # snorkel-depth look-alikes (Zakynthos, 2-5 m)
+            self.depth = r.choice((0.0, 8.0))
+        else:
+            self.depth = r.choice(DEPTHS)
         d = self.depth
         self.cooperates = r.random() < 0.75
         self.footage_scaled = self.cooperates and r.random() < 0.5
@@ -100,6 +111,8 @@ class Scenario:
             self.age = r.uniform(30, 80)
         elif origin == "bedrock":
             self.age = r.uniform(2000, 20000)  # cracking in place; not an emplacement
+        elif origin == "concretion":
+            self.age = r.uniform(300, 5000)  # exhumed from its host rock by erosion
         else:
             kind = r.choices(["1755", "storm", "old"], [0.45, 0.35, 0.2])[0]
             self.age = {"1755": NOW - 1755, "storm": r.uniform(15, 120), "old": r.uniform(2000, 3000)}[kind]
@@ -123,8 +136,10 @@ class Scenario:
 
     def _block(self, r: random.Random) -> dict:
         o = self.origin
-        joint = o == "bedrock" and r.random() < 0.7
-        if o in ("ancient", "roman"):
+        joint = (o == "bedrock" and r.random() < 0.7) or (o == "concretion" and r.random() < 0.5)
+        if o == "concretion":
+            u = 25.0 if joint else self.u_storm * r.uniform(1.2, 3.0)  # dense, partly rooted
+        elif o in ("ancient", "roman"):
             u = self._required() * r.uniform(1.1, 3.0)
         elif o == "corral":
             u = _ln(r, self.u_storm * 1.0, 0.4)
@@ -192,13 +207,16 @@ class Site:
 
     # --- tests ---------------------------------------------------------------------------
     def _expert_look(self):
-        p = {"ancient": 0.85, "roman": 0.85, "corral": 0.85, "modern": 0.8,
-             "bedrock": 0.6, "boulders": 0.3}[self.sc.origin]
+        # Real early stone work is low and shape-ambiguous (Lake Constance mounds, drive lanes);
+        # concretions can look like paving and column bases (Zakynthos).
+        p = {"ancient": 0.65, "roman": 0.85, "corral": 0.85, "modern": 0.8,
+             "bedrock": 0.6, "boulders": 0.3, "concretion": 0.85}[self.sc.origin]
         return {"looks_built": self.r.random() < p}
 
     def _encrust_c14(self):
         sc = self.sc
-        submerged = min(sc.age, DROWNED_YEARS[sc.depth]) if sc.origin != "bedrock" else DROWNED_YEARS[sc.depth]
+        natural_rock = sc.origin in ("bedrock", "concretion")
+        submerged = DROWNED_YEARS[sc.depth] if natural_rock else min(sc.age, DROWNED_YEARS[sc.depth])
         crust = min(submerged, self.r.uniform(200, 1800))
         return {"crust_age_years": round(crust * math.exp(self.r.gauss(0, 0.1)))}
 
@@ -255,8 +273,52 @@ class Site:
                 "displaced_ids": list(range(self.sc.n_blocks - self.sc.n_displaced, self.sc.n_blocks))}
 
     def _subbottom(self):
-        b = self.sc.buried_transgression
-        return {"past_burial_evidence": (self.r.random() < 0.8) if b else (self.r.random() < 0.1)}
+        sc = self.sc
+        b = sc.buried_transgression
+        # What the blocks stand on (the Lake Constance test: mounds resting on postglacial sediment)
+        if sc.origin == "bedrock":
+            on = "continuous_with_bedrock" if self.r.random() < 0.85 else "rests_on_sediment"
+        elif sc.origin == "concretion":
+            on = "continuous_with_bedrock" if self.r.random() < 0.6 else "rests_on_sediment"
+        else:
+            on = "rests_on_sediment" if self.r.random() < 0.8 else "continuous_with_bedrock"
+        return {"past_burial_evidence": (self.r.random() < 0.8) if b else (self.r.random() < 0.1),
+                "contact": on}
+
+    def _lab_sample(self):
+        """Petrography, XRD, stable and Sr isotopes on sampled blocks (the Zakynthos test)."""
+        o, r = self.sc.origin, self.r
+        if o == "concretion":
+            min_ = "authigenic_concretion" if r.random() < 0.9 else "local_bedrock"
+        elif o in ("bedrock", "boulders"):
+            min_ = "local_bedrock" if r.random() < 0.9 else "authigenic_concretion"
+        elif o == "roman":
+            min_ = "exotic_stone" if r.random() < 0.3 else "local_bedrock"  # imported ballast
+        elif o == "modern":
+            min_ = "exotic_stone" if r.random() < 0.4 else "local_bedrock"
+        else:  # builders use the local calcarenite: the rock alone does not tell built from natural
+            min_ = "local_bedrock" if r.random() < 0.95 else "exotic_stone"
+        tm = {"ancient": 0.15, "roman": 0.5, "corral": 0.2, "modern": 0.6}.get(o, 0.03)
+        return {"mineralogy": min_, "tool_marks": r.random() < tm}
+
+    def _artefact_search(self):
+        """Test pits at the structure's base: diagnostic finds in context, and any dated organic."""
+        sc, r = self.sc, self.r
+        p_find, period = {"ancient": (0.45, "prehistoric"), "roman": (0.7, "roman"),
+                          "corral": (0.4, "post_medieval"), "modern": (0.8, "modern")}.get(
+                              sc.origin, (0.0, None))
+        out = {"diagnostic_artefacts": 0, "period": None, "dated_organic_years": None}
+        if r.random() < p_find:
+            out.update(diagnostic_artefacts=r.randint(1, 12), period=period)
+            if r.random() < 0.35:
+                out["dated_organic_years"] = round(sc.age * math.exp(r.gauss(0, 0.1)))
+        elif sc.origin not in BUILT and r.random() < 0.25:
+            # stray finds over natural rock: shipping losses, offerings (Khoa Reef), anchors
+            out.update(diagnostic_artefacts=r.randint(1, 3),
+                       period=r.choice(("roman", "post_medieval", "modern")))
+        if out["dated_organic_years"] is None and r.random() < 0.1:
+            out["dated_organic_years"] = round(r.uniform(500, 12000))  # driftwood, natural bone bed
+        return out
 
     def _hydro(self):
         sc = self.sc
@@ -273,7 +335,7 @@ class Site:
     def _pedestal(self):
         sc = self.sc
         out = []
-        if sc.origin == "bedrock":
+        if sc.origin in ("bedrock", "concretion"):
             years = None
         elif sc.origin == "ancient":
             years = DROWNED_YEARS[sc.depth] * (0.4 if sc.buried_transgression else 1.0)
@@ -324,14 +386,14 @@ class Site:
 
     def _parade(self):
         o = self.sc.origin
-        p = {"ancient": 0.75, "roman": 0.75, "corral": 0.8, "modern": 0.7,
-             "bedrock": 0.45, "boulders": 0.25}[o]
+        p = {"ancient": 0.55, "roman": 0.75, "corral": 0.8, "modern": 0.7,
+             "bedrock": 0.45, "boulders": 0.25, "concretion": 0.75}[o]
         n = 6 * 15  # 6 raters x 15 diagnostic images
         built = sum(self.r.random() < p for _ in range(n)) / n
         foils_nat = sum(self.r.random() < 0.3 for _ in range(n)) / n
         foils_built = sum(self.r.random() < 0.78 for _ in range(n)) / n
         type_p = {"corral": ("corral", 0.6), "roman": ("roman", 0.3), "modern": ("modern", 0.5),
-                  "ancient": ("ancient_unknown", 0.5)}.get(o)
+                  "ancient": ("ancient_unknown", 0.4)}.get(o)
         votes = {k: 0 for k in ("ancient_unknown", "roman", "corral", "modern")}
         for _ in range(6):
             if type_p and self.r.random() < type_p[1]:
@@ -344,7 +406,7 @@ class Site:
 
     def _bracket(self):
         sc = self.sc
-        if sc.origin == "bedrock":
+        if sc.origin in ("bedrock", "concretion"):
             if self.r.random() < 0.7:
                 return {"result": "no_foundation_contact"}
             lo = self.r.uniform(500, 15000)
