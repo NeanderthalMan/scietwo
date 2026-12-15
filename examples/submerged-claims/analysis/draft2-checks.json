@@ -1,0 +1,110 @@
+{
+ "s=0.08, mean burial 1 yr": {
+  "draft 1: independent, no false detections, 20:1": {
+   "old wall wrongly refuted": 0.0252,
+   "built 1965 refuted": 0.7326,
+   "built 2000 refuted": 0.955
+  },
+  "independent, no false detections, 100:1": {
+   "old wall wrongly refuted": 0.0046,
+   "built 1965 refuted": 0.1366,
+   "built 2000 refuted": 0.9363
+  },
+  "time-persistent + false detections, 20:1": {
+   "old wall wrongly refuted": 0.0265,
+   "built 1965 refuted": 0.735,
+   "built 2000 refuted": 0.9756
+  },
+  "draft 2: time-persistent + false detections, 100:1": {
+   "old wall wrongly refuted": 0.005,
+   "built 1965 refuted": 0.1399,
+   "built 2000 refuted": 0.9423
+  },
+  "dropped variant: as draft 2, and >=3 absent images": {
+   "old wall wrongly refuted": 0.0047,
+   "built 1965 refuted": 0.1369,
+   "built 2000 refuted": 0.9365
+  }
+ },
+ "s=0.15, mean burial 5 yr": {
+  "draft 1: independent, no false detections, 20:1": {
+   "old wall wrongly refuted": 0.0271,
+   "built 1965 refuted": 0.3833,
+   "built 2000 refuted": 0.944
+  },
+  "independent, no false detections, 100:1": {
+   "old wall wrongly refuted": 0.0068,
+   "built 1965 refuted": 0.09,
+   "built 2000 refuted": 0.9228
+  },
+  "time-persistent + false detections, 20:1": {
+   "old wall wrongly refuted": 0.0255,
+   "built 1965 refuted": 0.319,
+   "built 2000 refuted": 0.9508
+  },
+  "draft 2: time-persistent + false detections, 100:1": {
+   "old wall wrongly refuted": 0.0068,
+   "built 1965 refuted": 0.0881,
+   "built 2000 refuted": 0.9242
+  },
+  "dropped variant: as draft 2, and >=3 absent images": {
+   "old wall wrongly refuted": 0.0062,
+   "built 1965 refuted": 0.0849,
+   "built 2000 refuted": 0.9219
+  }
+ },
+ "s=0.15, mean burial 15 yr": {
+  "draft 1: independent, no false detections, 20:1": {
+   "old wall wrongly refuted": 0.0489,
+   "built 1965 refuted": 0.3817,
+   "built 2000 refuted": 0.9447
+  },
+  "independent, no false detections, 100:1": {
+   "old wall wrongly refuted": 0.0232,
+   "built 1965 refuted": 0.1201,
+   "built 2000 refuted": 0.9233
+  },
+  "time-persistent + false detections, 20:1": {
+   "old wall wrongly refuted": 0.045,
+   "built 1965 refuted": 0.2683,
+   "built 2000 refuted": 0.9477
+  },
+  "draft 2: time-persistent + false detections, 100:1": {
+   "old wall wrongly refuted": 0.0118,
+   "built 1965 refuted": 0.058,
+   "built 2000 refuted": 0.9034
+  },
+  "dropped variant: as draft 2, and >=3 absent images": {
+   "old wall wrongly refuted": 0.0117,
+   "built 1965 refuted": 0.0567,
+   "built 2000 refuted": 0.9032
+  }
+ },
+ "s=0.25, mean burial 30 yr": {
+  "draft 1: independent, no false detections, 20:1": {
+   "old wall wrongly refuted": 0.1069,
+   "built 1965 refuted": 0.2935,
+   "built 2000 refuted": 0.9349
+  },
+  "independent, no false detections, 100:1": {
+   "old wall wrongly refuted": 0.06,
+   "built 1965 refuted": 0.1456,
+   "built 2000 refuted": 0.8964
+  },
+  "time-persistent + false detections, 20:1": {
+   "old wall wrongly refuted": 0.1004,
+   "built 1965 refuted": 0.2709,
+   "built 2000 refuted": 0.9295
+  },
+  "draft 2: time-persistent + false detections, 100:1": {
+   "old wall wrongly refuted": 0.0177,
+   "built 1965 refuted": 0.0414,
+   "built 2000 refuted": 0.1159
+  },
+  "dropped variant: as draft 2, and >=3 absent images": {
+   "old wall wrongly refuted": 0.0177,
+   "built 1965 refuted": 0.0414,
+   "built 2000 refuted": 0.1159
+  }
+ }
+}
