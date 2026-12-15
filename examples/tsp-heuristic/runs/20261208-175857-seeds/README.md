@@ -3,6 +3,8 @@
 Output of `scietwo new examples/tsp-heuristic.yaml` followed by `scietwo seeds <run>` on the run directory it printed, run on 2026-12-08 with `claude-opus-5-5` (effort high) through the Claude Code backend.
 It made 18 model calls. No code was written or benchmarked: seeds is the ideas stage only.
 
+For a four-page summary in everyday words, read [TSP-plain-summary.pdf](../../TSP-plain-summary.pdf) (source: [`report/`](../../report/)).
+
 | File | What it holds |
 |---|---|
 | `problem.yaml` | the problem as the run saw it |
