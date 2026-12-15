@@ -563,7 +563,7 @@ excavation permits and have no cost estimate yet.
 | 18 | Step 0.2 | Per-wall verdicts; site-wide statements need a majority (A6) | Several walls multiply the chance of one false finding |
 | 19 | Throughout | Ages in calendar years BP | "11,000 years" was ambiguous |
 
-## References (checked against Crossref, 2026-12-14; those added on 2026-12-15 and 2026-12-16 checked on those days)
+## References (checked against Crossref, 2026-12-14; those added on 2026-12-15 checked that day)
 
 - Andrews, J.E., Stamatakis, M.G., Marca-Bell, A., Stewart, C. & Millar, I.L. (2016). Exhumed
   hydrocarbon-seep authigenic carbonates from Zakynthos Island (Greece): concretions not
