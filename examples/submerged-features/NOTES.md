@@ -17,8 +17,9 @@ The problem was corrected and the run replaced by 20261214-213146.
 A readable write-up of all three archaeology runs, with references checked by hand:
 [../sunken-coastlines/drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
 
-The first two steps of the protocol (commitment and desk tests) are drafted as a
-pre-registration, with decision tables, in [protocol.md](protocol.md).
+The protocol (Steps 0–3 and the verdict rule) is drafted as a pre-registration, with decision
+tables, in [protocol.md](protocol.md). It is at draft 2; the changes from draft 1 are listed at
+its end.
 
 A plain-language PDF of the protocol, for non-specialists, with protocol.md word for word as
 Part 2: [Salmedina-Shoal-protocol-plain-language.pdf](Salmedina-Shoal-protocol-plain-language.pdf).
