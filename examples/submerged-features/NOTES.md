@@ -15,7 +15,7 @@ roughly 50-60 m below present (Lambeck et al. 2014), so such a structure would h
 The problem was corrected and the run replaced by 20261214-213146.
 
 A readable write-up of all three archaeology runs, with references checked by hand:
-[../sunken-coastlines/drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
+[drowned-coasts-research-directions.pdf](https://github.com/NeanderthalMan/sunken-coastlines/blob/main/sunken-coastlines/drowned-coasts-research-directions.pdf).
 
 The protocol (Steps 0–3 and the verdict rule) is drafted as a pre-registration, with decision
 tables, in [protocol.md](protocol.md). It is at draft 2; the changes from draft 1 are listed at
