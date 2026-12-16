@@ -88,21 +88,21 @@ last Ice Age were ever searched properly
 ([examples/sunken-coastlines/](examples/sunken-coastlines/)), whether the first cities were
 re-founded by people displaced by the rising sea
 ([examples/coastal-relocation/](examples/coastal-relocation/)), and how to test a claim of
-submerged ruins fairly ([examples/submerged-claims/](examples/submerged-claims/), Atlantica
-first). All three are written up in
+submerged ruins fairly ([examples/submerged-features/](examples/submerged-features/), the Salmedina
+Shoal first). All three are written up in
 [drowned-coasts-research-directions.pdf](examples/sunken-coastlines/drowned-coasts-research-directions.pdf),
-and the Atlantica protocol is drafted as a pre-registration in
-[protocol.md](examples/submerged-claims/protocol.md).
+and the Submerged Feature Assessment Protocol is drafted, for the Salmedina Shoal, as a pre-registration in
+[protocol.md](examples/submerged-features/protocol.md).
 Two of them also have runnable simulators, calibrated on a catalogue of 53 real drowned sites,
 each taken through a full loop run. [examples/trawl-survey-sim/](examples/trawl-survey-sim/)
 asks where to look on a drowned shelf from what trawlers bring up; its run
 ([README](examples/trawl-survey-sim/runs/20261215-135455-loop/README.md)) became the
 field protocol [trawl-survey-protocol.md](examples/sunken-coastlines/trawl-survey-protocol.md).
-[examples/submerged-claims-sim/](examples/submerged-claims-sim/) asks for a fair verdict on a
+[examples/submerged-features-sim/](examples/submerged-features-sim/) asks for a fair verdict on a
 claimed submerged structure; its run
-([README](examples/submerged-claims-sim/runs/20261215-145916-loop/README.md)) raised the score
+([README](examples/submerged-features-sim/runs/20261215-145916-loop/README.md)) raised the score
 from −1.67 to +0.33, and to +0.42 with no wrong verdicts after one gate we added. It supplies Steps 2–3 and the verdict rule of
-the Atlantica protocol.
+the Submerged Feature Assessment Protocol.
 
 **How to read the results:**
 

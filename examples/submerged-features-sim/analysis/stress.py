@@ -1,6 +1,6 @@
 """Misspecification stress test for the claims protocol: perturb the model in copies of sim.py.
 
-    python examples/submerged-claims-sim/analysis/stress.py
+    python examples/submerged-features-sim/analysis/stress.py
 
 Runs the baseline, the loop's selected solver and the gated solver (analysis/gated_solver.py) on
 the full benchmark under each variant, in temporary directories. The benchmark in the repo is not

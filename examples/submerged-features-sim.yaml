@@ -1,5 +1,5 @@
-# The submerged-claims problem made runnable: simulated claimed sites with a hidden truth
-# (see submerged-claims-sim/NOTES.md). It grades the test protocol, not any real site.
+# The submerged-features problem made runnable: simulated claimed sites with a hidden truth
+# (see submerged-features-sim/NOTES.md). It grades the test protocol, not any real site.
 # Runs in about a second; pure standard library.
 name: A cheap, fair protocol for verdicts on simulated claims of submerged ruins
 statement: >
@@ -27,7 +27,7 @@ sota: >
   (correct 0.47, wrong 0.53, false_refute_rate 1.0, false_uphold_rate 0.0) at about $1,500 per
   site; subset -1.83. In real disputes, the verdicts that held came from lab analysis of samples
   (shown natural) or from artefacts in context plus a date (shown built), never from shape alone.
-baseline_dir: submerged-claims-sim
+baseline_dir: submerged-features-sim
 subset_cmd: python bench.py --subset
 full_cmd: python bench.py
 results_file: results.json
