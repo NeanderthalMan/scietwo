@@ -1,4 +1,4 @@
-# The sunken-coastlines trawl-track idea made runnable: a simulated drowned shelf fished by
+# The sunken-coastlines trawl-track idea (now NeanderthalMan/sunken-coastlines) made runnable: a simulated drowned shelf fished by
 # three fleets, with hidden occupation density (see trawl-survey-sim/NOTES.md). It grades the
 # survey design, not any real shelf. Runs in about a second; pure standard library.
 name: An effort-corrected trawl bycatch survey of a simulated drowned shelf

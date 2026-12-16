@@ -1,6 +1,6 @@
 # Trawl-track survey simulator: what it is and is not
 
-The sunken-coastlines problem ([../sunken-coastlines.yaml](../sunken-coastlines.yaml)) is
+The sunken-coastlines problem ([NeanderthalMan/sunken-coastlines](https://github.com/NeanderthalMan/sunken-coastlines/blob/main/sunken-coastlines.yaml)) is
 seeds-only. Its top idea (novelty 7.0) was to use bottom trawlers as a calibrated survey: seed
 the grounds with serial-marked replica artefacts, measure what fraction is caught and reported,
 and turn fishers' reports of artefacts into finds per km² searched at a known detection rate.

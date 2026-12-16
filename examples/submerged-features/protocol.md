@@ -9,7 +9,7 @@ Draft 2 follows a review of draft 1 and folds in the statistics amendments A1–
 marked **[author decision]**.
 
 This is the staged protocol from Part 3 of
-[drowned-coasts-research-directions.pdf](../sunken-coastlines/drowned-coasts-research-directions.pdf).
+[drowned-coasts-research-directions.pdf](https://github.com/NeanderthalMan/sunken-coastlines/blob/main/sunken-coastlines/drowned-coasts-research-directions.pdf).
 Steps 0–1 come from the seeds run
 [runs/20261214-213146-seeds/](runs/20261214-213146-seeds/) (ideas "Archive time-lapse",
 6.0, and "Hydrodynamic survival filter", 6.0; full methods and risks in
