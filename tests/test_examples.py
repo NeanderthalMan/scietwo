@@ -110,7 +110,7 @@ def test_lenr_sim_truth_is_deterministic_and_hidden():
 
 
 ARCH_SIMS = {  # problem file -> (dir, primary metric, the class solver.py exports)
-    "submerged-claims-sim.yaml": ("submerged-claims-sim", "verdict_score", "Investigator"),
+    "submerged-features-sim.yaml": ("submerged-features-sim", "verdict_score", "Investigator"),
     "trawl-survey-sim.yaml": ("trawl-survey-sim", "survey_score", "Surveyor"),
 }
 
@@ -138,8 +138,8 @@ def _bench(tmp_path, d, solver_src=None):
     return json.loads((tmp_path / "results.json").read_text())
 
 
-def test_submerged_claims_sim_baseline_refutes_every_ancient_site(tmp_path):
-    r = _bench(tmp_path, "submerged-claims-sim")
+def test_submerged_features_sim_baseline_refutes_every_ancient_site(tmp_path):
+    r = _bench(tmp_path, "submerged-features-sim")
     assert r["failures"] == 0
     assert r["false_refute_rate"] == 1.0  # the crust date measures the wrong event
     assert r["verdict_score"] < 0
@@ -160,24 +160,24 @@ def test_archaeology_sims_score_a_crashing_solver_as_failures(tmp_path, yaml_nam
            "    def next_action(self, d): raise RuntimeError\n"
            "    def conclude(self): return {}\n")
     r = _bench(tmp_path, d, src)
-    n = 16 if d == "submerged-claims-sim" else 12
+    n = 16 if d == "submerged-features-sim" else 12
     assert r["failures"] == n and r["wrong_rate"] == 1.0 and r[metric] <= -4.0
 
 
-def test_submerged_claims_sim_undetermined_everywhere_scores_zero(tmp_path):
+def test_submerged_features_sim_undetermined_everywhere_scores_zero(tmp_path):
     src = ("class Investigator:\n"
            "    def __init__(self, info): pass\n"
            "    def next_test(self, d): return None\n"
            "    def conclude(self): return {'verdict': 'undetermined', 'reason': ''}\n")
-    assert _bench(tmp_path, "submerged-claims-sim", src)["verdict_score"] == 0.0
+    assert _bench(tmp_path, "submerged-features-sim", src)["verdict_score"] == 0.0
 
 
-@pytest.mark.parametrize("d", ["submerged-claims-sim", "trawl-survey-sim"])
+@pytest.mark.parametrize("d", ["submerged-features-sim", "trawl-survey-sim"])
 def test_archaeology_sim_truth_is_deterministic_and_hidden(d):
     sys.path.insert(0, str(EXAMPLES / d))
     try:
         sim = importlib.import_module("sim")
-        if d == "submerged-claims-sim":
+        if d == "submerged-features-sim":
             a, b = sim.Scenario(1, "ancient"), sim.Scenario(1, "ancient")
             info = sim.Site(a).info()
             hidden = {"origin", "age", "bias", "buried_transgression", "wear", "blocks", "mobile",

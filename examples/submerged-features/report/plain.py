@@ -1,4 +1,5 @@
-"""Plain-language PDF of the Atlantica protocol (examples/submerged-claims/protocol.md).
+"""Plain-language PDF of the Submerged Feature Assessment Protocol, Salmedina Shoal
+(examples/submerged-features/protocol.md).
 
 Writes out/plain.html and out/fig_sealevel.svg. build.sh renders it with headless Chrome.
 Part 1 is a plain-language account; Part 2 is protocol.md itself, converted here word for
@@ -36,15 +37,15 @@ def sea_level_sketch() -> None:
     ys = np.convolve(np.pad(ys, 12, mode="edge"), np.ones(25) / 25, mode="valid")  # smooth corners
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9.5, "svg.fonttype": "path",
-                         "svg.hashsalt": "atlantica"})
+                         "svg.hashsalt": "salmedina"})
     fig, ax = plt.subplots(figsize=(6.6, 3.0))
     ax.fill_between(xs, ys, -75, color=SEA, linewidth=0)
     ax.plot(xs, ys, color=BLUE, linewidth=2)
     ax.axhline(-20, color=ORANGE, linewidth=1.2, linestyle="--")
     ax.axhline(0, color=INK, linewidth=0.8)
-    ax.text(11.9, -17, "the deep version\nof the walls (−20 m)", color=ORANGE, fontsize=8.5, va="bottom")
-    ax.text(11.9, 2, "today's sea level (the low-tide version of the walls)", color=INK, fontsize=8.5)
-    ax.annotate("11,000 years ago: the sea was\n50–60 m lower. Both versions\nof the walls were dry land.",
+    ax.text(11.9, -17, "the deep version\nof the features (−20 m)", color=ORANGE, fontsize=8.5, va="bottom")
+    ax.text(11.9, 2, "today's sea level (the low-tide version of the features)", color=INK, fontsize=8.5)
+    ax.annotate("11,000 years ago: the sea was\n50–60 m lower. Both versions\nof the features were dry land.",
                 xy=(11.0, -55), xytext=(9.6, -66), fontsize=8.5, color=INK,
                 arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.8))
     ax.annotate("about 9,000–8,500 years ago:\nthe sea reaches 20 m down",
@@ -183,23 +184,28 @@ code { font: 8.5pt 'DejaVu Sans Mono', Menlo, monospace; }
 """
 
 PART1 = """
-<h1>Testing the “Atlantica” sunken-city claim, in plain language</h1>
+<h1>The Submerged Feature Assessment Protocol, applied to the Salmedina Shoal, in plain language</h1>
 <div class="sub">Part 1 of 2 · a summary for non-specialists · protocol draft 2, 15 December 2026 ·
 Part 2 is the protocol itself, word for word</div>
 
 <div class="box"><b>In one sentence:</b> this is a set of rules, to be agreed with the person making
 the claim <i>before</i> anyone looks at the evidence, that says exactly what result would support the
 claim, what would count against it, and when the honest answer is “we can't tell”. It is a draft.
-Nothing has been measured yet.</div>
+Nothing at the site has been measured yet.</div>
+
+<p><b>About the name.</b> The <i>Submerged Feature Assessment Protocol</i> is the general method: it
+could be used on any claim of man-made structures under the sea. This document applies it to one
+case, the stone features reported on the Salmedina Shoal off Cádiz. We say “features”, not “walls”
+or “ruins”, because whether people built them is one of the things being tested.</p>
 
 <h2>1. The claim</h2>
 <p>In a documentary called <i>Atlantica</i>, Michael Donnellan reports stone “walls” laid out in rings
-on the Salmedina shoal, a shallow reef off Cádiz in southern Spain. He says one wall is damaged and
+on the Salmedina Shoal, a shallow reef off Cádiz in southern Spain. He says one wall is damaged and
 two have been knocked out of place. They are presented as possibly more than 11,000 years old, and
 linked to Plato's story of Atlantis.</p>
 <p>All we know of it comes from press reports. No scientific paper or independent survey exists. The
 reports don't even agree on where it is: about 20 m under water, or uncovered at low tide; on the
-Salmedina shoal, or “two miles off Cádiz”.</p>
+Salmedina Shoal, or “two miles off Cádiz”.</p>
 
 <h2>2. Why a “protocol”, and why agree it first</h2>
 <p>Claims like this usually end in a shouting match. Sceptics say “it's natural rock”; the claimant
@@ -212,35 +218,35 @@ rule protects the claimant throughout: <b>“undetermined” never counts agains
 aim is a test the claim can actually win.</p>
 
 <h2>3. One thing that is easy to get wrong: the sea was much lower</h2>
-<p>A natural first thought is “if the walls are under 20 m of water, they can't have been built on
+<p>A natural first thought is “if the features are under 20 m of water, they can't have been built on
 land”. That is backwards. At the end of the last Ice Age a great deal of water was locked up in ice,
 and the sea was far lower than today. It then rose fast, about 15 m every thousand years.</p>
 <figure><img src="fig_sealevel.svg" alt="Sketch of sea level rising from about 55 m below today's level 11,000 years ago, through 20 m below about 9,000 to 8,500 years ago, to near today's level about 7,000 to 6,000 years ago.">
 <figcaption>A sketch of how the sea rose, drawn through the figures quoted in the protocol (from
 Lambeck et al. 2014). It ignores local up-and-down movement of the land at Cádiz.</figcaption></figure>
-<p>So walls now 20 m down would have stood on dry land 11,000 years ago and been flooded around
-9,000–8,500 years ago. Walls uncovered at low tide would have stayed dry until the sea came close to
-today's level, and have been battered by surf ever since. <b>How deep the walls are tells you nothing
+<p>So features now 20 m down would have stood on dry land 11,000 years ago and been flooded around
+9,000–8,500 years ago. Features uncovered at low tide would have stayed dry until the sea came close to
+today's level, and have been battered by surf ever since. <b>How deep the features are tells you nothing
 about how old they are</b>, either way.</p>
 
 <h2>4. What the tests can decide, and what they can't</h2>
 <p>This is said first, so that nobody signs expecting more.</p>
 <ul>
-<li><b>They can show the walls are natural rock, or a known historic structure.</b> Those are the
+<li><b>They can show the features are natural rock, or a known historic structure.</b> Those are the
 answers the evidence reaches most easily.</li>
-<li><b>They can show the walls were built before the sea covered the site.</b> That alone would be a
+<li><b>They can show the features were built before the sea covered the site.</b> That alone would be a
 major discovery.</li>
 <li><b>They will rarely be able to show “more than 11,000 years”.</b> Most ways of dating a stone on
 the seabed start their clock when the sea arrived, which was later than that. Only one method here
-can reach back further, and nobody has yet shown that it works at this site. So for walls that
+can reach back further, and nobody has yet shown that it works at this site. So for features that
 really are that old, the likeliest answer is “built before the sea came; exact age undetermined”.
 That is not a defeat for the claim.</li>
 </ul>
-<p>“It's Atlantis” is really four claims. Each gets its own answer, wall by wall, and one failing
+<p>“It's Atlantis” is really four claims. Each gets its own answer, feature by feature, and one failing
 doesn't sink the others.</p>
 <table class="v">
 <tr><th style="width:9%"></th><th style="width:44%">The question</th><th>Can the protocol answer it?</th></tr>
-<tr><td><b>P1</b></td><td>Were the walls made by people?</td><td><span class="yes">Yes</span>: natural, a historic structure, or built before the sea came.</td></tr>
+<tr><td><b>P1</b></td><td>Were the features made by people?</td><td><span class="yes">Yes</span>: natural, a historic structure, or built before the sea came.</td></tr>
 <tr><td><b>P2</b></td><td>Was the layout set up more than 11,000 years ago?</td><td>It can be ruled out. It can be confirmed only by the one dating method that reaches that far, if that method proves usable.</td></tr>
 <tr><td><b>P3</b></td><td>Were the damaged and displaced stones moved by something violent?</td><td>Partly: which storms or waves were strong enough, and whether the stones lie where a collapse or a wave would leave them.</td></tr>
 <tr><td><b>P4</b></td><td>Is it Plato's Atlantis?</td><td><span class="no">No.</span> No physical test can decide that, so it is set aside, not scored.</td></tr>
@@ -267,8 +273,8 @@ built.</p>
 <h2>6. Step 0: lock everything down before looking</h2>
 <p>Before any analysis, the claimant hands over, in one sealed package:</p>
 <dl>
-<dt>Exactly where the walls are</dt>
-<dd>Satellite-positioning coordinates for each wall's ends and corners, and its outline drawn on the
+<dt>Exactly where the features are</dt>
+<dd>Satellite-positioning coordinates for each feature's ends and corners, and its outline drawn on the
 current official aerial photo.</dd>
 <dt>How deep they are</dt>
 <dd>Measured against a fixed tide reference, with the date and time. If both the “20 m” and the
@@ -288,7 +294,7 @@ agree well enough for the result to count. The claimant may choose one of them a
 step. A referee both sides accept holds the package, rules on any departure from the agreed plan,
 and keeps a public log of every one. Who pays for each step is declared, and payment never depends
 on the result. All data, code and results are published, whatever they show. The one exception is
-the exact position of the walls, which goes to the heritage authority: if the site turns out to be
+the exact position of the features, which goes to the heritage authority: if the site turns out to be
 real, it must not be exposed to looters.</p>
 <p><b>If the claimant won't take part,</b> the tests still run, on every location named in the press
 reports. The result is then recorded as “undetermined: not located by the claimant”, <i>never</i> as
@@ -298,7 +304,7 @@ published accounts named.</p>
 <h2>7. Step 1a: look back through old photos (spending cap US$3,000)</h2>
 <p><b>The idea.</b> Spain has national aerial photos going back to 1945–46 and 1956–57 (whether they
 cover the shoal is still to be checked), and modern ones every two or three years since 2004. Old
-sea charts and records of fish traps and harbour works are checked too. If a wall is missing from
+sea charts and records of fish traps and harbour works are checked too. If a feature is missing from
 old photos that <i>could</i> have shown it, then it is newer than those photos, or it has moved, or
 it was under sand at the time.</p>
 <p><b>Three safeguards.</b></p>
@@ -307,11 +313,11 @@ it was under sand at the time.</p>
 <dd>Murky water, high tide or a poor camera can hide anything. So the test first checks known
 structures of known age in the same photos: old stone fish traps (<i>corrales de pesca</i>) at Rota
 and Chipiona, dated breakwaters, the base of the navigation beacon on the shoal. From those it works
-out the chance that each photo would show a wall of that size under that much water. A photo taken
+out the chance that each photo would show a feature of that size under that much water. A photo taken
 at high tide isn't thrown away; it simply counts for little.</dd>
 <dt>Is the analyst seeing what they expect to see?</dt>
 <dd>The analyst gets the photos in random order with the dates hidden. The claimed outlines are
-mixed with decoy outlines drawn where nothing exists, so we learn how often a “wall” is seen that
+mixed with decoy outlines drawn where nothing exists, so we learn how often a “feature” is seen that
 isn't there.</dd>
 <dt>Was it just under sand?</dt>
 <dd>Sand covers and uncovers things on a shoal, sometimes for years. How often, and for how long,
@@ -319,13 +325,13 @@ is measured on the known structures.</dd>
 </dl>
 <table class="v">
 <tr><th style="width:46%">If the photos show…</th><th>…the finding is</th></tr>
-<tr><td>a pattern of absences at least <b>100 times</b> more likely for a wall built after a given photo than for one that was always there, or a wall that has <b>shifted</b> between photos</td><td><span class="no">Counts against</span> “older than 11,000 years” for that wall: it is newer than the photo, or it moves.</td></tr>
-<tr><td>the wall <b>present and unchanged</b> in every good photo, back to the earliest</td><td><span class="yes">Keeps the claim alive.</span> The wall is older than the oldest photo. That only rules out a modern origin: it can't tell Roman from Ice Age.</td></tr>
-<tr><td>the wall's outline <b>matching</b> a recorded fish trap, beacon or harbour work</td><td>Made by people, but <b>recently</b>, naming the record.</td></tr>
+<tr><td>a pattern of absences at least <b>100 times</b> more likely for a feature built after a given photo than for one that was always there, or a feature that has <b>shifted</b> between photos</td><td><span class="no">Counts against</span> “older than 11,000 years” for that feature: it is newer than the photo, or it moves.</td></tr>
+<tr><td>the feature <b>present and unchanged</b> in every good photo, back to the earliest</td><td><span class="yes">Keeps the claim alive.</span> The feature is older than the oldest photo. That only rules out a modern origin: it can't tell Roman from Ice Age.</td></tr>
+<tr><td>the feature's outline <b>matching</b> a recorded fish trap, beacon or harbour work</td><td>Made by people, but <b>recently</b>, naming the record.</td></tr>
 <tr><td>no photo able to see that deep</td><td><b>Undetermined.</b> Passed on to Step 1c and to dating.</td></tr>
 </table>
 <p><b>Why 100 to 1?</b> In a computer trial, the first draft's looser rule wrongly counted against
-2.5–10.7% of walls that really were old. The stricter rule does so for 0.5–1.8%. The price is that
+2.5–10.7% of features that really were old. The stricter rule does so for 0.5–1.8%. The price is that
 it catches only 4–14% of structures built between the 1957 flight and the 1970s, because two photos
 from before they existed are not enough. Those have to be caught by the records or by later steps.
 Whether to keep 100 to 1 or go back to 20 to 1 is still to be decided.</p>
@@ -334,17 +340,17 @@ won't see the bottom, so this step will likely end “undetermined” for the de
 low-tide version that old photos can really test.</p>
 
 <h2>8. Step 1b: could the stones have survived the waves? (spending cap US$8,000)</h2>
-<p><b>The idea.</b> A wall of loose stones sitting on the seabed gets knocked about by strong water.
+<p><b>The idea.</b> A feature of loose stones sitting on the seabed gets knocked about by strong water.
 If a layout really is 11,000 years old, it must have survived everything the sea threw at it since.
 So the test measures each listed stone, works out how fast the water must flow to move it, and
-compares that with three things the walls would have lived through:</p>
+compares that with three things the features would have lived through:</p>
 <dl>
 <dt>The surf zone, as the sea rose past them</dt>
-<dd>Every wall on this shelf sat in the breaking waves for a while as the sea came up.</dd>
+<dd>Every feature on this shelf sat in the breaking waves for a while as the sea came up.</dd>
 <dt>The great tsunami of 1755</dt>
 <dd>The tsunami from the 1755 earthquake struck the Bay of Cádiz.</dd>
 <dt>Today's worst storms</dt>
-<dd>The kind of storm expected about once every 50 years. This is a mild test on purpose: walls that
+<dd>The kind of storm expected about once every 50 years. This is a mild test on purpose: features that
 old have met far rarer storms, which can't be worked out from the records we have. So passing it
 counts for little.</dd>
 </dl>
@@ -364,14 +370,14 @@ the threshold by a wide margin (twice the speed needed).</li>
 <table class="v">
 <tr><th style="width:46%">If the calculation shows…</th><th>…the finding is</th></tr>
 <tr><td>most of the “in place” stones would have been moved by the 1755 tsunami</td><td><span class="no">Counts against</span> the layout being older than 1755.</td></tr>
-<tr><td>most would have been moved by the surf as the sea rose</td><td><span class="no">Counts against</span> the layout being older than the flooding of the site, but only once Step 2 has checked the walls weren't safely buried at the time.</td></tr>
+<tr><td>most would have been moved by the surf as the sea rose</td><td><span class="no">Counts against</span> the layout being older than the flooding of the site, but only once Step 2 has checked the features weren't safely buried at the time.</td></tr>
 <tr><td>more than 80% would have survived all three</td><td><span class="yes">Keeps the claim alive</span> (a necessary condition met; weak support). Passed on to dating.</td></tr>
 <tr><td>a “stone” is really part of the bedrock</td><td>Not a loose stone at all. Passed on to the check of whether it is natural rock.</td></tr>
 <tr><td>anything else</td><td><b>Undetermined</b>, saying what fraction survived and what is most uncertain.</td></tr>
 </table>
-<p><b>Burial is checked for everyone.</b> A wall buried under sand while the surf passed over it
+<p><b>Burial is checked for everyone.</b> A feature buried under sand while the surf passed over it
 would have been protected. The first draft made the claimant raise this in advance. Now the seabed
-under every wall is checked for it, because it is a fact about the seabed, not an argument.</p>
+under every feature is checked for it, because it is a fact about the seabed, not an argument.</p>
 <p><b>Passing proves nothing about age on its own.</b> A layout that could have survived 11,000 years
 might still be 500 years old.</p>
 
@@ -383,12 +389,12 @@ layers worn down by the sea, and old beach ridges turned to stone, both make cur
 ridges.</p>
 <table class="v">
 <tr><th style="width:46%">If the maps show…</th><th>…the finding is</th></tr>
-<tr><td>no sonar survey detailed enough to show a wall</td><td><b>Undetermined.</b> Passed on to the divers.</td></tr>
+<tr><td>no sonar survey detailed enough to show a feature</td><td><b>Undetermined.</b> Passed on to the divers.</td></tr>
 <tr><td>a detailed survey with nothing at the registered position</td><td>“Not found as registered.” <b>Not</b> a refutation: the claimant may correct the position once.</td></tr>
-<tr><td>ridges that run on beyond the claimed walls along the rock layers, or rings that follow those layers</td><td><span class="no">Favours natural rock.</span></td></tr>
-<tr><td>ridges that cut across the rock layers</td><td><span class="yes">Favours built</span> (weakly: a wall can also be built along an outcrop).</td></tr>
+<tr><td>ridges that run on beyond the claimed features along the rock layers, or rings that follow those layers</td><td><span class="no">Favours natural rock.</span></td></tr>
+<tr><td>ridges that cut across the rock layers</td><td><span class="yes">Favours built</span> (weakly: a feature can also be built along an outcrop).</td></tr>
 </table>
-<p>The direction of the rock layers is measured away from the claimed walls first, so the answer
+<p>The direction of the rock layers is measured away from the claimed features first, so the answer
 can't be bent to fit.</p>
 
 <h2>10. Step 2: what the stones are and what they stand on (divers; permits needed)</h2>
@@ -399,7 +405,7 @@ can't be bent to fit.</p>
 <dt>A look beneath the seabed</dt>
 <dd>Sound pulses show what the stones rest on. Stones sitting <b>on top of sediment</b> were
 probably put there. Stones that are <b>one piece with the bedrock</b> are natural. The same survey
-shows whether the walls were once buried.</dd>
+shows whether the features were once buried.</dd>
 <dt>The grain of the stone</dt>
 <dd>Bedrock that cracked in place keeps the tilt and direction of the rock around it. Slabs laid by
 people often keep the tilt but point every which way.</dd>
@@ -419,14 +425,14 @@ has been mistaken for natural rock before.</dd>
 boats. Only finds sealed underneath or between the stones count.</p>
 
 <h2>11. Step 3: when were the stones placed? (digging; excavation permit needed)</h2>
-<p>This is the only step that can date the walls. The crust of sea life on a stone is <b>not</b>
-used: it dates the crust, not the wall, and in computer trials it wrongly rejected every truly
+<p>This is the only step that can date the features. The crust of sea life on a stone is <b>not</b>
+used: it dates the crust, not the feature, and in computer trials it wrongly rejected every truly
 ancient site.</p>
 <table class="v">
 <tr><th style="width:27%">Dating method</th><th style="width:37%">What it measures</th><th>Can it reach 11,000 years?</th></tr>
 <tr><td><b>Wear under the stone</b></td><td>How long the stone has sat on the seabed, from how far the rock around it has worn down. Needs a local wear rate, measured on stones of known age.</td><td><span class="no">No.</span> Its clock starts when the sea arrived. And a natural boulder shows the same wear, so it counts only for stones shown to have been placed.</td></tr>
 <tr><td><b>Finds sealed in place</b></td><td>Tools or other datable objects sealed under or against the stones.</td><td>Only as a period, not an exact limit.</td></tr>
-<tr><td><b>Dating what is under and against the stone</b></td><td>What lies sealed under a stone is older than the day it was put down. What built up against it is younger.</td><td>In practice only to rule it out: if what lies under a stone is younger than 11,000 years, so is the wall.</td></tr>
+<tr><td><b>Dating what is under and against the stone</b></td><td>What lies sealed under a stone is older than the day it was put down. What built up against it is younger.</td><td>In practice only to rule it out: if what lies under a stone is younger than 11,000 years, so is the feature.</td></tr>
 <tr><td><b>When the ground under the stone last saw daylight</b></td><td>Sand grains, and the stone's own underside, record when they were last in the light. That is the day the stone was set down. The method has dated placed stones in the Negev desert.</td><td><span class="yes">Yes: the only method here that can.</span> But it is unproven at this site, and is used only if it first gets the right answer, blind, on a stone of known age there.</td></tr>
 </table>
 <p>If that last method can't be used, the claim of “more than 11,000 years” can be ruled out or
@@ -487,7 +493,7 @@ only.</div>
 
 GLOSSARY = """
 <div class="part2"><h1>Part 2 · The protocol</h1>
-<p class="sub" style="font-size:10.5pt">What follows is <span class="path">examples/submerged-claims/protocol.md</span>,
+<p class="sub" style="font-size:10.5pt">What follows is <span class="path">examples/submerged-features/protocol.md</span>,
 word for word. Part 1 adds nothing to it: every number there is one stated here. Part 1's points
 follow its sections in order; point 12 is “The verdict rule” and point 13 its opening paragraphs.
 The protocol ends with a table of what changed from draft 1, and why.</p>
@@ -540,7 +546,7 @@ def main() -> None:
     sea_level_sketch()
     proto = md_to_html(PROTOCOL.read_text())
     page = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
-            f"<title>Testing the Atlantica sunken-city claim, in plain language</title>\n"
+            f"<title>The Submerged Feature Assessment Protocol, Salmedina Shoal, in plain language</title>\n"
             f"<style>{CSS}</style></head><body>\n{PART1}\n{GLOSSARY}\n"
             f'<div class="proto">\n{proto}\n</div>\n</body></html>\n')
     (OUT / "plain.html").write_text(page)

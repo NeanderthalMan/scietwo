@@ -1,6 +1,6 @@
 """How sure are we that the gated protocol makes no wrong verdicts? Run it on fresh sites.
 
-    python examples/submerged-claims-sim/analysis/error_bounds.py [--cycles 100]
+    python examples/submerged-features-sim/analysis/error_bounds.py [--cycles 100]
 
 The protocol's verdict rule was chosen and its gate added while looking at the 64 benchmark sites
 (seeds 7000 + 11i). "No wrong verdict on 64 sites" is a weak claim on its own: with 0 errors in

@@ -1,4 +1,6 @@
-# Atlantica: pre-registration for Steps 0–3 and the verdict rule
+# Submerged Feature Assessment Protocol: Salmedina Shoal stone features
+
+Pre-registration for Steps 0–3 and the verdict rule.
 
 **Status: draft 2, for agreement with the claimant. Nothing at the site has been measured.**
 Draft 2 follows a review of draft 1 and folds in the statistics amendments A1–A9 from
@@ -13,8 +15,8 @@ Steps 0–1 come from the seeds run
 6.0, and "Hydrodynamic survival filter", 6.0; full methods and risks in
 `artifacts/seed_ideas.json`). Steps 2–3 and the verdict rule come from a full loop run on a
 simulated benchmark of 64 claimed sites
-([../submerged-claims-sim/](../submerged-claims-sim/), run
-[20261215-145916-loop](../submerged-claims-sim/runs/20261215-145916-loop/README.md)), plus one
+([../submerged-features-sim/](../submerged-features-sim/), run
+[20261215-145916-loop](../submerged-features-sim/runs/20261215-145916-loop/README.md)), plus one
 gate we added afterwards. The simulator was calibrated on a catalogue of 53 real drowned sites
 and claims. It is a toy: it shows which rules fail and why, not what the Salmedina blocks are.
 
@@ -275,7 +277,7 @@ rarer than 1 in 50 years, and met them in shallower water while the sea was stil
 cannot be estimated from sixty years of wave records. So surviving (c) is weak support, and the
 table below says so.
 
-### Validation, before looking at Atlantica
+### Validation, before looking at the Salmedina features
 
 The pipeline runs on local blocks whose history is known **from records, not from inference**:
 

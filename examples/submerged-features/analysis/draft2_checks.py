@@ -1,6 +1,6 @@
 """Operating characteristics of the Step 1a rule as rewritten in draft 2 of protocol.md.
 
-    python3 examples/submerged-claims/analysis/draft2_checks.py
+    python3 examples/submerged-features/analysis/draft2_checks.py
 
 Needs numpy. Writes draft2-checks.json next to this file. Fixed seed. No site data.
 

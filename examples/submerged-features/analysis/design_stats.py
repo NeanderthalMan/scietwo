@@ -1,7 +1,7 @@
-"""Design statistics for the Atlantica pre-registration (protocol.md). No site data: these are
+"""Design statistics for the Salmedina Shoal pre-registration (protocol.md). No site data: these are
 operating characteristics of the decision rules, computed before anything is measured.
 
-    python3 examples/submerged-claims/analysis/design_stats.py
+    python3 examples/submerged-features/analysis/design_stats.py
 
 Needs numpy and scipy. Writes design-stats.json next to this file and prints a summary. Every
 section is named after the protocol rule it checks; statistics.md explains each result.
@@ -177,7 +177,7 @@ def verdict_ppv(error_bounds: dict | None) -> dict:
 
 
 def main() -> None:
-    eb_path = HERE.parent.parent / "submerged-claims-sim/analysis/error-bounds.json"
+    eb_path = HERE.parent.parent / "submerged-features-sim/analysis/error-bounds.json"
     eb = json.loads(eb_path.read_text()) if eb_path.exists() else None
     out = {
         "A_controls_needed": controls_needed(),
